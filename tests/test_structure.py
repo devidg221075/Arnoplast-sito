@@ -61,7 +61,7 @@ def test_menu_order_and_submenus_on_every_page(site):
             assert [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<a [^>]*>(.*?)</a>", sub)] == kids
         assert "Applicazioni" not in n
         assert 'class="reserved-link" href="/it/area-riservata/"' in n
-        assert '<ul class="lang"' in n and 'href="/en/" hreflang="en"' in n and 'href="/it/" hreflang="it"' in n
+        assert '<ul class="lang"' in n and 'hreflang="en"' in n and 'hreflang="it"' in n
         assert "/static/css/nav.css" in h and "nav.js" not in h  # il menu viaggia in coda ad anim.js
 
 
@@ -415,6 +415,15 @@ def test_root_index_redirects_to_italian(site):
     assert 'http-equiv="refresh" content="0; url=it/"' in h and 'href="it/"' in h and 'href="en/"' in h
     assert "noindex" in h and "/index.html" not in (out / "sitemap.xml").read_text(encoding="utf-8")
 
+
+def test_language_switch_stays_on_the_same_page(site):
+    """IT/EN nel menu portano alla stessa pagina nell'altra lingua, mai alla home."""
+    for rel in ("it", "en", "it/agricoltura", "en/agricoltura/copripalo", "it/contatti"):
+        h = html(site, rel)
+        rest = rel.split("/", 1)[1] + "/" if "/" in rel else ""
+        assert f'href="/it/{rest}" hreflang="it"' in h and f'href="/en/{rest}" hreflang="en"' in h, rel
+        for lang in ("it", "en"):
+            assert (site / lang / rest / "index.html").is_file(), (lang, rest)
 
 @pytest.mark.parametrize("rel, alt", [("it", "Membro di Confindustria e FEDERUNACOMA"), ("en", "Member of Confindustria and FEDERUNACOMA")])
 def test_footer_has_member_logo_under_the_app_buttons(site, rel, alt):
