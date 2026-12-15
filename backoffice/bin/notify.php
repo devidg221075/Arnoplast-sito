@@ -12,4 +12,5 @@ require __DIR__ . '/../src/bootstrap.php';
 $now = \Backoffice\App::now();
 [$requests, $reminders] = \Backoffice\Reminders::remind($now);
 $digests = \Backoffice\Reminders::digest($now);
-echo $now, sprintf(' promemoria: %d richieste, %d e-mail; riepilogo: %d e-mail', $requests, $reminders, $digests), "\n";
+[$failed, $alerts] = \Backoffice\Alerts::failedSends($now);
+echo $now, sprintf(' promemoria: %d richieste, %d e-mail; riepilogo: %d e-mail; invii falliti: %d, avvisi: %d', $requests, $reminders, $digests, $failed, $alerts), "\n";

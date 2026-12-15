@@ -97,7 +97,7 @@ final class App
             "CREATE TABLE IF NOT EXISTS messages (id $id, request_id INT NOT NULL, direction VARCHAR(10) NOT NULL, user_id INT NULL,
                 from_addr VARCHAR(254) NOT NULL DEFAULT '', to_addr VARCHAR(500) NOT NULL DEFAULT '', subject VARCHAR(300) NOT NULL DEFAULT '',
                 body_text $long NOT NULL, body_html $long NULL, message_id VARCHAR(255) NOT NULL DEFAULT '', sent_ok TINYINT NOT NULL DEFAULT 1,
-                error VARCHAR(500) NOT NULL DEFAULT '', created_at DATETIME NOT NULL)$end",
+                error VARCHAR(500) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, alerted_at DATETIME NULL)$end",
             "CREATE TABLE IF NOT EXISTS activity (id $id, user_id INT NULL, action VARCHAR(60) NOT NULL, target VARCHAR(120) NOT NULL DEFAULT '',
                 detail VARCHAR(500) NOT NULL DEFAULT '', ip_hash CHAR(64) NOT NULL DEFAULT '', created_at DATETIME NOT NULL)$end",
             "CREATE TABLE IF NOT EXISTS state (k VARCHAR(60) NOT NULL PRIMARY KEY, v VARCHAR(500) NOT NULL DEFAULT '')$end",
@@ -117,11 +117,13 @@ final class App
         foreach ($tables as $sql) {
             $pdo->exec($sql);
         }
-        foreach (['assigned_to INT NULL', 'reminded_at DATETIME NULL'] as $col) {   // database creati prima di queste colonne
-            try {
-                $pdo->exec('ALTER TABLE requests ADD COLUMN ' . $col);
-            } catch (\PDOException) {
-                // la colonna esiste già
+        foreach (['requests' => ['assigned_to INT NULL', 'reminded_at DATETIME NULL'], 'messages' => ['alerted_at DATETIME NULL']] as $table => $cols) {   // database creati prima di queste colonne
+            foreach ($cols as $col) {
+                try {
+                    $pdo->exec('ALTER TABLE ' . $table . ' ADD COLUMN ' . $col);
+                } catch (\PDOException) {
+                    // la colonna esiste già
+                }
             }
         }
         foreach (['requests_created' => 'requests (created_at)', 'messages_request' => 'messages (request_id)',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Backoffice\App;
 use Backoffice\Auth;
+use Backoffice\Alerts;
 use Backoffice\Notify;
 use Backoffice\CatalogDiff;
 use Backoffice\CatalogPatch;
@@ -704,6 +705,9 @@ if ($page === 'request') {
                 $go($self . '#preventivo');
             }
             [$oid, $err] = Orders::accept($r, $aq, $uid, mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 2000));
+            if ($err === null) {
+                Alerts::accepted($r, $aq, (int) $oid, $user);
+            }
             $say($err ?? 'Preventivo accettato: ordine creato.', $err === null);
             $go($err === null ? $url('order', ['id' => $oid]) : $self . '#preventivo');
         }
@@ -920,7 +924,7 @@ if ($page === 'notifications' && Auth::can($user, 'users')) {
     $cfg = Notify::config();
     $body = '<p class="meta">' . ($cfg['configured'] ? 'Scegli chi riceve gli avvisi e-mail.' : 'Finora gli avvisi vanno agli indirizzi impostati nel file di configurazione (elencati qui sotto). Salvando questa pagina decidi tu, persona per persona.')
         . ' Quando una richiesta ha un responsabile, le risposte dei clienti e i promemoria vanno a lui; gli indirizzi di copertura ricevono sempre tutto. Il riepilogo del mattino (giorni feriali) elenca le richieste in attesa di risposta: quelle assegnate a te e quelle senza responsabile.</p>'
-        . '<form method="post" action="' . $e($url('notifications')) . '" class="card">' . $csrfField() . '<table class="list"><tr><th>Persona</th>';
+        . '<form method="post" action="' . $e($url('notifications')) . '" class="card">' . $csrfField() . '<table class="list notify"><tr><th>Persona</th>';
     foreach (Notify::EVENTS as $label) {
         $body .= '<th>' . $e($label) . '</th>';
     }
@@ -935,7 +939,7 @@ if ($page === 'notifications' && Auth::can($user, 'users')) {
     }
     $body .= '</table><label>Promemoria dopo quanti giorni lavorativi senza risposta (da 1 a 60)'
         . '<input type="number" name="days" min="1" max="60" value="' . (int) $cfg['days'] . '" required></label>'
-        . '<label>Indirizzi di copertura (uno per riga): ricevono sempre nuove richieste, risposte dei clienti, promemoria e riepilogo'
+        . '<label>Indirizzi di copertura (uno per riga): ricevono sempre tutti gli avvisi (nuove richieste, risposte dei clienti, promemoria, riepilogo, invii falliti, preventivi accettati)'
         . '<textarea name="cover" rows="3" maxlength="1000">' . $e(implode("\n", $cfg['cover'])) . '</textarea></label><button class="btn">Salva</button></form>';
     $render('Notifiche', $body, $user);
 }

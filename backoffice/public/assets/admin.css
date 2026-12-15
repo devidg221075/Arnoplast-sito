@@ -183,3 +183,7 @@ svg .seg.d4 { stroke: #d1d5db; }
   .brow { grid-template-columns: 1fr auto; }
   .brow .bsvg { grid-column: 1 / -1; order: 3; }
 }
+
+/* Pagina Notifiche: l'indirizzo e-mail non va a capo e le caselle stanno al centro delle colonne. */
+.notify td:first-child small { white-space: nowrap; }
+.notify th:not(:first-child), .notify td:not(:first-child) { text-align: center; }
