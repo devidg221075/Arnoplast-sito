@@ -386,3 +386,17 @@ function quoteOffer(string $message, string $customerName, string $ref, int $rev
         'text' => plain(t($lang, 'offer_title'), [$hello, t($lang, 'offer_intro'), trim($message), plainRows($pairs), t($lang, 'offer_questions'), t($lang, 'regards') . ",\n" . $sign]),
     ];
 }
+
+/** 8. Notifica a un collega: gli è stata assegnata una richiesta (sempre in italiano). */
+function assignmentNotice(string $assigneeName, string $assignedBy, string $customerName, string $ref, string $adminUrl, string $site = 'https://www.arnoplast.it'): array
+{
+    $who = line($assignedBy) === '' ? 'Il sistema' : line($assignedBy);
+    $body = paragraph('Ciao ' . line($assigneeName) . ', ' . $who . ' ti ha assegnato la richiesta ' . $ref . ' di ' . line($customerName) . '.')
+        . button('Apri la richiesta', $adminUrl);
+    return [
+        'subject' => 'Richiesta assegnata a te: ' . line($customerName) . ' [' . $ref . ']',
+        'html' => layout(['lang' => 'it', 'title' => 'Richiesta assegnata a te', 'preheader' => line($customerName) . ' · ' . $ref, 'body' => $body, 'site_url' => $site,
+            'footer_note' => 'Notifica automatica. Puoi scegliere quali avvisi ricevere con l\'amministratore.']),
+        'text' => plain('Richiesta assegnata a te', [$who . ' ti ha assegnato la richiesta ' . $ref . ' di ' . line($customerName) . '.', 'Apri la richiesta: ' . $adminUrl]),
+    ];
+}

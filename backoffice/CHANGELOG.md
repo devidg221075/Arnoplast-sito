@@ -2,6 +2,15 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.15.0 — 15 dicembre 2026
+
+### Notifiche e responsabile delle richieste
+- **Responsabile**: ogni richiesta può essere assegnata a una persona dello staff (scheda richiesta, riquadro «Stato e note interne»). L'elenco richieste ha la colonna e il filtro «Responsabile» (tutte / senza responsabile / una persona).
+- **Pagina «Notifiche»** (solo amministratori): per ogni persona si sceglie quali e-mail riceve — nuove richieste, risposte dei clienti, richieste assegnate a lei. Niente più file sul server da modificare.
+- **Indirizzi di copertura**: uno o più indirizzi che ricevono sempre nuove richieste e risposte.
+- Se la richiesta ha un responsabile, le risposte dei clienti vanno a lui (più la copertura). Quando si assegna una richiesta a qualcuno, riceve un'e-mail «Richiesta assegnata a te».
+- Finché non si salva la pagina Notifiche, tutto resta come prima (indirizzi del file di configurazione).
+
 ## 0.14.2 — 15 dicembre 2026
 
 ### Correzioni (segnalate dalla revisione automatica)

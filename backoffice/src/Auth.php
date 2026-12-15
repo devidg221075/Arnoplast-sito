@@ -23,7 +23,7 @@ final class Auth
         'fairs' => 'content', 'fair' => 'content', 'gallery' => 'content', 'gallery_photo' => 'content', 'gallery_img' => 'content',
         'videos' => 'content', 'video' => 'content', 'catalog' => 'publish', 'texts' => 'content', 'text_group' => 'content',
         'listini' => 'listini', 'listino_file' => 'listini',
-        'stats' => 'stats', 'mail' => 'mail', 'users' => 'users', 'activity' => 'activity', 'conditions' => 'conditions', 'publish' => 'publish',
+        'stats' => 'stats', 'mail' => 'mail', 'users' => 'users', 'notifications' => 'users', 'activity' => 'activity', 'conditions' => 'conditions', 'publish' => 'publish',
     ];
 
     /** Pagine che tutti gli utenti possono aprire, a prescindere dal ruolo. */
