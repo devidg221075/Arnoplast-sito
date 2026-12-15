@@ -414,3 +414,20 @@ def test_root_index_redirects_to_italian(site):
     h = (out / "index.html").read_text(encoding="utf-8")
     assert 'http-equiv="refresh" content="0; url=it/"' in h and 'href="it/"' in h and 'href="en/"' in h
     assert "noindex" in h and "/index.html" not in (out / "sitemap.xml").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("rel, alt", [("it", "Membro di Confindustria e FEDERUNACOMA"), ("en", "Member of Confindustria and FEDERUNACOMA")])
+def test_footer_has_member_logo_under_the_app_buttons(site, rel, alt):
+    """Il logo dei soci sta nell'ultima colonna del piè di pagina, sotto i pulsanti delle app, in italiano e in inglese:
+    con testo alternativo, dimensioni dichiarate (nessuno spostamento di pagina) e file piccolo."""
+    h = html(site, rel)
+    footer = re.search(r"<footer class=\"site-footer\".*?</footer>", h, re.S).group(0)
+    m = re.search(r'<p class="ft-member"><img src="(/static/img/footer/[^"]+)" width="(\d+)" height="(\d+)" alt="([^"]+)"', footer)
+    assert m and m.group(4) == alt
+    assert footer.index("ft-apps") < footer.index("ft-member") < footer.index("ft-nav")
+    f = site / m.group(1).lstrip("/")
+    assert f.is_file() and f.stat().st_size < 30 * 1024
+    from PIL import Image
+    with Image.open(f) as im:
+        # il rapporto dichiarato coincide con quello del file (a meno di un pixel): niente CLS
+        assert abs(int(m.group(2)) / int(m.group(3)) - im.width / im.height) < 0.02

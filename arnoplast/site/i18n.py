@@ -26,6 +26,7 @@ STRINGS = {
         "lang.en": "English",
         "footer.label": "Menu del piè di pagina",
         "footer.made": "Made in Italy",
+        "footer.member_alt": "Membro di Confindustria e FEDERUNACOMA",
         "home.made": "Made in Italy",
         "so.name": "Facebook · ARNOplast",
         "footer.company": "Dati societari",

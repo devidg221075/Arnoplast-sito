@@ -49,7 +49,7 @@ def test_home_has_single_priority_hero_image(site):
     out, _ = site
     h = html(out)
     assert h.count('fetchpriority="high"') == 1
-    imgs = [t for t in re.findall(r"<img\b[^>]*>", h) if "arnoplast-logo" not in t]
+    imgs = [t for t in re.findall(r"<img\b[^>]*>", h) if "arnoplast-logo" not in t and "/static/img/footer/" not in t]
     assert imgs
     deferred = 0
     for img in imgs:
@@ -139,7 +139,7 @@ def test_home_photos_are_local_and_small(site):
     rest = h.replace(hero, "")
     # Foto dell'hero (carosello, fino a 3200 px): <= 250 KB come gli altri hero; le altre foto della home <= 150 KB.
     for part_html, limit in ((hero, 250), (rest, 150)):
-        tags = " ".join(t for t in re.findall(r"<(?:img|source)\b[^>]*>", part_html) if "arnoplast-logo" not in t)
+        tags = " ".join(t for t in re.findall(r"<(?:img|source)\b[^>]*>", part_html) if "arnoplast-logo" not in t and "/static/img/footer/" not in t)
         srcs = re.findall(r'(?:src|srcset)="([^"]+)"', tags)  # anche data-src, data-srcset, data-night-srcset
         assert srcs
         for src in srcs:
@@ -159,7 +159,7 @@ def test_image_dimensions_match_files(site):
 
     out, _ = site
     seen = set()
-    for tag in (t for t in re.findall(r"<(?:img|source)\b[^>]*>", html(out)) if "arnoplast-logo" not in t):
+    for tag in (t for t in re.findall(r"<(?:img|source)\b[^>]*>", html(out)) if "arnoplast-logo" not in t and "/static/img/footer/" not in t):
         srcset = re.search(r'srcset="([^"]+)"', tag).group(1)
         largest = max((p.split() for p in srcset.split(",")), key=lambda p: int(p[1][:-1]))[0]
         w, h = size(largest)
