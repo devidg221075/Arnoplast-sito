@@ -54,21 +54,27 @@ final class CatalogView
     {
         $e = App::e(...);
         $h = '<section class="card"><h2>Riepilogo</h2><ul>'
-            . '<li>Righe lette: <strong>' . $r['rows'] . '</strong> (italiano e inglese abbinate riga per riga); articoli distinti: ' . $r['distinct'] . ', già nel sito: ' . $r['known'] . '</li>'
+            . '<li>Righe lette: <strong>' . $r['rows'] . '</strong> (italiano e inglese abbinate per tabella e per riga); articoli distinti: ' . $r['distinct'] . ', già nel sito: ' . $r['known'] . '</li>'
             . '<li>Tolti dal catalogo: <strong>' . count($r['gone']) . '</strong> (non cambiano il sito) · righe con codice EAN: ' . $r['ean'] . ' (già inseriti nei dati, non mostrati)</li>'
             . '<li>Schede prodotto trovate: ' . $r['cards'] . ' su ' . $r['products'] . '; caratteristiche italiane uguali al sito: ' . $r['feat_same'] . '</li>'
             . '</ul></section>';
         if ($r['problems'] || $r['card_problems']) {
             $h .= '<section class="card"><h2>Da controllare</h2>' . self::li(array_map($e, array_merge($r['problems'], $r['card_problems']))) . '</section>';
         }
+        if (!empty($r['desc_en_dubbi'])) {
+            $h .= '<section class="card"><h2>Descrizioni inglesi con numeri diversi dall\'italiano (' . count($r['desc_en_dubbi']) . ')</h2>'
+                . '<p class="meta">Non sono nei gruppi qui sotto: l\'inglese descrive un\'altra misura o un altro articolo. Vanno corrette in InDesign (o nell\'italiano o nell\'inglese).</p>'
+                . self::li(array_map(fn ($c) => '<code>' . $e($c['code']) . '</code> italiano «' . $e($c['it']) . '» · inglese «' . $e($c['new']) . '»', array_slice($r['desc_en_dubbi'], 0, 60)))
+                . (count($r['desc_en_dubbi']) > 60 ? '<p class="meta">… e altre ' . (count($r['desc_en_dubbi']) - 60) . '.</p>' : '') . '</section>';
+        }
         $h .= '<form method="post" action="index.php?p=catalog"><input type="hidden" name="csrf" value="' . $e($csrf) . '">'
             . '<input type="hidden" name="action" value="approve"><input type="hidden" name="line" value="' . $e($line) . '">';
-        $group = static function (string $key, int $n, string $body) use ($e): string {
+        $group = static function (string $key, int $n, string $body, bool $checked = true) use ($e): string {
             if ($n === 0) {
                 return '<section class="card"><h2>' . $e(CatalogPatch::GROUPS[$key]) . '</h2><p class="meta">Nessuna differenza.</p></section>';
             }
             return '<section class="card"><h2>' . $e(CatalogPatch::GROUPS[$key]) . ' (' . $n . ')</h2>'
-                . '<label class="check"><input type="checkbox" name="g[]" value="' . $e($key) . '" checked> Accetta tutto questo gruppo</label>' . $body . '</section>';
+                . '<label class="check"><input type="checkbox" name="g[]" value="' . $e($key) . '"' . ($checked ? ' checked' : '') . '> Accetta tutto questo gruppo</label>' . $body . '</section>';
         };
         $cut = static fn (array $items): array => array_slice($items, 0, 60);
         $more = static fn (array $items): string => count($items) > 60 ? '<p class="meta">… e altri ' . (count($items) - 60) . '.</p>' : '';
@@ -83,11 +89,15 @@ final class CatalogView
             $newItems[] = '<code>' . $e($n['code']) . '</code> ' . $e($n['it']) . ' — EN: ' . $e($n['en'] ?? '—') . ' — nella scheda: ' . $sel . '</select>';
         }
         $h .= $group('new', count($r['new']), self::li($newItems));
-        $desc = array_filter($r['changed'], static fn ($c) => $c['field'] === 'descrizione');
+        $desc = array_filter($r['changed'], static fn ($c) => $c['field'] === 'descrizione' && !($c['risk'] ?? false));
+        $risk = array_filter($r['changed'], static fn ($c) => $c['field'] === 'descrizione' && ($c['risk'] ?? false));
         $h .= $group('desc_it', count($desc), self::li(array_map(
             fn ($c) => '<code>' . $e($c['code']) . '</code> «' . $e($c['old']) . '» → «' . $e($c['new']) . '»', $cut($desc))) . $more($desc));
+        $h .= $group('desc_it_perde', count($risk), self::li(array_map(
+            fn ($c) => '<code>' . $e($c['code']) . '</code> «' . $e($c['old']) . '» → «' . $e($c['new']) . '» <strong>'
+                . ($c['lost'] ? 'perde: ' . $e(implode(', ', $c['lost'])) : '') . (($c['dup'] ?? false) ? ($c['lost'] ? ' · ' : '') . 'diventa uguale a un altro articolo della scheda' : '') . '</strong>', $cut($risk))) . $more($risk), false);
         $h .= $group('dati', count($r['dati']), self::li(array_map(
-            fn ($c) => '<code>' . $e($c['code']) . '</code> ' . $e($c['field'] === 'imb' ? 'box' : 'conf.') . ': ' . $e($c['old']) . ' → ' . $e($c['new']), $cut($r['dati']))) . $more($r['dati']));
+            fn ($c) => '<code>' . $e($c['code']) . '</code> ' . $e(['imb' => 'box', 'pallet' => 'pallet'][$c['field']] ?? 'conf.') . ': ' . $e($c['old']) . ' → ' . $e($c['new']), $cut($r['dati']))) . $more($r['dati']));
         $h .= $group('feat_it', count($r['feat_changed']), self::li(array_map(
             fn ($c) => $e($r['product_names'][$c['product']] ?? $c['product']) . ': ' . count($c['old']) . ' → ' . count($c['new']) . ' punti', $r['feat_changed'])));
         $h .= $group('desc_en', count($r['desc_en']), self::li(array_map(
