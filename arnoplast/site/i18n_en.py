@@ -29,6 +29,7 @@ EN = {
     "lang.en": "English",
     "footer.label": "Footer menu",
     "footer.made": "Made in Italy",
+    "footer.member_alt": "Member of Confindustria and FEDERUNACOMA",
     "home.made": "Made in Italy",
     "so.name": "Facebook · ARNOplast",
     "footer.company": "Company details",

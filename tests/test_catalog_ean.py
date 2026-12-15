@@ -29,3 +29,14 @@ def test_every_ean_in_the_catalog_is_safe():
         per_ean.setdefault(e, set()).add(code)
     shared = {e: c for e, c in per_ean.items() if len(c) > 1}
     assert not shared, f"EAN su più articoli: {shared}"
+
+
+def test_gomitoli_pvc_hanno_in_inglese_la_stessa_misura_dell_italiano():
+    """Il testo inglese di 1901-0120/0130/0260 descriveva un altro prodotto (misure scambiate): ora la misura coincide."""
+    en = json.loads((ROOT / "data" / "en_articoli.json").read_text(encoding="utf-8"))
+    texts = {**en["articoli"], **en["tradotti_da_noi"]}
+    it = {a["code"]: a["description"]["it"] for ln in json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))["lines"]
+          for fam in ln["families"] for p in fam["products"] for a in p["articles"]}
+    for code, mm in (("1901-0120", "2"), ("1901-0130", "3"), ("1901-0260", "6")):
+        assert f"{mm} MM" in it[code]
+        assert f"{mm}MM" in texts[code] and "bag" not in texts[code].lower(), f"{code}: {texts[code]}"

@@ -424,3 +424,19 @@ def test_language_switch_stays_on_the_same_page(site):
         assert f'href="/it/{rest}" hreflang="it"' in h and f'href="/en/{rest}" hreflang="en"' in h, rel
         for lang in ("it", "en"):
             assert (site / lang / rest / "index.html").is_file(), (lang, rest)
+
+@pytest.mark.parametrize("rel, alt", [("it", "Membro di Confindustria e FEDERUNACOMA"), ("en", "Member of Confindustria and FEDERUNACOMA")])
+def test_footer_has_member_logo_under_the_app_buttons(site, rel, alt):
+    """Il logo dei soci sta nell'ultima colonna del piè di pagina, sotto i pulsanti delle app, in italiano e in inglese:
+    con testo alternativo, dimensioni dichiarate (nessuno spostamento di pagina) e file piccolo."""
+    h = html(site, rel)
+    footer = re.search(r"<footer class=\"site-footer\".*?</footer>", h, re.S).group(0)
+    m = re.search(r'<p class="ft-member"><img src="(/static/img/footer/[^"]+)" width="(\d+)" height="(\d+)" alt="([^"]+)"', footer)
+    assert m and m.group(4) == alt
+    assert footer.index("ft-apps") < footer.index("ft-member") < footer.index("ft-nav")
+    f = site / m.group(1).lstrip("/")
+    assert f.is_file() and f.stat().st_size < 30 * 1024
+    from PIL import Image
+    with Image.open(f) as im:
+        # il rapporto dichiarato coincide con quello del file (a meno di un pixel): niente CLS
+        assert abs(int(m.group(2)) / int(m.group(3)) - im.width / im.height) < 0.02
