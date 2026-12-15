@@ -414,3 +414,13 @@ def test_root_index_redirects_to_italian(site):
     h = (out / "index.html").read_text(encoding="utf-8")
     assert 'http-equiv="refresh" content="0; url=it/"' in h and 'href="it/"' in h and 'href="en/"' in h
     assert "noindex" in h and "/index.html" not in (out / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_language_switch_stays_on_the_same_page(site):
+    """IT/EN nel menu portano alla stessa pagina nell'altra lingua, mai alla home."""
+    for rel in ("it", "en", "it/agricoltura", "en/agricoltura/copripalo", "it/contatti"):
+        h = html(site, rel)
+        rest = rel.split("/", 1)[1] + "/" if "/" in rel else ""
+        assert f'href="/it/{rest}" hreflang="it"' in h and f'href="/en/{rest}" hreflang="en"' in h, rel
+        for lang in ("it", "en"):
+            assert (site / lang / rest / "index.html").is_file(), (lang, rest)
