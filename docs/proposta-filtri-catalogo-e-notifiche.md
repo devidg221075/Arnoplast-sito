@@ -1,6 +1,20 @@
 # Proposta: filtri del catalogo e notifiche email
 
-Data: 15 dicembre 2026. Stato: **proposta, nulla è stato ancora sviluppato**.
+Data: 15 dicembre 2026. Stato: **in gran parte realizzato** (vedi sotto); il testo che segue è la proposta originale.
+
+### Stato di avanzamento (15 dicembre 2026)
+
+| Voce | Stato |
+|---|---|
+| A, fase 1: filtri per materiale e tipo sul sito | **Fatto** (PR #16) |
+| A, fase 2: campo materiale modificabile dal backoffice, completamento dei 45 prodotti senza materiale | Da fare (servono i dati del cliente) |
+| A, fase 3: filtro per misura | Da decidere con il cliente: dipende da misure verificate |
+| B, fase 1: responsabile della richiesta, pagina Notifiche (backoffice 0.15.0) | **Fatto** (PR #14) |
+| B, fase 2: promemoria e riepilogo giornaliero, 5 giorni lavorativi (0.16.0) | **Fatto** (PR #15) |
+| B, fase 3: avvisi per e-mail non partite e preventivi accettati (0.17.0) | **Fatto** (PR #17) |
+
+Da fare sul server per le notifiche: caricare il backoffice 0.17.0, aggiungere il processo cron orario per `bin/notify.php` e salvare la pagina Notifiche (finché non si salva, i nuovi avvisi restano spenti).
+
 
 ---
 
