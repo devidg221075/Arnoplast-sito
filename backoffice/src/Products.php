@@ -149,6 +149,7 @@ final class Products
         $err = [];
         $patch = CatalogPatch::empty();
         $draft = CatalogPatch::draft($line);
+        $pubNew = self::publishedNew($line);
         $manual = ['articles' => [], 'products' => []];
 
         // Testi della scheda.
@@ -213,7 +214,7 @@ final class Products
             }
             if ($chg) {
                 $di = array_search($code, array_column($draft['new'], 'code'), true);
-                if ($di !== false) {
+                if ($di !== false && !in_array($code, $pubNew, true)) {
                     // Riga aggiunta e non ancora pubblicata: si aggiorna la riga nuova stessa (le correzioni in `articles` non la raggiungerebbero).
                     $n = $draft['new'][$di];
                     foreach (['conf', 'imb', 'pallet', 'kind', 'ean'] as $f) {
@@ -288,9 +289,14 @@ final class Products
         $droppedNew = 0;
         foreach ($patch['removed'] as $i => $r) {
             if (in_array($r['code'], $draftNew, true)) {
+                // Già pubblicata: serve il segno «tolta» perché il sito la perda; solo la riga mai pubblicata sparisce senza tracce.
+                $published = in_array($r['code'], $pubNew, true);
                 $droppedNew++;
                 $draft['new'] = array_values(array_filter($draft['new'], static fn ($n) => $n['code'] !== $r['code']));
-                unset($draft['articles'][$r['code']], $draft['manual']['articles'][$r['code']], $patch['removed'][$i]);
+                unset($draft['articles'][$r['code']], $draft['manual']['articles'][$r['code']]);
+                if (!$published) {
+                    unset($patch['removed'][$i]);
+                }
             }
         }
         $patch['removed'] = array_values($patch['removed']);
@@ -303,6 +309,14 @@ final class Products
         return [$n, []];
     }
 
+    /** Codici delle righe aggiunte dal backoffice e già pubblicate (restano nell'elenco `new` della bozza). */
+    private static function publishedNew(string $line): array
+    {
+        $row = Content::find(CatalogPatch::KIND, $line);
+        $pub = $row && $row['published'] !== null ? $row['published'] + CatalogPatch::empty() : CatalogPatch::empty();
+        return array_column($pub['new'], 'code');
+    }
+
     /** Annulla tutte le modifiche in bozza di una scheda (i valori tornano a quelli pubblicati). */
     public static function revert(string $line, string $slug, ?int $userId): bool
     {
@@ -313,6 +327,8 @@ final class Products
         $codes = array_column($cur['product']['articles'], 'code');
         $row = Content::find(CatalogPatch::KIND, $line);
         $published = $row && $row['published'] !== null ? $row['published'] + CatalogPatch::empty() : CatalogPatch::empty();
+        $dr = CatalogPatch::draft($line);
+        $codes = array_merge($codes, array_column(array_filter($dr['removed'], static fn ($r) => $r['product'] === $slug), 'code'));
         $pubCodes = array_merge($codes, array_column($published['new'], 'code'), array_column(array_filter($published['removed'], static fn ($r) => $r['product'] === $slug), 'code'));
         $draft = CatalogPatch::withoutProduct(CatalogPatch::draft($line), $slug, array_unique($pubCodes));
         // Quello che è già sul sito resta: si torna all'ultima versione pubblicata, non al catalogo originale.
