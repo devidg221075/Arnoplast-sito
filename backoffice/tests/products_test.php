@@ -137,9 +137,18 @@ check(CatalogPatch::apply($cat, $enP, $enA, $line, CatalogPatch::draft($line)) =
 
 // Vista.
 $html = ProductsView::edit(Products::find($line, $slug), 'tok');
+check(str_contains($html, 'pthumb big'), 'anteprima nella scheda');
 check(str_contains($html, 'name="row[' . $c1 . '][it]"') && substr_count($html, 'name="new[') >= Products::NEW_ROWS * 7 && str_contains($html, 'Salva bozza'), 'pagina della scheda con tabella e righe nuove');
 check(str_contains(ProductsView::list('', $line), $slug) && !str_contains(ProductsView::list('zzzzzz-nessuno', ''), 'index.php?p=product&amp;line='), 'elenco e ricerca');
 check(str_contains(ProductsView::list($c1, ''), 'slug=' . $slug), 'ricerca per codice articolo');
+
+// Schede per catalogo e per categoria, anteprima.
+$byLine = ProductsView::list('', 'garden');
+check(str_contains($byLine, 'Garden (56)') && str_contains($byLine, 'Tutte le categorie') && !str_contains($byLine, 'copripalo-prisma') && str_contains($byLine, 'Testine'), 'filtro per catalogo: solo Garden, con le sue categorie');
+$byFam = ProductsView::list('', 'agricoltura', 'copripalo');
+check(str_contains($byFam, 'slug=copripalo-prisma') && !str_contains($byFam, 'slug=moschettone') && substr_count($byFam, 'Placchette') === 1, 'filtro per categoria');
+check(str_contains(ProductsView::list('', 'olive'), 'Raccolta olive (9)') && str_contains(ProductsView::list('', 'inesistente'), 'Tutti (168)'), 'catalogo sconosciuto: torna a tutti');
+check(str_contains(ProductsView::thumb('', 'Copripalo'), 'none') && Products::imageUrl('images/a.jpg') === '' , 'senza assets_url: riquadro con le iniziali');
 
 // Annulla le modifiche del prodotto.
 check(Products::revert($line, $slug, 1), 'annulla');

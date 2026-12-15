@@ -23,13 +23,20 @@ final class Products
                 foreach ($fam['products'] as $p) {
                     $out[] = [
                         'line' => $ln['slug'], 'line_name' => (string) ($ln['name']['it'] ?? $ln['slug']),
-                        'family' => (string) ($fam['name']['it'] ?? ''), 'slug' => $p['slug'], 'name' => (string) ($p['name']['it'] ?? $p['slug']),
+                        'family' => (string) ($fam['name']['it'] ?? ''), 'family_slug' => (string) ($fam['slug'] ?? ''), 'image' => (string) ($p['image'] ?? ''), 'slug' => $p['slug'], 'name' => (string) ($p['name']['it'] ?? $p['slug']),
                         'articles' => count($p['articles'] ?? []), 'en' => ($enP['prodotti'][$p['slug']]['nome_en'] ?? '') !== '',
                     ];
                 }
             }
         }
         return $out;
+    }
+
+    /** Indirizzo dell'immagine del prodotto sul sito (vuoto se non c'è o se assets_url non è impostato). */
+    public static function imageUrl(string $image): string
+    {
+        $base = rtrim((string) App::config('assets_url', ''), '/');
+        return $base !== '' && $image !== '' ? $base . '/' . ltrim($image, '/') : '';
     }
 
     public static function count(): int

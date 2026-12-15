@@ -9,6 +9,7 @@ Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compa
 - **Righe nuove e righe tolte.** In fondo alla tabella ci sono tre righe vuote per aggiungere articoli; la casella «Togli» elimina una riga. Un codice già usato da un'altra scheda viene rifiutato.
 - **Controlli.** Descrizione italiana obbligatoria, numeri interi non negativi, EAN di 13 cifre con cifra di controllo corretta, codice nel formato 1234-567. Se c'è un errore non si salva nulla e il modulo resta compilato.
 - **Tutto in bozza.** Le modifiche vanno sul sito con «Pubblica». «Annulla le modifiche di questo prodotto» le riporta a come sono sul sito. Le correzioni fatte a mano sono segnate nella bozza (servono al prossimo passo: avviso di conflitto con i nuovi IDML).
+- **Filtri e anteprima.** In alto il catalogo (Tutti, Agricoltura, Garden, Raccolta olive, con il numero di prodotti) e sotto le categorie del catalogo scelto. Accanto al nome di ogni prodotto, e in cima alla scheda, c'è l'anteprima dell'immagine (serve `assets_url` in `config.php`; se manca compare un riquadro con le iniziali).
 - La Dashboard mostra il numero reale di prodotti. I redattori non vedono più «Prodotti» (era un segnaposto).
 
 ## 0.12.3 — 15 dicembre 2026

@@ -504,7 +504,7 @@ if ($page === 'dashboard') {
 // --- Segnaposto: le sezioni arrivano con la tappa del catalogo e con l'elenco clienti.
 if (($page === 'products' || $page === 'product') && Auth::can($user, 'publish')) {
     if ($page === 'products') {
-        $render('Prodotti', ProductsView::list(trim((string) ($_GET['q'] ?? '')), (string) ($_GET['line'] ?? '')), $user);
+        $render('Prodotti', ProductsView::list(trim((string) ($_GET['q'] ?? '')), (string) ($_GET['line'] ?? ''), (string) ($_GET['family'] ?? '')), $user);
     }
     $pl = (string) ($_GET['line'] ?? '');
     $ps = (string) ($_GET['slug'] ?? '');

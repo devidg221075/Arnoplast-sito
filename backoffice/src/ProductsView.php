@@ -6,23 +6,59 @@ namespace Backoffice;
 /** Schermate «Prodotti»: elenco con ricerca e pagina di modifica di una scheda. */
 final class ProductsView
 {
-    public static function list(string $q, string $line): string
+    /** Anteprima: immagine del sito, o un riquadro con le iniziali se manca. */
+    public static function thumb(string $image, string $name, string $cls = 'pthumb'): string
+    {
+        $e = App::e(...);
+        $src = Products::imageUrl($image);
+        return $src !== '' ? '<img class="' . $cls . '" src="' . $e($src) . '" alt="" loading="lazy" width="56" height="56">'
+            : '<span class="' . $cls . ' none" aria-hidden="true">' . $e(mb_strtoupper(mb_substr($name, 0, 2))) . '</span>';
+    }
+
+    private static function href(string $line, string $family, string $q): string
+    {
+        return 'index.php?p=products' . ($line !== '' ? '&amp;line=' . rawurlencode($line) : '') . ($family !== '' ? '&amp;family=' . rawurlencode($family) : '')
+            . ($q !== '' ? '&amp;q=' . rawurlencode($q) : '');
+    }
+
+    public static function list(string $q, string $line, string $family = ''): string
     {
         $e = App::e(...);
         $all = Products::all();
         $lines = [];
+        $fams = [];
         foreach ($all as $p) {
-            $lines[$p['line']] = $p['line_name'];
+            $lines[$p['line']] = ($lines[$p['line']] ?? ['name' => $p['line_name'], 'n' => 0]);
+            $lines[$p['line']]['n']++;
+            if ($line !== '' && $p['line'] === $line) {
+                $fams[$p['family_slug']] = ($fams[$p['family_slug']] ?? ['name' => $p['family'], 'n' => 0]);
+                $fams[$p['family_slug']]['n']++;
+            }
+        }
+        if (!isset($lines[$line])) {
+            $line = '';
+            $family = '';
+        }
+        if (!isset($fams[$family])) {
+            $family = '';
         }
         $h = '<p class="meta">Scegli un prodotto per correggere i testi (italiano e inglese) e le righe della tabella articoli. '
-            . 'Le modifiche restano in bozza fino a «Pubblica». Le immagini dei prodotti arrivano con il prossimo passo.</p>'
-            . '<form method="get" action="index.php" class="card inline-form"><input type="hidden" name="p" value="products">'
-            . '<label>Cerca<input type="search" name="q" value="' . $e($q) . '" placeholder="nome o codice articolo"></label> '
-            . '<label>Linea<select name="line"><option value="">Tutte</option>';
-        foreach ($lines as $slug => $name) {
-            $h .= '<option value="' . $e($slug) . '"' . ($slug === $line ? ' selected' : '') . '>' . $e($name) . '</option>';
+            . 'Le modifiche restano in bozza fino a «Pubblica».</p><nav class="chips" aria-label="Catalogo">'
+            . '<a class="chip' . ($line === '' ? ' on' : '') . '" href="' . self::href('', '', $q) . '">Tutti (' . count($all) . ')</a>';
+        foreach ($lines as $slug => $l) {
+            $h .= ' <a class="chip' . ($slug === $line ? ' on' : '') . '" href="' . self::href($slug, '', $q) . '">' . $e($l['name']) . ' (' . $l['n'] . ')</a>';
         }
-        $h .= '</select></label> <button class="btn">Filtra</button></form>';
+        $h .= '</nav>';
+        if ($fams) {
+            $h .= '<nav class="chips" aria-label="Categoria"><a class="chip' . ($family === '' ? ' on' : '') . '" href="' . self::href($line, '', $q) . '">Tutte le categorie</a>';
+            foreach ($fams as $slug => $f) {
+                $h .= ' <a class="chip' . ($slug === $family ? ' on' : '') . '" href="' . self::href($line, $slug, $q) . '">' . $e($f['name']) . ' (' . $f['n'] . ')</a>';
+            }
+            $h .= '</nav>';
+        }
+        $h .= '<form method="get" action="index.php" class="card inline-form"><input type="hidden" name="p" value="products">'
+            . '<input type="hidden" name="line" value="' . $e($line) . '"><input type="hidden" name="family" value="' . $e($family) . '">'
+            . '<label>Cerca<input type="search" name="q" value="' . $e($q) . '" placeholder="nome o codice articolo"></label> <button class="btn">Cerca</button></form>';
         $byCode = [];
         if ($q !== '') {
             [$cat] = CatalogPatch::effective();
@@ -42,7 +78,7 @@ final class ProductsView
         $body = '';
         $last = '';
         foreach ($all as $p) {
-            if ($line !== '' && $p['line'] !== $line) {
+            if (($line !== '' && $p['line'] !== $line) || ($family !== '' && $p['family_slug'] !== $family)) {
                 continue;
             }
             if ($q !== '' && stripos($p['name'], $q) === false && empty($byCode[$p['slug']])) {
@@ -51,10 +87,11 @@ final class ProductsView
             $n++;
             $group = $p['line_name'] . ' › ' . $p['family'];
             if ($group !== $last) {
-                $body .= '<tr class="group"><th colspan="3">' . $e($group) . '</th></tr>';
+                $body .= '<tr class="group"><th colspan="4">' . $e($group) . '</th></tr>';
                 $last = $group;
             }
-            $body .= '<tr><td><a href="index.php?p=product&amp;line=' . $e($p['line']) . '&amp;slug=' . $e($p['slug']) . '">' . $e($p['name']) . '</a></td>'
+            $link = 'index.php?p=product&amp;line=' . $e($p['line']) . '&amp;slug=' . $e($p['slug']);
+            $body .= '<tr><td class="pth">' . self::thumb($p['image'], $p['name']) . '</td><td><a href="' . $link . '">' . $e($p['name']) . '</a></td>'
                 . '<td>' . $p['articles'] . ' articoli</td><td>' . ($p['en'] ? 'inglese ok' : '<span class="status todo">senza nome inglese</span>') . '</td></tr>';
         }
         return $h . '<section class="card"><p class="meta">' . $n . ' prodotti</p>'
@@ -73,7 +110,7 @@ final class ProductsView
         $nameEn = $raw['name_en'] ?? ($cur['en']['nome_en'] ?? '');
         $h = '<p class="meta"><a href="index.php?p=products">‹ Tutti i prodotti</a> · ' . $e($cur['line_name']) . ' › ' . $e($cur['family']) . '</p>'
             . '<form method="post" action="' . $url . '"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="save">'
-            . '<section class="card"><h2>' . $e((string) ($p['name']['it'] ?? $slug)) . '</h2>'
+            . '<section class="card"><div class="phead">' . self::thumb((string) ($p['image'] ?? ''), (string) ($p['name']['it'] ?? $slug), 'pthumb big') . '<h2>' . $e((string) ($p['name']['it'] ?? $slug)) . '</h2></div>'
             . '<div class="grid2"><label>Nome in inglese<input name="name_en" maxlength="120" value="' . $e((string) $nameEn) . '"></label><p class="meta">Il nome italiano si cambia dal catalogo (IDML).</p></div>'
             . '<div class="grid2"><label>Caratteristiche in italiano (un punto per riga)<textarea name="features" rows="7">' . $e((string) $feat) . '</textarea></label>'
             . '<label>Caratteristiche in inglese (un punto per riga)<textarea name="features_en" rows="7">' . $e((string) $featEn) . '</textarea></label></div></section>'
