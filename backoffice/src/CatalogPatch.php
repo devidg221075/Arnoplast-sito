@@ -8,6 +8,9 @@ namespace Backoffice;
  *   articles: codice => {it?, en?, conf?, imb?}            articoli già nel sito
  *   new:      [{code, product, it, en, conf, imb, ean, kind}]   articoli nuovi, nella scheda scelta
  *   products: slug => {features?, name_en?, features_en?}   schede prodotto
+ *   removed:  [{product, code}]                              righe tolte dalla tabella di una scheda
+ *   manual:   {articles: {codice => [campi]}, products: {slug => [campi]}}   campi corretti a mano dalla scheda prodotto:
+ *             non cambiano come si applica la patch, ma un nuovo IDML che porta un valore diverso lo segnala come conflitto
  * La patch si applica sopra i file del sito (data/catalog.json, data/en_prodotti.json, data/en_articoli.json) ed è
  * idempotente: applicarla due volte dà lo stesso risultato. Così funziona sia sul seed del pacchetto sia sul file
  * attuale del repository (che «Pubblica» legge da GitHub).
@@ -18,7 +21,7 @@ final class CatalogPatch
 
     public static function empty(): array
     {
-        return ['articles' => [], 'new' => [], 'products' => []];
+        return ['articles' => [], 'new' => [], 'products' => [], 'removed' => [], 'manual' => ['articles' => [], 'products' => []]];
     }
 
     private static function seed(string $name): array
@@ -61,7 +64,34 @@ final class CatalogPatch
         foreach ($add['products'] ?? [] as $slug => $chg) {
             $old['products'][$slug] = ($chg + ($old['products'][$slug] ?? []));
         }
+        foreach ($add['removed'] ?? [] as $r) {
+            if (!in_array($r, $old['removed'], true)) {
+                $old['removed'][] = $r;
+            }
+        }
+        foreach (['articles', 'products'] as $k) {
+            foreach ($add['manual'][$k] ?? [] as $key => $fields) {
+                $old['manual'][$k][$key] = array_values(array_unique(array_merge($old['manual'][$k][$key] ?? [], $fields)));
+            }
+        }
         return $old;
+    }
+
+    /**
+     * La patch senza le modifiche di una scheda: le sue caratteristiche e nomi, i suoi articoli (corretti, nuovi, tolti)
+     * e i segni «a mano». Serve per «Annulla le modifiche di questa scheda».
+     * @param string[] $codes codici degli articoli della scheda (esistenti)
+     */
+    public static function withoutProduct(array $patch, string $slug, array $codes): array
+    {
+        $patch += self::empty();
+        unset($patch['products'][$slug], $patch['manual']['products'][$slug]);
+        foreach ($codes as $c) {
+            unset($patch['articles'][$c], $patch['manual']['articles'][$c]);
+        }
+        $patch['new'] = array_values(array_filter($patch['new'], static fn ($n) => $n['product'] !== $slug));
+        $patch['removed'] = array_values(array_filter($patch['removed'], static fn ($r) => $r['product'] !== $slug));
+        return $patch;
     }
 
     /** Applica una patch alle tre strutture dati di una linea. Restituisce quelle modificate. */
@@ -73,9 +103,20 @@ final class CatalogPatch
                 continue;
             }
             $has = [];
+            $gone = [];   // righe tolte dalla tabella di una scheda: «scheda|codice»
+            foreach ($patch['removed'] as $r) {
+                $gone[$r['product'] . '|' . $r['code']] = true;
+            }
             foreach ($ln['families'] as $fi => $fam) {
                 foreach ($fam['products'] as $pi => $p) {
                     $slug = $p['slug'];
+                    if ($gone) {
+                        $left = array_values(array_filter($p['articles'], static fn ($a) => !isset($gone[$slug . '|' . $a['code']])));
+                        if (count($left) !== count($p['articles'])) {
+                            $cat['lines'][$li]['families'][$fi]['products'][$pi]['articles'] = $left;
+                            $p['articles'] = $left;
+                        }
+                    }
                     if (isset($patch['products'][$slug]['features'])) {
                         $cat['lines'][$li]['families'][$fi]['products'][$pi]['features'] = array_values($patch['products'][$slug]['features']);
                     }
@@ -89,9 +130,16 @@ final class CatalogPatch
                         if (isset($c['it'])) {
                             $ref['description']['it'] = $c['it'];
                         }
-                        foreach (['conf', 'imb', 'pallet'] as $f) {
+                        foreach (['conf', 'imb', 'pallet', 'kind'] as $f) {
                             if (array_key_exists($f, $c)) {
                                 $ref[$f] = $c[$f];
+                            }
+                        }
+                        if (array_key_exists('ean', $c)) {
+                            if ($c['ean'] === null || $c['ean'] === '') {
+                                unset($ref['ean']);
+                            } else {
+                                $ref['ean'] = $c['ean'];
                             }
                         }
                         unset($ref);
@@ -107,7 +155,7 @@ final class CatalogPatch
                         if ($p['slug'] !== $n['product']) {
                             continue;
                         }
-                        $art = ['code' => $n['code'], 'description' => ['it' => $n['it']], 'conf' => $n['conf'] ?? null, 'imb' => $n['imb'] ?? null, 'pallet' => null, 'kind' => $n['kind'] ?? 'article'];
+                        $art = ['code' => $n['code'], 'description' => ['it' => $n['it']], 'conf' => $n['conf'] ?? null, 'imb' => $n['imb'] ?? null, 'pallet' => $n['pallet'] ?? null, 'kind' => $n['kind'] ?? 'article'];
                         if (!empty($n['ean'])) {
                             $art['ean'] = $n['ean'];
                         }
@@ -259,6 +307,6 @@ final class CatalogPatch
 
     public static function count(array $patch): int
     {
-        return count($patch['articles']) + count($patch['new']) + count($patch['products']);
+        return count($patch['articles']) + count($patch['new']) + count($patch['products']) + count($patch['removed'] ?? []);
     }
 }

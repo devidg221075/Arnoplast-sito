@@ -2,6 +2,15 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.13.0 — 15 dicembre 2026
+
+### Novità: schede prodotto (solo amministratore)
+- **Prodotti.** L'elenco dei 168 prodotti con ricerca per nome o per codice articolo e filtro per linea. Aprendo un prodotto si correggono: il nome inglese, le caratteristiche italiane e inglesi (un punto per riga) e la tabella articoli riga per riga (descrizione italiana e inglese, confezione, box, pallet, EAN, tipo).
+- **Righe nuove e righe tolte.** In fondo alla tabella ci sono tre righe vuote per aggiungere articoli; la casella «Togli» elimina una riga. Un codice già usato da un'altra scheda viene rifiutato.
+- **Controlli.** Descrizione italiana obbligatoria, numeri interi non negativi, EAN di 13 cifre con cifra di controllo corretta, codice nel formato 1234-567. Se c'è un errore non si salva nulla e il modulo resta compilato.
+- **Tutto in bozza.** Le modifiche vanno sul sito con «Pubblica». «Annulla le modifiche di questo prodotto» le riporta a come sono sul sito. Le correzioni fatte a mano sono segnate nella bozza (servono al prossimo passo: avviso di conflitto con i nuovi IDML).
+- La Dashboard mostra il numero reale di prodotti. I redattori non vedono più «Prodotti» (era un segnaposto).
+
 ## 0.12.3 — 15 dicembre 2026
 
 ### Correzioni (dal controllo CARBON del 27 novembre)

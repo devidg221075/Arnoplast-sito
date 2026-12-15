@@ -33,6 +33,8 @@ use Backoffice\StatsView;
 use Backoffice\ListiniView;
 use Backoffice\Videos;
 use Backoffice\VideosView;
+use Backoffice\Products;
+use Backoffice\ProductsView;
 
 require __DIR__ . '/../src/bootstrap.php';
 
@@ -500,9 +502,42 @@ if ($page === 'dashboard') {
 }
 
 // --- Segnaposto: le sezioni arrivano con la tappa del catalogo e con l'elenco clienti.
+if (($page === 'products' || $page === 'product') && Auth::can($user, 'publish')) {
+    if ($page === 'products') {
+        $render('Prodotti', ProductsView::list(trim((string) ($_GET['q'] ?? '')), (string) ($_GET['line'] ?? '')), $user);
+    }
+    $pl = (string) ($_GET['line'] ?? '');
+    $ps = (string) ($_GET['slug'] ?? '');
+    $cur = Products::find($pl, $ps);
+    if (!$cur) {
+        $say('Prodotto non trovato.', false);
+        $go($url('products'));
+    }
+    $self = 'index.php?p=product&line=' . rawurlencode($pl) . '&slug=' . rawurlencode($ps);
+    if ($isPost) {
+        $action = (string) ($_POST['action'] ?? '');
+        if ($action === 'revert') {
+            Products::revert($pl, $ps, $uid);
+            App::log($uid, 'prodotto.annulla', $ps);
+            $say('Modifiche del prodotto annullate.');
+            $go($self);
+        }
+        [$n, $errors] = Products::save($pl, $ps, $_POST, $uid);
+        if ($errors) {
+            $_SESSION['product_form'] = $_POST;
+            $say(implode(' ', array_slice($errors, 0, 4)), false);
+            $go($self);
+        }
+        App::log($uid, 'prodotto.bozza', $ps, (string) $n);
+        $say($n ? 'Bozza salvata. Per metterla sul sito premi «Pubblica».' : 'Nessuna modifica da salvare.');
+        $go($self);
+    }
+    $raw = $_SESSION['product_form'] ?? null;
+    unset($_SESSION['product_form']);
+    $render('Prodotto: ' . (string) ($cur['product']['name']['it'] ?? $ps), ProductsView::edit($cur, Auth::csrf(), is_array($raw) ? $raw : null), $user);
+}
 if ($page === 'products') {
-    $render('Prodotti', '<section class="card placeholder"><h2>In arrivo con il catalogo</h2><p class="meta">I prodotti si gestiranno qui: schede, foto, cataloghi PDF e prodotti in evidenza. '
-        . 'Arriva con la tappa del catalogo.</p></section>', $user);
+    $render('Prodotti', '<section class="card placeholder"><h2>Non disponibile</h2></section>', $user);
 }
 if ($page === 'clients') {
     $render('Clienti', '<section class="card placeholder"><h2>In arrivo</h2><p class="meta">Qui troverai l\'elenco dei clienti, con lo storico di richieste, preventivi e ordini. '

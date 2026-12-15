@@ -1,0 +1,287 @@
+<?php
+declare(strict_types=1);
+
+namespace Backoffice;
+
+/**
+ * Schede prodotto: elenco e modifica di un singolo prodotto (testi italiano e inglese, righe della tabella articoli).
+ * Le modifiche non toccano i file: diventano una patch del catalogo (CatalogPatch) in bozza, pubblicata con «Pubblica».
+ */
+final class Products
+{
+    public const KINDS = ['article' => 'Articolo', 'spare' => 'Ricambio', 'optional' => 'Optional'];
+    public const NEW_ROWS = 3;
+    private const CODE = '~^\d{4}-\d{3,4}[A-Za-z]{0,2}$~';
+
+    /** @return list<array<string,mixed>> tutti i prodotti, con le bozze applicate */
+    public static function all(): array
+    {
+        [$cat, $enP] = CatalogPatch::effective();
+        $out = [];
+        foreach ($cat['lines'] as $ln) {
+            foreach ($ln['families'] as $fam) {
+                foreach ($fam['products'] as $p) {
+                    $out[] = [
+                        'line' => $ln['slug'], 'line_name' => (string) ($ln['name']['it'] ?? $ln['slug']),
+                        'family' => (string) ($fam['name']['it'] ?? ''), 'slug' => $p['slug'], 'name' => (string) ($p['name']['it'] ?? $p['slug']),
+                        'articles' => count($p['articles'] ?? []), 'en' => ($enP['prodotti'][$p['slug']]['nome_en'] ?? '') !== '',
+                    ];
+                }
+            }
+        }
+        return $out;
+    }
+
+    public static function count(): int
+    {
+        return count(self::all());
+    }
+
+    /**
+     * Un prodotto con le bozze applicate.
+     * @return array{product:array<string,mixed>,line:string,line_name:string,family:string,en:array<string,mixed>,art_en:array<string,string>}|null
+     */
+    public static function find(string $line, string $slug): ?array
+    {
+        [$cat, $enP, $enA] = CatalogPatch::effective();
+        foreach ($cat['lines'] as $ln) {
+            if ($ln['slug'] !== $line) {
+                continue;
+            }
+            foreach ($ln['families'] as $fam) {
+                foreach ($fam['products'] as $p) {
+                    if ($p['slug'] === $slug) {
+                        $art = [];
+                        foreach ($p['articles'] as $a) {
+                            $c = $a['code'];
+                            $art[$c] = (string) ($enA['tradotti_da_noi'][$c] ?? $enA['articoli'][$c] ?? '');
+                        }
+                        return ['product' => $p, 'line' => $line, 'line_name' => (string) ($ln['name']['it'] ?? $line), 'family' => (string) ($fam['name']['it'] ?? ''),
+                            'en' => $enP['prodotti'][$slug] ?? [], 'art_en' => $art];
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** @return string[] testo → righe non vuote */
+    private static function lines(mixed $v): array
+    {
+        $out = [];
+        foreach (preg_split('~\R~u', (string) $v) ?: [] as $l) {
+            $l = trim((string) preg_replace('~\s+~u', ' ', $l));
+            if ($l !== '') {
+                $out[] = $l;
+            }
+        }
+        return $out;
+    }
+
+    private static function num(mixed $v, string $label, array &$err): ?int
+    {
+        $v = trim((string) $v);
+        if ($v === '') {
+            return null;
+        }
+        if (!preg_match('~^\d{1,7}$~', $v)) {
+            $err[] = $label . ': scrivi un numero intero, senza segni.';
+            return null;
+        }
+        return (int) $v;
+    }
+
+    /** Cifra di controllo di un EAN-13. */
+    public static function eanValid(string $ean): bool
+    {
+        if (!preg_match('~^\d{13}$~', $ean)) {
+            return false;
+        }
+        $s = 0;
+        for ($i = 0; $i < 12; $i++) {
+            $s += (int) $ean[$i] * ($i % 2 === 0 ? 1 : 3);
+        }
+        return (10 - $s % 10) % 10 === (int) $ean[12];
+    }
+
+    /** Una riga di tabella dal modulo. @return array<string,mixed> */
+    private static function row(array $in, string $code, array &$err): array
+    {
+        $it = trim((string) preg_replace('~\s+~u', ' ', (string) ($in['it'] ?? '')));
+        $en = trim((string) preg_replace('~\s+~u', ' ', (string) ($in['en'] ?? '')));
+        $ean = preg_replace('~\s+~', '', (string) ($in['ean'] ?? ''));
+        $kind = (string) ($in['kind'] ?? 'article');
+        if ($it === '') {
+            $err[] = $code . ': la descrizione italiana è obbligatoria.';
+        }
+        if (mb_strlen($it) > 200 || mb_strlen($en) > 200) {
+            $err[] = $code . ': descrizione troppo lunga (massimo 200 caratteri).';
+        }
+        if ($ean !== '' && !self::eanValid((string) $ean)) {
+            $err[] = $code . ': il codice EAN deve avere 13 cifre e una cifra di controllo corretta (oppure lascia vuoto).';
+        }
+        if (!isset(self::KINDS[$kind])) {
+            $err[] = $code . ': tipo non valido.';
+            $kind = 'article';
+        }
+        return ['it' => $it, 'en' => $en, 'conf' => self::num($in['conf'] ?? '', $code . ' confezione', $err), 'imb' => self::num($in['imb'] ?? '', $code . ' box', $err),
+            'pallet' => self::num($in['pallet'] ?? '', $code . ' pallet', $err), 'ean' => (string) $ean, 'kind' => $kind];
+    }
+
+    /**
+     * Salva nel modulo della scheda: confronta con lo stato attuale (con le bozze) e mette in bozza solo quello che è cambiato.
+     * @return array{0:int,1:string[]} [modifiche, errori]
+     */
+    public static function save(string $line, string $slug, array $post, ?int $userId): array
+    {
+        $cur = self::find($line, $slug);
+        if (!$cur) {
+            return [0, ['Prodotto non trovato.']];
+        }
+        $p = $cur['product'];
+        $err = [];
+        $patch = CatalogPatch::empty();
+        $draft = CatalogPatch::draft($line);
+        $manual = ['articles' => [], 'products' => []];
+
+        // Testi della scheda.
+        $feat = self::lines($post['features'] ?? '');
+        $featEn = self::lines($post['features_en'] ?? '');
+        $nameEn = trim((string) preg_replace('~\s+~u', ' ', (string) ($post['name_en'] ?? '')));
+        if (count($feat) > 40 || count($featEn) > 40 || array_filter(array_merge($feat, $featEn), static fn ($l) => mb_strlen($l) > 300)) {
+            $err[] = 'Caratteristiche: al massimo 40 punti di 300 caratteri ciascuno.';
+        }
+        if (mb_strlen($nameEn) > 120) {
+            $err[] = 'Il nome inglese è troppo lungo (massimo 120 caratteri).';
+        }
+        $pc = [];
+        if ($feat !== array_values($p['features'] ?? [])) {
+            $pc['features'] = $feat;
+            $manual['products'][$slug][] = 'features';
+        }
+        if ($featEn !== array_values($cur['en']['features_en'] ?? [])) {
+            $pc['features_en'] = $featEn;
+            $manual['products'][$slug][] = 'features_en';
+        }
+        if ($nameEn !== (string) ($cur['en']['nome_en'] ?? '')) {
+            $pc['name_en'] = $nameEn;
+            $manual['products'][$slug][] = 'name_en';
+        }
+        if ($pc) {
+            $patch['products'][$slug] = $pc;
+        }
+
+        // Righe esistenti.
+        $rows = is_array($post['row'] ?? null) ? $post['row'] : [];
+        $seen = [];
+        foreach ($p['articles'] as $a) {
+            $code = $a['code'];
+            $seen[$code] = true;
+            $in = $rows[$code] ?? null;
+            if (!is_array($in)) {
+                continue;   // riga non nel modulo: non si tocca
+            }
+            if (!empty($in['remove'])) {
+                $patch['removed'][] = ['product' => $slug, 'code' => $code];
+                continue;
+            }
+            $r = self::row($in, $code, $err);
+            $chg = [];
+            foreach (['conf', 'imb', 'pallet'] as $f) {
+                if ($r[$f] !== ($a[$f] ?? null)) {
+                    $chg[$f] = $r[$f];
+                }
+            }
+            if ($r['it'] !== (string) ($a['description']['it'] ?? '')) {
+                $chg['it'] = $r['it'];
+            }
+            if ($r['en'] !== '' && $r['en'] !== ($cur['art_en'][$code] ?? '')) {
+                $chg['en'] = $r['en'];
+            }
+            if ($r['ean'] !== (string) ($a['ean'] ?? '')) {
+                $chg['ean'] = $r['ean'];
+            }
+            if ($r['kind'] !== ($a['kind'] ?? 'article')) {
+                $chg['kind'] = $r['kind'];
+            }
+            if ($chg) {
+                $patch['articles'][$code] = $chg;
+                $manual['articles'][$code] = array_keys($chg);
+            }
+        }
+
+        // Righe nuove.
+        [$cat] = CatalogPatch::effective();
+        $exists = [];
+        foreach ($cat['lines'] as $ln) {
+            foreach ($ln['families'] as $fam) {
+                foreach ($fam['products'] as $pp) {
+                    foreach ($pp['articles'] as $a) {
+                        $exists[$a['code']] = $pp['slug'];
+                    }
+                }
+            }
+        }
+        $added = [];
+        foreach (is_array($post['new'] ?? null) ? $post['new'] : [] as $in) {
+            if (!is_array($in)) {
+                continue;
+            }
+            $code = strtoupper(trim((string) ($in['code'] ?? '')));
+            if ($code === '' && trim((string) ($in['it'] ?? '')) === '') {
+                continue;   // riga vuota
+            }
+            if (!preg_match(self::CODE, $code)) {
+                $err[] = 'Riga nuova «' . $code . '»: il codice deve essere come 1234-567 (quattro cifre, trattino, tre o quattro cifre).';
+                continue;
+            }
+            if (isset($exists[$code]) || isset($added[$code])) {
+                $err[] = 'Il codice ' . $code . ' esiste già' . (isset($exists[$code]) ? ' (scheda «' . $exists[$code] . '»)' : '') . '.';
+                continue;
+            }
+            $r = self::row($in, $code, $err);
+            $added[$code] = true;
+            $n = ['code' => $code, 'product' => $slug, 'it' => $r['it'], 'conf' => $r['conf'], 'imb' => $r['imb'], 'pallet' => $r['pallet'], 'kind' => $r['kind']];
+            if ($r['en'] !== '') {
+                $n['en'] = $r['en'];
+            }
+            if ($r['ean'] !== '') {
+                $n['ean'] = $r['ean'];
+            }
+            $patch['new'][] = $n;
+        }
+        if ($err) {
+            return [0, array_values(array_unique($err))];
+        }
+
+        // Togliere una riga che era stata solo aggiunta in bozza: si cancella dalla bozza invece di segnarla «tolta».
+        $draftNew = array_column($draft['new'], 'code');
+        foreach ($patch['removed'] as $i => $r) {
+            if (in_array($r['code'], $draftNew, true)) {
+                $draft['new'] = array_values(array_filter($draft['new'], static fn ($n) => $n['code'] !== $r['code']));
+                unset($draft['articles'][$r['code']], $draft['manual']['articles'][$r['code']], $patch['removed'][$i]);
+            }
+        }
+        $patch['removed'] = array_values($patch['removed']);
+        $patch['manual'] = $manual;
+        $n = count($patch['articles']) + count($patch['new']) + count($patch['removed']) + (isset($patch['products'][$slug]) ? 1 : 0);
+        if ($n === 0 && $draft === CatalogPatch::draft($line)) {
+            return [0, []];
+        }
+        Content::saveDraft(CatalogPatch::KIND, $line, CatalogPatch::merge($draft, $patch), $userId);
+        return [$n, []];
+    }
+
+    /** Annulla tutte le modifiche in bozza di una scheda (i valori tornano a quelli pubblicati). */
+    public static function revert(string $line, string $slug, ?int $userId): bool
+    {
+        $cur = self::find($line, $slug);
+        if (!$cur) {
+            return false;
+        }
+        $codes = array_column($cur['product']['articles'], 'code');
+        $draft = CatalogPatch::withoutProduct(CatalogPatch::draft($line), $slug, $codes);
+        Content::saveDraft(CatalogPatch::KIND, $line, $draft, $userId);
+        return true;
+    }
+}

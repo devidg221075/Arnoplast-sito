@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+
+namespace Backoffice;
+
+/** Schermate «Prodotti»: elenco con ricerca e pagina di modifica di una scheda. */
+final class ProductsView
+{
+    public static function list(string $q, string $line): string
+    {
+        $e = App::e(...);
+        $all = Products::all();
+        $lines = [];
+        foreach ($all as $p) {
+            $lines[$p['line']] = $p['line_name'];
+        }
+        $h = '<p class="meta">Scegli un prodotto per correggere i testi (italiano e inglese) e le righe della tabella articoli. '
+            . 'Le modifiche restano in bozza fino a «Pubblica». Le immagini dei prodotti arrivano con il prossimo passo.</p>'
+            . '<form method="get" action="index.php" class="card inline-form"><input type="hidden" name="p" value="products">'
+            . '<label>Cerca<input type="search" name="q" value="' . $e($q) . '" placeholder="nome o codice articolo"></label> '
+            . '<label>Linea<select name="line"><option value="">Tutte</option>';
+        foreach ($lines as $slug => $name) {
+            $h .= '<option value="' . $e($slug) . '"' . ($slug === $line ? ' selected' : '') . '>' . $e($name) . '</option>';
+        }
+        $h .= '</select></label> <button class="btn">Filtra</button></form>';
+        $byCode = [];
+        if ($q !== '') {
+            [$cat] = CatalogPatch::effective();
+            foreach ($cat['lines'] as $ln) {
+                foreach ($ln['families'] as $fam) {
+                    foreach ($fam['products'] as $p) {
+                        foreach ($p['articles'] as $a) {
+                            if (stripos($a['code'], $q) !== false) {
+                                $byCode[$p['slug']] = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $n = 0;
+        $body = '';
+        $last = '';
+        foreach ($all as $p) {
+            if ($line !== '' && $p['line'] !== $line) {
+                continue;
+            }
+            if ($q !== '' && stripos($p['name'], $q) === false && empty($byCode[$p['slug']])) {
+                continue;
+            }
+            $n++;
+            $group = $p['line_name'] . ' › ' . $p['family'];
+            if ($group !== $last) {
+                $body .= '<tr class="group"><th colspan="3">' . $e($group) . '</th></tr>';
+                $last = $group;
+            }
+            $body .= '<tr><td><a href="index.php?p=product&amp;line=' . $e($p['line']) . '&amp;slug=' . $e($p['slug']) . '">' . $e($p['name']) . '</a></td>'
+                . '<td>' . $p['articles'] . ' articoli</td><td>' . ($p['en'] ? 'inglese ok' : '<span class="status todo">senza nome inglese</span>') . '</td></tr>';
+        }
+        return $h . '<section class="card"><p class="meta">' . $n . ' prodotti</p>'
+            . ($n ? '<table class="list"><tbody>' . $body . '</tbody></table>' : '<p class="empty">Nessun prodotto trovato.</p>') . '</section>';
+    }
+
+    /** @param array<string,mixed>|null $raw valori scritti nel modulo se l'ultimo salvataggio non è andato a buon fine */
+    public static function edit(array $cur, string $csrf, ?array $raw = null): string
+    {
+        $e = App::e(...);
+        $p = $cur['product'];
+        $slug = $p['slug'];
+        $url = 'index.php?p=product&amp;line=' . $e($cur['line']) . '&amp;slug=' . $e($slug);
+        $feat = $raw['features'] ?? implode("\n", $p['features'] ?? []);
+        $featEn = $raw['features_en'] ?? implode("\n", $cur['en']['features_en'] ?? []);
+        $nameEn = $raw['name_en'] ?? ($cur['en']['nome_en'] ?? '');
+        $h = '<p class="meta"><a href="index.php?p=products">‹ Tutti i prodotti</a> · ' . $e($cur['line_name']) . ' › ' . $e($cur['family']) . '</p>'
+            . '<form method="post" action="' . $url . '"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="save">'
+            . '<section class="card"><h2>' . $e((string) ($p['name']['it'] ?? $slug)) . '</h2>'
+            . '<div class="grid2"><label>Nome in inglese<input name="name_en" maxlength="120" value="' . $e((string) $nameEn) . '"></label><p class="meta">Il nome italiano si cambia dal catalogo (IDML).</p></div>'
+            . '<div class="grid2"><label>Caratteristiche in italiano (un punto per riga)<textarea name="features" rows="7">' . $e((string) $feat) . '</textarea></label>'
+            . '<label>Caratteristiche in inglese (un punto per riga)<textarea name="features_en" rows="7">' . $e((string) $featEn) . '</textarea></label></div></section>'
+            . '<section class="card"><h2>Tabella articoli</h2><p class="meta">Correggi i valori nelle caselle. Spunta «togli» per eliminare una riga; in fondo puoi aggiungerne di nuove. '
+            . 'Le descrizioni inglesi vuote restano come sono.</p>'
+            . '<div class="table-scroll"><table class="list qtable ptable"><thead><tr><th>Codice</th><th>Descrizione italiano</th><th>Descrizione inglese</th><th>Conf.</th><th>Box</th><th>Pallet</th><th>EAN</th><th>Tipo</th><th>Togli</th></tr></thead><tbody>';
+        foreach ($p['articles'] as $a) {
+            $c = $a['code'];
+            $v = $raw['row'][$c] ?? null;
+            $get = static fn (string $f, mixed $d): string => $e((string) ($v[$f] ?? $d));
+            $h .= '<tr><td><code>' . $e($c) . '</code></td>'
+                . '<td><input name="row[' . $e($c) . '][it]" value="' . $get('it', $a['description']['it'] ?? '') . '" maxlength="200" required></td>'
+                . '<td><input name="row[' . $e($c) . '][en]" value="' . $get('en', $cur['art_en'][$c] ?? '') . '" maxlength="200"></td>'
+                . '<td><input class="n" name="row[' . $e($c) . '][conf]" value="' . $get('conf', $a['conf'] ?? '') . '" inputmode="numeric"></td>'
+                . '<td><input class="n" name="row[' . $e($c) . '][imb]" value="' . $get('imb', $a['imb'] ?? '') . '" inputmode="numeric"></td>'
+                . '<td><input class="n" name="row[' . $e($c) . '][pallet]" value="' . $get('pallet', $a['pallet'] ?? '') . '" inputmode="numeric"></td>'
+                . '<td><input class="n ean" name="row[' . $e($c) . '][ean]" value="' . $get('ean', $a['ean'] ?? '') . '" inputmode="numeric" maxlength="13"></td>'
+                . '<td>' . self::kindSelect('row[' . $c . '][kind]', (string) ($v['kind'] ?? $a['kind'] ?? 'article')) . '</td>'
+                . '<td><input type="checkbox" name="row[' . $e($c) . '][remove]" value="1" aria-label="Togli la riga ' . $e($c) . '"></td></tr>';
+        }
+        $h .= '</tbody></table></div><h3>Aggiungi righe</h3><div class="table-scroll"><table class="list qtable ptable"><tbody>';
+        for ($i = 0; $i < Products::NEW_ROWS; $i++) {
+            $v = $raw['new'][$i] ?? [];
+            $get = static fn (string $f): string => $e((string) ($v[$f] ?? ''));
+            $h .= '<tr><td><input name="new[' . $i . '][code]" value="' . $get('code') . '" placeholder="1234-567" maxlength="12"></td>'
+                . '<td><input name="new[' . $i . '][it]" value="' . $get('it') . '" placeholder="Descrizione italiano" maxlength="200"></td>'
+                . '<td><input name="new[' . $i . '][en]" value="' . $get('en') . '" placeholder="Descrizione inglese" maxlength="200"></td>'
+                . '<td><input class="n" name="new[' . $i . '][conf]" value="' . $get('conf') . '" placeholder="Conf." inputmode="numeric"></td>'
+                . '<td><input class="n" name="new[' . $i . '][imb]" value="' . $get('imb') . '" placeholder="Box" inputmode="numeric"></td>'
+                . '<td><input class="n" name="new[' . $i . '][pallet]" value="' . $get('pallet') . '" placeholder="Pallet" inputmode="numeric"></td>'
+                . '<td><input class="n ean" name="new[' . $i . '][ean]" value="' . $get('ean') . '" placeholder="EAN" inputmode="numeric" maxlength="13"></td>'
+                . '<td>' . self::kindSelect('new[' . $i . '][kind]', (string) ($v['kind'] ?? 'article')) . '</td></tr>';
+        }
+        $h .= '</tbody></table></div><button class="btn">Salva bozza</button></section></form>'
+            . '<form method="post" action="' . $url . '" class="inline-form"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="revert">'
+            . '<p class="meta">«Annulla le modifiche di questo prodotto» riporta testi e tabella a come sono sul sito, comprese le correzioni arrivate dal confronto con gli IDML.</p>'
+            . '<button class="btn secondary">Annulla le modifiche di questo prodotto</button></form>';
+        return $h;
+    }
+
+    private static function kindSelect(string $name, string $sel): string
+    {
+        $e = App::e(...);
+        $o = '';
+        foreach (Products::KINDS as $k => $label) {
+            $o .= '<option value="' . $k . '"' . ($k === $sel ? ' selected' : '') . '>' . $e($label) . '</option>';
+        }
+        return '<select name="' . $e($name) . '">' . $o . '</select>';
+    }
+}
