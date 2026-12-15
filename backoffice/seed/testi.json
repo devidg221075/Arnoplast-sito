@@ -538,6 +538,7 @@
     "menu.sub_of",
     "footer.label",
     "footer.made",
+    "footer.member_alt",
     "footer.company",
     "footer.contacts",
     "footer.follow",
@@ -689,6 +690,10 @@
   "footer.made": {
    "it": "Made in Italy",
    "en": "Made in Italy"
+  },
+  "footer.member_alt": {
+   "it": "Membro di Confindustria e FEDERUNACOMA",
+   "en": "Member of Confindustria and FEDERUNACOMA"
   },
   "home.made": {
    "it": "Made in Italy",
