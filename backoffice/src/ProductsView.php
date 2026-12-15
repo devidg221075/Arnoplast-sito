@@ -46,7 +46,7 @@ final class ProductsView
             $family = '';
         }
         $h = '<p class="meta">Scegli un prodotto per correggere i testi (italiano e inglese) e le righe della tabella articoli. '
-            . 'Le modifiche restano in bozza fino a «Pubblica».</p><nav class="chips" aria-label="Catalogo">'
+            . 'Le modifiche restano in bozza fino a «Pubblica». <a href="index.php?p=products_csv">Scarica le correzioni fatte a mano (CSV)</a>, per riportarle in InDesign.</p><nav class="chips" aria-label="Catalogo">'
             . '<a class="chip' . ($line === '' ? ' on' : '') . '" href="' . self::href('', '', $q) . '">Tutti (' . count($all) . ')</a>';
         foreach ($lines as $slug => $l) {
             $h .= ' <a class="chip' . ($slug === $line ? ' on' : '') . '" href="' . self::href($slug, '', $q) . '">' . $e($l['name']) . ' (' . $l['n'] . ')</a>';

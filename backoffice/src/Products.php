@@ -256,6 +256,7 @@ final class Products
                 $n['ean'] = $r['ean'];
             }
             $patch['new'][] = $n;
+            $manual['articles'][$code] = ['new'];
         }
         if ($err) {
             return [0, array_values(array_unique($err))];

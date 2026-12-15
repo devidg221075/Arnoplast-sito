@@ -61,6 +61,19 @@ final class CatalogView
         if ($r['problems'] || $r['card_problems']) {
             $h .= '<section class="card"><h2>Da controllare</h2>' . self::li(array_map($e, array_merge($r['problems'], $r['card_problems']))) . '</section>';
         }
+        if (!empty($r['conflicts'])) {
+            $rows = '';
+            foreach (array_slice($r['conflicts'], 0, 80) as $c) {
+                $rows .= '<tr><td>' . ($c['code'] !== '' ? '<code>' . $e($c['code']) . '</code> ' : '') . $e($c['product'] !== '' ? ($r['product_names'][$c['product']] ?? $c['product']) : '') . '</td><td>' . $e($c['what'])
+                    . '</td><td>' . $e($c['mine']) . '</td><td>' . $e($c['idml']) . '</td></tr>';
+            }
+            $h .= '<section class="card"><h2>Conflitti con le tue correzioni a mano (' . count($r['conflicts']) . ')</h2>'
+                . '<p class="meta">Questi valori sono stati corretti a mano dalla scheda prodotto e l\'IDML ne porta di diversi. <strong>Restano i tuoi valori</strong>: non sono nei gruppi qui sotto. '
+                . 'Se vuoi quello dell\'IDML, correggilo dalla scheda del prodotto; se è l\'IDML ad essere sbagliato, correggilo in InDesign '
+                . '(<a href="index.php?p=products_csv">scarica l\'elenco delle correzioni a mano</a>).</p>'
+                . '<div class="table-scroll"><table class="list"><thead><tr><th>Articolo o prodotto</th><th>Campo</th><th>Il tuo valore</th><th>Valore nell\'IDML</th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
+                . (count($r['conflicts']) > 80 ? '<p class="meta">… e altri ' . (count($r['conflicts']) - 80) . '.</p>' : '') . '</section>';
+        }
         if (!empty($r['desc_en_dubbi'])) {
             $h .= '<section class="card"><h2>Descrizioni inglesi con numeri diversi dall\'italiano (' . count($r['desc_en_dubbi']) . ')</h2>'
                 . '<p class="meta">Non sono nei gruppi qui sotto: l\'inglese descrive un\'altra misura o un altro articolo. Vanno corrette in InDesign (o nell\'italiano o nell\'inglese).</p>'

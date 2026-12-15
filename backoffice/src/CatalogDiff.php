@@ -183,7 +183,7 @@ final class CatalogDiff
                     'feat_old' => $cur['features_en'] ?? [], 'feat_new' => $featDiff ? $c['features_en'] : null];
             }
         }
-        return [
+        $report = [
             'rows' => count($pairs), 'distinct' => count($seen), 'known' => count(array_intersect_key($seen, $known)),
             'new' => $new, 'gone' => array_map(static fn ($c) => ['code' => $c, 'product' => $known[$c][0]], $gone),
             'changed' => $changed, 'dati' => $dati, 'desc_en' => $descEn, 'desc_en_dubbi' => $descEnDubbi, 'ean' => $ean, 'no_en' => $noEn, 'problems' => $problems,
@@ -191,5 +191,85 @@ final class CatalogDiff
             'feat_changed' => $featIt, 'prod_en' => $prodEn, 'feat_en' => count(array_filter($cards, static fn ($c) => $c['features_en'])), 'card_problems' => $cardProblems,
             'product_names' => array_map(static fn ($p) => (string) $p['name']['it'], $prods),
         ];
+        return self::conflicts($report, CatalogPatch::draft($line));
+    }
+
+    private static function plain(mixed $v): string
+    {
+        return is_array($v) ? implode(' / ', array_map('strval', $v)) : (string) $v;
+    }
+
+    /**
+     * Le correzioni fatte a mano dalla scheda prodotto prevalgono sull'IDML: quello che l'IDML propone di diverso su quei campi
+     * esce dai gruppi da approvare e finisce nell'elenco dei conflitti (con il valore attuale e quello dell'IDML).
+     * @param array<string,mixed> $r report del confronto
+     * @param array<string,mixed> $draft bozza (patch) della linea
+     */
+    private static function conflicts(array $r, array $draft): array
+    {
+        $mA = $draft['manual']['articles'] ?? [];
+        $mP = $draft['manual']['products'] ?? [];
+        $removed = [];
+        foreach ($draft['removed'] ?? [] as $x) {
+            $removed[$x['code']] = $x['product'];
+        }
+        $manual = static fn (array $m, string $key, string $f): bool => in_array($f, $m[$key] ?? [], true);
+        $out = [];
+        $add = static function (string $code, string $product, string $what, string $mine, string $idml) use (&$out): void {
+            $out[] = ['code' => $code, 'product' => $product, 'what' => $what, 'mine' => $mine, 'idml' => $idml];
+        };
+        $r['changed'] = array_values(array_filter($r['changed'], static function ($c) use ($manual, $mA, $add): bool {
+            if ($c['field'] === 'descrizione' && $manual($mA, $c['code'], 'it')) {
+                $add($c['code'], $c['product'], 'Descrizione italiana', $c['old'], $c['new']);
+                return false;
+            }
+            return true;
+        }));
+        $label = ['conf' => 'Confezione', 'imb' => 'Box', 'pallet' => 'Pallet'];
+        $r['dati'] = array_values(array_filter($r['dati'], static function ($d) use ($manual, $mA, $add, $label): bool {
+            if ($manual($mA, $d['code'], $d['field'])) {
+                $add($d['code'], $d['product'], $label[$d['field']] ?? $d['field'], $d['old'], $d['new']);
+                return false;
+            }
+            return true;
+        }));
+        $r['desc_en'] = array_values(array_filter($r['desc_en'], static function ($d) use ($manual, $mA, $add): bool {
+            if ($manual($mA, $d['code'], 'en')) {
+                $add($d['code'], '', 'Descrizione inglese', $d['old'], $d['new']);
+                return false;
+            }
+            return true;
+        }));
+        $r['new'] = array_values(array_filter($r['new'], static function ($n) use ($removed, $add): bool {
+            if (isset($removed[$n['code']])) {
+                $add($n['code'], $removed[$n['code']], 'Riga tolta a mano dalla scheda', '(tolta)', $n['it']);
+                return false;
+            }
+            return true;
+        }));
+        $r['feat_changed'] = array_values(array_filter($r['feat_changed'], function ($f) use ($manual, $mP, $add): bool {
+            if ($manual($mP, $f['product'], 'features')) {
+                $add('', $f['product'], 'Caratteristiche italiane', self::plain($f['old']), self::plain($f['new']));
+                return false;
+            }
+            return true;
+        }));
+        $prodEn = [];
+        foreach ($r['prod_en'] as $c) {
+            if ($c['name_new'] !== null && $manual($mP, $c['product'], 'name_en')) {
+                $add('', $c['product'], 'Nome inglese', $c['name_old'], $c['name_new']);
+                $c['name_new'] = null;
+            }
+            if ($c['feat_new'] !== null && $manual($mP, $c['product'], 'features_en')) {
+                $add('', $c['product'], 'Caratteristiche inglesi', self::plain($c['feat_old']), self::plain($c['feat_new']));
+                $c['feat_new'] = null;
+            }
+            if ($c['name_new'] !== null || $c['feat_new'] !== null) {
+                $prodEn[] = $c;
+            }
+        }
+        $r['prod_en'] = $prodEn;
+        $r['conflicts'] = $out;
+        return $r;
     }
 }

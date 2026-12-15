@@ -2,6 +2,12 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.14.0 — 15 dicembre 2026
+
+### Novità: avviso di conflitto con i nuovi IDML e elenco delle correzioni a mano (solo amministratore)
+- **Le correzioni fatte a mano prevalgono.** Quando confronti un IDML nuovo, i valori che hai corretto dalla scheda prodotto (descrizioni, confezione, box, pallet, nome e caratteristiche inglesi, righe tolte) non entrano nei gruppi da approvare: compaiono in un riquadro «Conflitti con le tue correzioni a mano», con il tuo valore e quello dell'IDML. Per usare quello dell'IDML lo correggi dalla scheda; se è l'IDML a essere sbagliato, lo correggi in InDesign.
+- **Scarica le correzioni a mano (CSV).** Un file per Excel (UTF-8, punto e virgola) con tutte le correzioni fatte dalle schede: catalogo, prodotto, codice, campo, valore attuale, stato (in bozza o pubblicata), comprese le righe aggiunte e tolte. Serve per riportarle nei file InDesign. Il link sta nella pagina «Prodotti» e nel riquadro dei conflitti. Le celle che iniziano con = + - @ sono neutralizzate, perché Excel non le legga come formule.
+
 ## 0.13.0 — 15 dicembre 2026
 
 ### Novità: schede prodotto (solo amministratore)

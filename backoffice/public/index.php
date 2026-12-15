@@ -34,6 +34,7 @@ use Backoffice\ListiniView;
 use Backoffice\Videos;
 use Backoffice\VideosView;
 use Backoffice\Products;
+use Backoffice\ManualExport;
 use Backoffice\ProductPhotos;
 use Backoffice\ProductsView;
 
@@ -503,7 +504,16 @@ if ($page === 'dashboard') {
 }
 
 // --- Segnaposto: le sezioni arrivano con la tappa del catalogo e con l'elenco clienti.
-if (($page === 'products' || $page === 'product' || $page === 'product_img') && Auth::can($user, 'publish')) {
+if (($page === 'products' || $page === 'product' || $page === 'product_img' || $page === 'products_csv') && Auth::can($user, 'publish')) {
+    if ($page === 'products_csv') { // correzioni fatte a mano, per riportarle in InDesign
+        App::log($uid, 'prodotti.csv', '');
+        header_remove('Content-Security-Policy');
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="correzioni-a-mano-' . date('Y-m-d') . '.csv"');
+        header('Cache-Control: private, no-store');
+        echo ManualExport::csv();
+        exit;
+    }
     if ($page === 'product_img') { // foto caricata dal backoffice (anche in bozza), solo per chi ha fatto l'accesso
         $f = ProductPhotos::path((string) ($_GET['line'] ?? ''), (string) ($_GET['slug'] ?? ''));
         if ($f === null) {

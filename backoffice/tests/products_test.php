@@ -5,7 +5,7 @@ declare(strict_types=1);
 define('BACKOFFICE_TESTING', true);
 require __DIR__ . '/../vendor/autoload.php';
 
-use Backoffice\{App, Auth, CatalogPatch, Content, ProductPhotos, Products, ProductsView, Publisher};
+use Backoffice\{App, Auth, CatalogDiff, CatalogPatch, ManualExport, Content, ProductPhotos, Products, ProductsView, Publisher};
 
 $fails = 0;
 function check(bool $ok, string $what): void
@@ -149,6 +149,46 @@ $byFam = ProductsView::list('', 'agricoltura', 'copripalo');
 check(str_contains($byFam, 'slug=copripalo-prisma') && !str_contains($byFam, 'slug=moschettone') && substr_count($byFam, 'Placchette') === 1, 'filtro per categoria');
 check(str_contains(ProductsView::list('', 'olive'), 'Raccolta olive (9)') && str_contains(ProductsView::list('', 'inesistente'), 'Tutti (168)'), 'catalogo sconosciuto: torna a tutti');
 check(str_contains(ProductsView::thumb('', 'Copripalo'), 'none') && Products::imageUrl('images/a.jpg') === '' , 'senza assets_url: riquadro con le iniziali');
+
+// --- Conflitti con un nuovo IDML e CSV delle correzioni a mano
+// Stato della bozza: corretto a mano c1 (it, pallet), c2 (tipo), scheda (nome inglese, caratteristiche); riga tolta e riga nuova più sotto.
+$draftNow = CatalogPatch::draft($line);
+$ok2 = $form(Products::find($line, $slug));
+$ok2['row'][$arts[2]['code']]['remove'] = '1';
+$ok2['new'][0] = ['code' => '9999-002', 'it' => 'Riga aggiunta a mano', 'kind' => 'article'];
+check(Products::save($line, $slug, $ok2, 1)[1] === [], 'riga tolta e riga aggiunta per il controllo dei conflitti');
+$draftNow = CatalogPatch::draft($line);
+$rep = [
+    'changed' => [['code' => $c1, 'product' => $slug, 'field' => 'descrizione', 'old' => 'Descrizione corretta a mano', 'new' => 'Descrizione IDML'],
+        ['code' => $arts[3]['code'], 'product' => $slug, 'field' => 'descrizione', 'old' => 'a', 'new' => 'b']],
+    'dati' => [['code' => $c1, 'product' => $slug, 'field' => 'pallet', 'old' => '1234', 'new' => '640', 'val' => 640], ['code' => $c1, 'product' => $slug, 'field' => 'conf', 'old' => '40', 'new' => '50', 'val' => 50]],
+    'desc_en' => [['code' => $c1, 'it' => 'x', 'old' => 'Hand corrected description', 'new' => 'IDML english']],
+    'new' => [['code' => $arts[2]['code'], 'it' => 'riga tolta di nuovo nell\'IDML', 'en' => null, 'conf' => 1, 'imb' => 1, 'ean' => '', 'kind' => 'article', 'product' => $slug],
+        ['code' => '7777-777', 'it' => 'davvero nuova', 'en' => null, 'conf' => 1, 'imb' => 1, 'ean' => '', 'kind' => 'article', 'product' => $slug]],
+    'feat_changed' => [['product' => $slug, 'old' => ['a'], 'new' => ['b']]],
+    'prod_en' => [['product' => $slug, 'name_old' => 'Prova inglese', 'name_new' => 'Nome IDML', 'feat_old' => [], 'feat_new' => null]],
+];
+$m = new ReflectionMethod(CatalogDiff::class, 'conflicts');
+$res = $m->invoke(null, $rep, $draftNow);
+$what = array_column($res['conflicts'], 'what');
+check(count($res['changed']) === 1 && $res['changed'][0]['code'] === $arts[3]['code'], 'descrizione corretta a mano: conflitto; l\'altra proposta resta');
+check(count($res['dati']) === 1 && $res['dati'][0]['field'] === 'conf', 'pallet corretto a mano: conflitto; la confezione no');
+check($res['desc_en'] === [] && in_array('Descrizione inglese', $what, true) && in_array('Riga tolta a mano dalla scheda', $what, true), 'inglese a mano e riga tolta a mano: conflitti');
+check(count($res['new']) === 1 && $res['new'][0]['code'] === '7777-777', 'articolo davvero nuovo resta proposto');
+check($res['feat_changed'] === [] && $res['prod_en'] === [] && in_array('Nome inglese', $what, true) && in_array('Caratteristiche italiane', $what, true), 'scheda: nome inglese e caratteristiche a mano in conflitto');
+check(count($res['conflicts']) === 6, count($res['conflicts']) . ' conflitti in tutto');
+$none = $m->invoke(null, $rep, CatalogPatch::empty());
+check($none['conflicts'] === [] && count($none['changed']) === 2 && count($none['new']) === 2, 'senza correzioni a mano: nessun conflitto, tutto come prima');
+check(str_contains(Backoffice\CatalogView::report($res + ['rows' => 1, 'distinct' => 1, 'known' => 1, 'gone' => [], 'ean' => 0, 'cards' => 0, 'products' => 1, 'feat_same' => 0, 'problems' => [], 'card_problems' => [], 'product_names' => [$slug => 'Prodotto']], 'tok', $line), 'Conflitti con le tue correzioni a mano (6)'), 'schermata del confronto con i conflitti');
+
+$csv = ManualExport::csv();
+check(str_starts_with($csv, "\xEF\xBB\xBFCatalogo;Prodotto;Codice;Campo;\"Valore attuale\";Stato") && str_contains($csv, 'Descrizione corretta a mano') && str_contains($csv, 'Riga aggiunta alla scheda') && str_contains($csv, 'Riga tolta dalla scheda') && str_contains($csv, 'in bozza'), 'CSV: intestazione, descrizione, riga aggiunta, riga tolta');
+$f2 = $form(Products::find($line, $slug));
+$f2['row'][$c2]['it'] = '=SOMMA(A1:A2)';
+Products::save($line, $slug, $f2, 1);
+check(str_contains(ManualExport::csv(), "'=SOMMA(A1:A2)") && !str_contains(ManualExport::csv(), ";=SOMMA"), 'CSV: le formule sono neutralizzate');
+check(Auth::canOpen(['role' => 'admin'], 'products_csv') && !Auth::canOpen(['role' => 'redattore'], 'products_csv'), 'CSV solo per l\'amministratore');
+Products::revert($line, $slug, 1);
 
 // --- Foto del prodotto
 ProductPhotos::useDir($work . '/foto');
