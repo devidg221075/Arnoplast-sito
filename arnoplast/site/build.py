@@ -1098,7 +1098,9 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
                 pdf = {"url": f"/downloads/{pub_name}", "mb": mb}
         n_prod = sum(len(f.products) for f in line.families)
         n_codes = len({a.code for f in line.families for p in f.products for a in p.articles})
-        render("line.html", base / line.slug, line=line, title=text(line.name, lang), pdf=pdf,
+        fam_photos = {f.slug: f"/static/img/famiglie/{line.slug}-{f.slug}.webp" for f in line.families
+                      if (ROOT / "site" / "static" / "img" / "famiglie" / f"{line.slug}-{f.slug}.webp").is_file()}
+        render("line.html", base / line.slug, line=line, title=text(line.name, lang), pdf=pdf, fam_photos=fam_photos,
                hero=_hero(line.slug, imgs), line_index=c.lines.index(line) + 1,
                line_stats={"families": len(line.families), "products": n_prod, "codes": n_codes},
                description=(f"{text(line.name, lang)}: {len(line.families)} families and {n_prod} products from the "

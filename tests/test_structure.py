@@ -416,6 +416,23 @@ def test_root_index_redirects_to_italian(site):
     assert "noindex" in h and "/index.html" not in (out / "sitemap.xml").read_text(encoding="utf-8")
 
 
+def test_line_pages_show_a_catalog_photo_for_each_category(site):
+    """Ogni categoria con una pagina di apertura nel catalogo ha la sua foto (stessa in italiano e in inglese), a formato fisso."""
+    cat = json.loads((ROOT / "data" / "catalog.json").read_text(encoding="utf-8"))
+    found = 0
+    for lang in ("it", "en"):
+        for line in cat["lines"]:
+            h = html(site, f"{lang}/{line['slug']}")
+            for fam in line["families"]:
+                f = ROOT / "site" / "static" / "img" / "famiglie" / f"{line['slug']}-{fam['slug']}.webp"
+                card = re.search(rf'<a href="/{lang}/{line["slug"]}/{fam["slug"]}/">(.*?)</a>', h, re.S).group(1)
+                if f.is_file():
+                    found += 1
+                    assert f'src="/static/img/famiglie/{f.name}" width="480" height="360" alt=""' in card
+                else:
+                    assert "fam-photo" not in card
+    assert found >= 2 * 15 and (ROOT / "site/static/css/famiglie.css").stat().st_size < 2_000
+
 def test_language_switch_stays_on_the_same_page(site):
     """IT/EN nel menu portano alla stessa pagina nell'altra lingua, mai alla home."""
     for rel in ("it", "en", "it/agricoltura", "en/agricoltura/copripalo", "it/contatti"):

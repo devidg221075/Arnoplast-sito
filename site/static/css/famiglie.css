@@ -1,0 +1,2 @@
+/* Foto di anteprima delle categorie (pagina di una linea): presa dalla pagina di apertura del catalogo, formato fisso 4:3 */
+.card .fam-photo { grid-column: 1 / -1; display: block; width: calc(100% + 40px); max-width: none; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: -18px -18px 10px -22px; background: #e8e8e4; }

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_hero.html" as hx with context %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/famiglie.css">{% endblock %}
 
 {% block main %}
 {% set nf = line_stats.families %}
@@ -40,6 +41,7 @@
   {% for f in line.families %}
     <li class="card">
       <a href="/{{ lang }}/{{ line.slug }}/{{ f.slug }}/">
+        {% if fam_photos.get(f.slug) %}<img class="fam-photo" src="{{ fam_photos[f.slug] }}" width="480" height="360" alt="" loading="lazy" decoding="async">{% endif %}
         <span class="card-title">{{ text(f.name) }}</span>
         <span class="count">({{ f.products | length }})</span>
         <span class="card-sub">{% for p in f.products[:4] %}{{ text(p.name) }}{% if not loop.last %} · {% endif %}{% endfor %}{% if f.products | length > 4 %} …{% endif %}</span>

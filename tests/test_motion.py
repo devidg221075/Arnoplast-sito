@@ -154,7 +154,7 @@ def test_hero_photos_from_catalog_folder_only(site):
     for rel in HERO_PAGES:
         for src in re.findall(r'(?:src|srcset)="(/static/img/[^"]+)"', html(out, rel)):
             for part in src.split(","):
-                assert part.split()[0].startswith(("/static/img/home/", "/static/img/arnoplast-logo", "/static/img/footer/")), part
+                assert part.split()[0].startswith(("/static/img/home/", "/static/img/famiglie/", "/static/img/arnoplast-logo", "/static/img/footer/")), part
 
 
 def test_company_hero_has_night_variant_chosen_in_page(site):
