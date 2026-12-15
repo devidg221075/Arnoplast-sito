@@ -1277,6 +1277,14 @@ def _write_globals(out: Path, urls: list[str], sources: Path | None, lang: str) 
     static = SITE_DIR / "static"
     if static.is_dir():
         shutil.copytree(static, out / "static", dirs_exist_ok=True)
+        # Favicon: i browser chiedono /favicon.ico alla radice anche senza <link>; il manifest da' le icone ad Android.
+        shutil.copyfile(static / "icons" / "favicon.ico", out / "favicon.ico")
+        (out / "site.webmanifest").write_text(json.dumps({
+            "name": "ARNOplast", "short_name": "ARNOplast", "start_url": "/", "display": "browser",
+            "background_color": "#ffffff", "theme_color": "#e30613",
+            "icons": [{"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                      {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}]},
+            indent=2) + "\n", encoding="utf-8")
         # Menu (nav.js) in coda ad anim.js: entrambi script classici in ogni pagina; separati costavano una
         # connessione in piu' prima delle immagini (LCP delle famiglie peggiore di ~300 ms in Fast 3G).
         # In mezzo fairs.js (nasconde le schede delle fiere gia' finite se il sito non e' stato ricostruito).

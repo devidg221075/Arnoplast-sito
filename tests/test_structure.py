@@ -457,3 +457,12 @@ def test_footer_has_member_logo_under_the_app_buttons(site, rel, alt):
     with Image.open(f) as im:
         # il rapporto dichiarato coincide con quello del file (a meno di un pixel): niente CLS
         assert abs(int(m.group(2)) / int(m.group(3)) - im.width / im.height) < 0.02
+
+
+def test_favicon_is_linked_and_published(site):
+    h = html(site, "it")
+    assert 'rel="icon" href="/favicon.ico"' in h and 'rel="apple-touch-icon"' in h and 'rel="manifest"' in h
+    for f in ("favicon.ico", "site.webmanifest", "static/icons/favicon.svg", "static/icons/apple-touch-icon.png",
+              "static/icons/icon-192.png", "static/icons/icon-512.png"):
+        assert (site / f).is_file(), f
+    assert 'rel="icon"' in html(site, "en/agricoltura/copripalo")
