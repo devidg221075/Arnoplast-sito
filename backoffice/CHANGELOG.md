@@ -2,6 +2,14 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.0 — 15 dicembre 2026
+
+### Altri avvisi: e-mail non partite e preventivi accettati
+- **E-mail non partite**: se una e-mail ai clienti non parte (posta ferma, casella piena, indirizzo respinto), chi ha scelto l'avviso riceve l'elenco con la richiesta, il destinatario e il motivo. Se la richiesta ha un responsabile, l'avviso va a lui. Si segnala una sola volta per invio; se il problema è proprio il server di posta, l'avviso parte appena torna a funzionare. Vale per gli ultimi 7 giorni.
+- **Preventivo accettato**: quando un collega segna un preventivo come accettato e nasce l'ordine, gli altri che hanno scelto l'avviso (o il responsabile della richiesta) ricevono una e-mail con numero ordine, totale e link. Non la riceve chi ha fatto l'operazione.
+- **Pagina Notifiche**: due colonne in più («Invii e-mail falliti», «Preventivi accettati»). Gli indirizzi di copertura ricevono anche questi.
+- Finché non si salva la pagina Notifiche non parte nessuno dei nuovi avvisi. L'avviso sulle e-mail non partite usa lo stesso comando orario dei promemoria (`bin/notify.php`).
+
 ## 0.16.0 — 15 dicembre 2026
 
 ### Promemoria e riepilogo giornaliero

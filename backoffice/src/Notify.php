@@ -14,7 +14,8 @@ use function Backoffice\Emails\assignmentNotice;
 final class Notify
 {
     public const EVENTS = ['new' => 'Nuove richieste', 'reply' => 'Risposte dei clienti', 'assign' => 'Richieste assegnate a me',
-        'remind' => 'Promemoria (senza risposta)', 'digest' => 'Riepilogo giornaliero'];
+        'remind' => 'Promemoria (senza risposta)', 'digest' => 'Riepilogo giornaliero',
+        'failed' => 'Invii e-mail falliti', 'accepted' => 'Preventivi accettati'];
     public const DEFAULT_DAYS = 5;
     private const KEY = 'notify';
 
@@ -88,8 +89,8 @@ final class Notify
     }
 
     /**
-     * Indirizzi che ricevono un avviso. Nuova richiesta: chi ha scelto «nuove richieste». Risposta del cliente: il
-     * responsabile, se c'è; altrimenti chi ha scelto «risposte». Gli indirizzi di copertura ricevono sempre.
+     * Indirizzi che ricevono un avviso. Nuova richiesta: chi ha scelto «nuove richieste». Risposta del cliente, invio fallito, preventivo accettato: il
+     * responsabile, se c'è; altrimenti chi ha scelto quell'avviso. Gli indirizzi di copertura ricevono sempre.
      *
      * @return list<string>
      */
@@ -97,7 +98,7 @@ final class Notify
     {
         $cfg = self::config();
         if (!$cfg['configured']) {
-            return self::legacy();
+            return in_array($event, ['new', 'reply'], true) ? self::legacy() : [];   // i nuovi avvisi partono solo dopo aver salvato la pagina Notifiche
         }
         $to = array_fill_keys(array_map('mb_strtolower', $cfg['cover']), true);
         $staff = self::staff();
@@ -106,8 +107,8 @@ final class Notify
         foreach ($staff as $u) {
             $byId[(int) $u['id']] = $u;
         }
-        if ($event === 'reply' && $assigned !== null && isset($byId[$assigned])) {
-            if (in_array('reply', $cfg['users'][$assigned] ?? [], true)) {
+        if (in_array($event, ['reply', 'failed', 'accepted'], true) && $assigned !== null && isset($byId[$assigned])) {
+            if (in_array($event, $cfg['users'][$assigned] ?? [], true)) {
                 $to[mb_strtolower((string) $byId[$assigned]['email'])] = true;
             }
         } else {

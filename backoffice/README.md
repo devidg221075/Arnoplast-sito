@@ -92,6 +92,9 @@ Non parte nulla finché un amministratore non salva la pagina **Notifiche**, dov
 quanti giorni lavorativi (lun–ven, festività escluse) scatta il promemoria (preimpostato: 5). Il promemoria si invia una volta sola per richiesta
 finché il cliente non scrive di nuovo; il riepilogo una volta al giorno, nei giorni feriali dopo le 8.
 
+Lo stesso comando segnala le **e-mail non partite** (negli ultimi 7 giorni, una sola volta per invio: se la posta è ferma l'avviso aspetta che torni a funzionare).
+L'avviso **«Preventivo accettato»** parte invece subito, quando qualcuno segna il preventivo come accettato (e quindi nasce l'ordine).
+
 ## Sicurezza
 
 - Controlli lato server su ogni campo; trappola antispam; limite di 5 invii ogni 10 minuti e 30 al giorno per indirizzo.
