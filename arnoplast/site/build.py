@@ -21,7 +21,7 @@ from arnoplast.site import gallery_tools as GT
 from arnoplast.site import pagetexts as PT
 from arnoplast.site import texts as TX
 from arnoplast.site.i18n import t
-from arnoplast.site.redirects import load_redirects, netlify_rules
+from arnoplast.site.redirects import without_self_redirects, load_redirects, netlify_rules
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = ROOT / "data"
@@ -1265,7 +1265,7 @@ def _write_globals(out: Path, urls: list[str], sources: Path | None, lang: str) 
     redirects = DATA_DIR / "redirects.csv"
     if redirects.is_file():
         shutil.copyfile(redirects, out / "redirects.csv")
-        rows = load_redirects(redirects) + [(f"/{lang}/applicazioni/", f"/{lang}/galleria/")]
+        rows = without_self_redirects(load_redirects(redirects) + [(f"/{lang}/applicazioni/", f"/{lang}/galleria/")])
         (out / "_redirects").write_text(netlify_rules(rows), encoding="utf-8")
         (out / ".htaccess").write_text(apache_htaccess((out / "_headers").read_text(encoding="utf-8"), rows),
                                        encoding="utf-8")
