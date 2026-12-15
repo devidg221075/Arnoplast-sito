@@ -5,7 +5,7 @@ declare(strict_types=1);
 define('BACKOFFICE_TESTING', true);
 require __DIR__ . '/../vendor/autoload.php';
 
-use Backoffice\{App, Auth, CatalogPatch, Content, Products, ProductsView, Publisher};
+use Backoffice\{App, Auth, CatalogPatch, Content, ProductPhotos, Products, ProductsView, Publisher};
 
 $fails = 0;
 function check(bool $ok, string $what): void
@@ -149,6 +149,41 @@ $byFam = ProductsView::list('', 'agricoltura', 'copripalo');
 check(str_contains($byFam, 'slug=copripalo-prisma') && !str_contains($byFam, 'slug=moschettone') && substr_count($byFam, 'Placchette') === 1, 'filtro per categoria');
 check(str_contains(ProductsView::list('', 'olive'), 'Raccolta olive (9)') && str_contains(ProductsView::list('', 'inesistente'), 'Tutti (168)'), 'catalogo sconosciuto: torna a tutti');
 check(str_contains(ProductsView::thumb('', 'Copripalo'), 'none') && Products::imageUrl('images/a.jpg') === '' , 'senza assets_url: riquadro con le iniziali');
+
+// --- Foto del prodotto
+ProductPhotos::useDir($work . '/foto');
+$mk = static function (int $w, int $h, string $type, string $name) use ($work): array {
+    $im = imagecreatetruecolor($w, $h);
+    imagefill($im, 0, 0, imagecolorallocate($im, 200, 30, 30));
+    $f = $work . '/' . $name;
+    match ($type) { 'jpg' => imagejpeg($im, $f), 'png' => imagepng($im, $f), 'webp' => imagewebp($im, $f), default => file_put_contents($f, 'non sono un\'immagine') };
+    return ['name' => $name, 'tmp_name' => $f, 'size' => filesize($f), 'error' => UPLOAD_ERR_OK];
+};
+check(ProductPhotos::save($line, $slug, ['error' => UPLOAD_ERR_NO_FILE], 1) !== null, 'nessun file: errore');
+check(str_contains((string) ProductPhotos::save($line, $slug, $mk(300, 300, 'jpg', 'piccola.jpg'), 1), 'piccola'), 'foto troppo piccola rifiutata');
+check(str_contains((string) ProductPhotos::save($line, $slug, $mk(10, 10, 'txt', 'falsa.jpg'), 1), 'JPG, PNG o WebP'), 'file che non è un\'immagine rifiutato');
+check(ProductPhotos::save('../x', $slug, $mk(800, 800, 'jpg', 'a.jpg'), 1) === 'Prodotto non valido.', 'nome di linea non valido rifiutato');
+check(ProductPhotos::pending() === 0 && ProductPhotos::path($line, $slug) === null, 'dopo gli errori nessuna foto in bozza');
+check(ProductPhotos::save($line, $slug, $mk(3000, 1500, 'jpg', 'grande.jpg'), 1) === null, 'foto JPG caricata');
+$png = ProductPhotos::path($line, $slug);
+$info = getimagesize($png);
+check($info[2] === IMAGETYPE_PNG && $info[0] === 2000 && $info[1] === 1000, 'convertita in PNG e ridotta a 2000 px');
+check(ProductPhotos::status($line, $slug) === Content::NEW && Publisher::pending()['Foto prodotti'] === 1, 'foto in bozza e tra le cose da pubblicare');
+$v1 = ProductPhotos::version($line, $slug);
+check(ProductPhotos::save($line, $slug, $mk(900, 900, 'webp', 'nuova.webp'), 1) === null && ProductPhotos::version($line, $slug) !== $v1 && getimagesize($png)[0] === 900, 'sostituzione con WebP: stesso file, versione nuova');
+$thumb = ProductsView::thumb('images/x.jpg', 'Prova', 'pthumb', $line, $slug);
+check(str_contains($thumb, 'p=product_img') && str_contains($thumb, 'v=' . ProductPhotos::version($line, $slug)), 'anteprima dalla foto caricata');
+check(str_contains(ProductsView::edit(Products::find($line, $slug), 'tok'), 'Carica la foto') && str_contains(ProductsView::edit(Products::find($line, $slug), 'tok'), 'Annulla la foto caricata'), 'riquadro foto nella scheda');
+$readRepo = static fn (string $p): ?string => is_file(dirname(__DIR__, 2) . '/' . $p) ? (string) file_get_contents(dirname(__DIR__, 2) . '/' . $p) : null;
+$files = Publisher::files($readRepo);
+$repo = 'content/photos/prodotti/' . $line . '/' . $slug . '.png';
+check(isset($files[$repo]) && $files[$repo] === file_get_contents($png), 'Pubblica scrive la foto nel repository, un nome fisso per scheda');
+Content::publishAll(ProductPhotos::KIND);
+check(ProductPhotos::pending() === 0 && !isset(Publisher::files($readRepo)[$repo]) && !ProductPhotos::discard($line, $slug, 1), 'dopo la pubblicazione: niente da pubblicare, la foto pubblicata non si annulla');
+$other = $all[1];
+ProductPhotos::save($other['line'], $other['slug'], $mk(800, 800, 'png', 'b.png'), 1);
+check(ProductPhotos::discard($other['line'], $other['slug'], 1) && ProductPhotos::path($other['line'], $other['slug']) === null && ProductPhotos::pending() === 0, 'foto non pubblicata: annullabile, file e bozza spariscono');
+check(Auth::canOpen(['role' => 'admin'], 'product_img') && !Auth::canOpen(['role' => 'redattore'], 'product_img'), 'anteprima foto solo per l\'amministratore');
 
 // Annulla le modifiche del prodotto.
 check(Products::revert($line, $slug, 1), 'annulla');

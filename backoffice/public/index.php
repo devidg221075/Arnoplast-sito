@@ -34,6 +34,7 @@ use Backoffice\ListiniView;
 use Backoffice\Videos;
 use Backoffice\VideosView;
 use Backoffice\Products;
+use Backoffice\ProductPhotos;
 use Backoffice\ProductsView;
 
 require __DIR__ . '/../src/bootstrap.php';
@@ -502,7 +503,20 @@ if ($page === 'dashboard') {
 }
 
 // --- Segnaposto: le sezioni arrivano con la tappa del catalogo e con l'elenco clienti.
-if (($page === 'products' || $page === 'product') && Auth::can($user, 'publish')) {
+if (($page === 'products' || $page === 'product' || $page === 'product_img') && Auth::can($user, 'publish')) {
+    if ($page === 'product_img') { // foto caricata dal backoffice (anche in bozza), solo per chi ha fatto l'accesso
+        $f = ProductPhotos::path((string) ($_GET['line'] ?? ''), (string) ($_GET['slug'] ?? ''));
+        if ($f === null) {
+            http_response_code(404);
+            exit;
+        }
+        header_remove('Content-Security-Policy');
+        header('Content-Type: image/png');
+        header('Content-Length: ' . filesize($f));
+        header('Cache-Control: private, max-age=300');
+        readfile($f);
+        exit;
+    }
     if ($page === 'products') {
         $render('Prodotti', ProductsView::list(trim((string) ($_GET['q'] ?? '')), (string) ($_GET['line'] ?? ''), (string) ($_GET['family'] ?? '')), $user);
     }
@@ -520,6 +534,18 @@ if (($page === 'products' || $page === 'product') && Auth::can($user, 'publish')
             Products::revert($pl, $ps, $uid);
             App::log($uid, 'prodotto.annulla', $ps);
             $say('Modifiche del prodotto annullate.');
+            $go($self);
+        }
+        if ($action === 'photo') {
+            $err = ProductPhotos::save($pl, $ps, $_FILES['photo'] ?? [], $uid);
+            if ($err === null) {
+                App::log($uid, 'prodotto.foto', $ps);
+            }
+            $say($err ?? 'Foto caricata in bozza. Per metterla sul sito premi «Pubblica».', $err === null);
+            $go($self);
+        }
+        if ($action === 'photo_discard') {
+            $say(ProductPhotos::discard($pl, $ps, $uid) ? 'Foto annullata.' : 'Questa foto è già pubblicata: caricane un\'altra per sostituirla.', true);
             $go($self);
         }
         [$n, $errors] = Products::save($pl, $ps, $_POST, $uid);

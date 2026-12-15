@@ -24,6 +24,7 @@ final class Publisher
             'Galleria' => Gallery::pending(),
             'Video e tutorial' => Content::pending(Videos::KIND),
             'Catalogo' => CatalogPatch::pendingCount(),
+            'Foto prodotti' => ProductPhotos::pending(),
         ];
         return array_filter($out, static fn (int $n): bool => $n > 0);
     }
@@ -103,6 +104,9 @@ final class Publisher
                 $put(self::SEED . $seed, $json);
             }
         }
+        if (isset($pending['Foto prodotti'])) {
+            $files += ProductPhotos::files();
+        }
         return $files;
     }
 
@@ -123,7 +127,7 @@ final class Publisher
         }
         foreach (array_keys($pending) as $section) {
             foreach (match ($section) {
-                'Testi' => [Texts::KIND], 'Fiere e Open Day' => [Fairs::KIND], 'Galleria' => [Gallery::KIND, Gallery::ORDER], 'Catalogo' => [CatalogPatch::KIND], default => [Videos::KIND],
+                'Testi' => [Texts::KIND], 'Fiere e Open Day' => [Fairs::KIND], 'Galleria' => [Gallery::KIND, Gallery::ORDER], 'Catalogo' => [CatalogPatch::KIND], 'Foto prodotti' => [ProductPhotos::KIND], default => [Videos::KIND],
             } as $kind) {
                 Content::publishAll($kind);
             }

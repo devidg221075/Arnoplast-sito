@@ -19,7 +19,7 @@ final class Auth
 
     /** Permesso richiesto da ogni pagina. Le pagine non elencate qui sono vietate. */
     public const PAGE_PERMISSION = [
-        'dashboard' => 'dashboard', 'products' => 'publish', 'product' => 'publish', 'clients' => 'clients', 'requests' => 'requests', 'request' => 'requests', 'quote_pdf' => 'quotes', 'orders' => 'orders', 'order' => 'orders',
+        'dashboard' => 'dashboard', 'products' => 'publish', 'product' => 'publish', 'product_img' => 'publish', 'clients' => 'clients', 'requests' => 'requests', 'request' => 'requests', 'quote_pdf' => 'quotes', 'orders' => 'orders', 'order' => 'orders',
         'fairs' => 'content', 'fair' => 'content', 'gallery' => 'content', 'gallery_photo' => 'content', 'gallery_img' => 'content',
         'videos' => 'content', 'video' => 'content', 'catalog' => 'publish', 'texts' => 'content', 'text_group' => 'content',
         'listini' => 'listini', 'listino_file' => 'listini',

@@ -51,6 +51,7 @@ body > svg[hidden] { display: block; position: absolute; width: 0; height: 0; ov
 .pthumb { display: block; width: 56px; height: 56px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .pthumb.none { display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 650; color: #6b7280; background: #f3f5ef; }
 .pthumb.big { width: 84px; height: 84px; }
-.phead { display: flex; align-items: center; gap: 16px; }
+.phead { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 .phead h2 { margin: 0; }
 td.pth { width: 72px; padding: 6px 8px; }
+.pthumb.huge { width: 160px; height: 160px; }

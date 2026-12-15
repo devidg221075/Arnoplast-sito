@@ -214,3 +214,17 @@ def test_family_pages_stay_light(real_site):
             eager = [i for i in re.findall(r"<img [^>]*>", html) if 'loading="lazy"' not in i]
             img = sum((out / re.search(r'src="/([^"]+)"', i).group(1)).stat().st_size for i in eager)
             assert page.stat().st_size + css + img < 400_000, (l.slug, f.slug)
+
+
+def test_manual_photo_from_backoffice_wins_over_the_catalog_photo(tmp_path, fake_data, monkeypatch):
+    """content/photos/prodotti/<linea>/<scheda>.png (caricata dal backoffice) sostituisce la foto estratta dal PDF."""
+    manual = tmp_path / "manuali"
+    (manual / "agricoltura").mkdir(parents=True)
+    Image.new("RGB", (800, 400), (200, 30, 30)).save(manual / "agricoltura" / "p0.png")
+    monkeypatch.setattr(sb, "MANUAL_PHOTO_DIR", manual)
+    c = _cat(_prod("p0", image="images/agricoltura/p0.jpg"), _prod("p1", image="images/agricoltura/nofoto.jpg", materials=(), n=1))
+    out = tmp_path / "out"
+    build_site(c, out)
+    with Image.open(out / "photos" / "agricoltura" / "p0-640.webp") as im:
+        assert im.width == 640 and im.height == 320 and im.getpixel((10, 10))[0] > 150  # la foto rossa nuova, non la blu vecchia
+    assert not (out / "photos" / "agricoltura" / "p1-360.webp").exists()  # senza foto manuale e senza .photo.png: invariato

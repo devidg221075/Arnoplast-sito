@@ -7,10 +7,13 @@ namespace Backoffice;
 final class ProductsView
 {
     /** Anteprima: immagine del sito, o un riquadro con le iniziali se manca. */
-    public static function thumb(string $image, string $name, string $cls = 'pthumb'): string
+    public static function thumb(string $image, string $name, string $cls = 'pthumb', string $line = '', string $slug = ''): string
     {
         $e = App::e(...);
         $src = Products::imageUrl($image);
+        if ($line !== '' && ProductPhotos::path($line, $slug) !== null) {
+            $src = 'index.php?p=product_img&line=' . rawurlencode($line) . '&slug=' . rawurlencode($slug) . '&v=' . ProductPhotos::version($line, $slug);
+        }
         return $src !== '' ? '<img class="' . $cls . '" src="' . $e($src) . '" alt="" loading="lazy" width="56" height="56">'
             : '<span class="' . $cls . ' none" aria-hidden="true">' . $e(mb_strtoupper(mb_substr($name, 0, 2))) . '</span>';
     }
@@ -91,7 +94,7 @@ final class ProductsView
                 $last = $group;
             }
             $link = 'index.php?p=product&amp;line=' . $e($p['line']) . '&amp;slug=' . $e($p['slug']);
-            $body .= '<tr><td class="pth">' . self::thumb($p['image'], $p['name']) . '</td><td><a href="' . $link . '">' . $e($p['name']) . '</a></td>'
+            $body .= '<tr><td class="pth">' . self::thumb($p['image'], $p['name'], 'pthumb', $p['line'], $p['slug']) . '</td><td><a href="' . $link . '">' . $e($p['name']) . '</a></td>'
                 . '<td>' . $p['articles'] . ' articoli</td><td>' . ($p['en'] ? 'inglese ok' : '<span class="status todo">senza nome inglese</span>') . '</td></tr>';
         }
         return $h . '<section class="card"><p class="meta">' . $n . ' prodotti</p>'
@@ -110,7 +113,7 @@ final class ProductsView
         $nameEn = $raw['name_en'] ?? ($cur['en']['nome_en'] ?? '');
         $h = '<p class="meta"><a href="index.php?p=products">‹ Tutti i prodotti</a> · ' . $e($cur['line_name']) . ' › ' . $e($cur['family']) . '</p>'
             . '<form method="post" action="' . $url . '"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="save">'
-            . '<section class="card"><div class="phead">' . self::thumb((string) ($p['image'] ?? ''), (string) ($p['name']['it'] ?? $slug), 'pthumb big') . '<h2>' . $e((string) ($p['name']['it'] ?? $slug)) . '</h2></div>'
+            . '<section class="card"><div class="phead">' . self::thumb((string) ($p['image'] ?? ''), (string) ($p['name']['it'] ?? $slug), 'pthumb big', $cur['line'], $slug) . '<h2>' . $e((string) ($p['name']['it'] ?? $slug)) . '</h2></div>'
             . '<div class="grid2"><label>Nome in inglese<input name="name_en" maxlength="120" value="' . $e((string) $nameEn) . '"></label><p class="meta">Il nome italiano si cambia dal catalogo (IDML).</p></div>'
             . '<div class="grid2"><label>Caratteristiche in italiano (un punto per riga)<textarea name="features" rows="7">' . $e((string) $feat) . '</textarea></label>'
             . '<label>Caratteristiche in inglese (un punto per riga)<textarea name="features_en" rows="7">' . $e((string) $featEn) . '</textarea></label></div></section>'
@@ -145,10 +148,37 @@ final class ProductsView
                 . '<td>' . self::kindSelect('new[' . $i . '][kind]', (string) ($v['kind'] ?? 'article')) . '</td></tr>';
         }
         $h .= '</tbody></table></div><button class="btn">Salva bozza</button></section></form>'
+            . self::photo($cur, $csrf, $url)
             . '<form method="post" action="' . $url . '" class="inline-form"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="revert">'
             . '<p class="meta">«Annulla le modifiche di questo prodotto» riporta testi e tabella a come sono sul sito, comprese le correzioni arrivate dal confronto con gli IDML.</p>'
             . '<button class="btn secondary">Annulla le modifiche di questo prodotto</button></form>';
         return $h;
+    }
+
+    /** Riquadro «Foto del prodotto»: foto attuale e caricamento di una nuova. */
+    private static function photo(array $cur, string $csrf, string $url): string
+    {
+        $e = App::e(...);
+        $line = $cur['line'];
+        $slug = $cur['product']['slug'];
+        $st = ProductPhotos::status($line, $slug);
+        $own = ProductPhotos::path($line, $slug) !== null;
+        $note = match (true) {
+            $st === Content::NEW => 'Foto caricata, ancora in bozza: arriva sul sito con «Pubblica».',
+            $st === Content::CHANGED => 'Foto sostituita, ancora in bozza: arriva sul sito con «Pubblica».',
+            $own => 'Questa foto è quella caricata dal backoffice e già pubblicata.',
+            default => 'Ora il sito usa la foto ricavata dal catalogo PDF.',
+        };
+        return '<section class="card"><h2>Foto del prodotto</h2><div class="phead">'
+            . self::thumb((string) ($cur['product']['image'] ?? ''), (string) ($cur['product']['name']['it'] ?? $slug), 'pthumb huge', $line, $slug)
+            . '<p class="meta">' . $e($note) . '</p></div>'
+            . '<form method="post" action="' . $url . '" enctype="multipart/form-data"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="photo">'
+            . '<label>Nuova foto (JPG, PNG o WebP, almeno ' . ProductPhotos::MIN_SIDE . ' pixel sul lato lungo, fino a 10 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>'
+            . '<p class="meta">Usa una foto del cliente, su fondo bianco o trasparente. Viene ridotta a ' . ProductPhotos::MAX_SIDE . ' pixel al massimo e sostituisce quella dei cataloghi PDF; il sito la mostra nelle schede e nella pagina del prodotto dopo «Pubblica».</p>'
+            . '<button class="btn">Carica la foto</button></form>'
+            . ($st === Content::NEW ? '<form method="post" action="' . $url . '" class="inline-form"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="photo_discard">'
+                . '<button class="btn secondary">Annulla la foto caricata</button></form>' : '')
+            . '</section>';
     }
 
     private static function kindSelect(string $name, string $sel): string

@@ -580,10 +580,25 @@ def _thumb_bytes(src: Path, width: int, quality: int = 68) -> tuple[bytes, int]:
     return _THUMB_CACHE[key]
 
 
-def photo_source(prod) -> Path | None:
-    """Foto ritagliata del prodotto in data/ (accanto alla fascia di pagina `image`), se esiste."""
+MANUAL_PHOTO_DIR = ROOT / "content" / "photos" / "prodotti"
+
+
+def manual_photo(prod) -> Path | None:
+    """Foto caricata dal backoffice (content/photos/prodotti/<linea>/<scheda>.png): vince su quella dei cataloghi PDF."""
     if not prod.image:
         return None
+    rel = Path(*Path(prod.image).with_suffix("").parts[1:])
+    src = MANUAL_PHOTO_DIR / rel.parent / f"{rel.name}.png"
+    return src if src.is_file() else None
+
+
+def photo_source(prod) -> Path | None:
+    """Foto ritagliata del prodotto: quella caricata dal backoffice, se c'e', altrimenti quella in data/ (accanto alla fascia di pagina `image`)."""
+    if not prod.image:
+        return None
+    manual = manual_photo(prod)
+    if manual is not None:
+        return manual
     src = DATA_DIR / Path(prod.image).with_suffix(".photo.png")
     return src if src.is_file() else None
 
