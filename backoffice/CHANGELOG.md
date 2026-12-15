@@ -2,6 +2,29 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.12.3 — 15 dicembre 2026
+
+### Correzioni (dal controllo CARBON del 27 novembre)
+- **Testi inglesi con numeri diversi dall'italiano non entrano più nei gruppi.** Se per un codice l'italiano dice «6 MM» e l'inglese «2,0MM», quella descrizione inglese esce dal gruppo «Descrizioni inglesi» e compare in un riquadro «Descrizioni inglesi con numeri diversi dall'italiano», da correggere in InDesign. Vale anche per gli articoli nuovi (l'inglese dubbio non viene salvato).
+- **Le descrizioni italiane che tolgono informazioni sono un gruppo a parte, non spuntato in partenza.** «…PET BOB. 200MT» che diventa «…PET», o due articoli della stessa scheda che diventano identici: la schermata mostra «perde: bob, 200mt» o «diventa uguale a un altro articolo della scheda». Il gruppo «Descrizioni italiane corrette» ora contiene solo le correzioni che non tolgono nulla (spazi, maiuscole, «25MM» → «25 MM»).
+- **Memoria.** Il confronto non tiene più in memoria tutti i file dell'IDML: Agricoltura passa da 98 MB a circa 11 MB e funziona anche con un limite PHP di 48 MB (prima andava in errore sotto i 100 MB).
+- **File troppo grandi.** Un IDML che una volta aperto supera 80 MB di testo (per esempio uno zip da 300 KB che si espande a 316 MB) viene rifiutato subito con un messaggio chiaro, invece dell'errore fatale e della pagina bianca.
+
+## 0.12.2 — 26 novembre 2026
+
+### Novità
+- **Catalogo: legge anche Raccolta olive.** Riconosce le quantità con il suffisso dei pezzi («6000pz», «1 pc») e il codice EAN scritto dentro la descrizione («Cod ean 8025721030886»): l'EAN viene letto e tolto dal testo. Un EAN con 12 cifre (non valido) non viene usato.
+- **Abbinamento italiano/inglese «in ogni caso».** Se due tabelle hanno codici diversi (un refuso in una delle due lingue), il confronto le abbina lo stesso, per posizione, e lo segnala sotto «Da controllare». In Agricoltura le righe senza testo inglese passano da 51 a 5.
+- Nuovo strumento `tools/idml_translate.py` e dizionario `data/traduzioni/olive-en-2023.json`: scrivono l'IDML inglese di Raccolta olive (tradotto da noi, da far verificare al cliente).
+
+## 0.12.1 — 26 novembre 2026
+
+### Novità
+- **Catalogo: legge anche l'IDML di Agricoltura.** Riconosce le tabelle con le intestazioni «Cod.», «Imb.» e «Pallet» (in inglese «PACK» e «BOX»), i codici con due lettere in fondo (per esempio `1807-0108GR`, anche scritti in minuscolo) e le liste di viteria senza intestazione. La colonna «Pallet» entra nel confronto («Confezioni, box e pallet cambiati»).
+
+### Correzioni
+- **Abbinamento italiano/inglese più solido.** Prima si abbinavano le righe nell'ordine dei file; con Agricoltura i due IDML hanno un ordine interno diverso e l'abbinamento sbagliava. Ora si abbinano le tabelle sulla stessa pagina con la stessa sequenza di codici articolo, poi riga per riga.
+
 ## 0.12.0 — 25 novembre 2026
 
 ### Novità
