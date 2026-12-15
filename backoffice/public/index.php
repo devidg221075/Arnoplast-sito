@@ -919,7 +919,7 @@ if ($page === 'notifications' && Auth::can($user, 'users')) {
     }
     $cfg = Notify::config();
     $body = '<p class="meta">' . ($cfg['configured'] ? 'Scegli chi riceve gli avvisi e-mail.' : 'Finora gli avvisi vanno agli indirizzi impostati nel file di configurazione (elencati qui sotto). Salvando questa pagina decidi tu, persona per persona.')
-        . ' Quando una richiesta ha un responsabile, le risposte dei clienti vanno a lui; gli indirizzi di copertura ricevono sempre tutto.</p>'
+        . ' Quando una richiesta ha un responsabile, le risposte dei clienti e i promemoria vanno a lui; gli indirizzi di copertura ricevono sempre tutto. Il riepilogo del mattino (giorni feriali) elenca le richieste in attesa di risposta: quelle assegnate a te e quelle senza responsabile.</p>'
         . '<form method="post" action="' . $e($url('notifications')) . '" class="card">' . $csrfField() . '<table class="list"><tr><th>Persona</th>';
     foreach (Notify::EVENTS as $label) {
         $body .= '<th>' . $e($label) . '</th>';
@@ -933,7 +933,9 @@ if ($page === 'notifications' && Auth::can($user, 'users')) {
         }
         $body .= '</tr>';
     }
-    $body .= '</table><label>Indirizzi di copertura (uno per riga): ricevono sempre le nuove richieste e le risposte dei clienti'
+    $body .= '</table><label>Promemoria dopo quanti giorni lavorativi senza risposta (da 1 a 60)'
+        . '<input type="number" name="days" min="1" max="60" value="' . (int) $cfg['days'] . '" required></label>'
+        . '<label>Indirizzi di copertura (uno per riga): ricevono sempre nuove richieste, risposte dei clienti, promemoria e riepilogo'
         . '<textarea name="cover" rows="3" maxlength="1000">' . $e(implode("\n", $cfg['cover'])) . '</textarea></label><button class="btn">Salva</button></form>';
     $render('Notifiche', $body, $user);
 }

@@ -13,21 +13,24 @@ use function Backoffice\Emails\assignmentNotice;
  */
 final class Notify
 {
-    public const EVENTS = ['new' => 'Nuove richieste', 'reply' => 'Risposte dei clienti', 'assign' => 'Richieste assegnate a me'];
+    public const EVENTS = ['new' => 'Nuove richieste', 'reply' => 'Risposte dei clienti', 'assign' => 'Richieste assegnate a me',
+        'remind' => 'Promemoria (senza risposta)', 'digest' => 'Riepilogo giornaliero'];
+    public const DEFAULT_DAYS = 5;
     private const KEY = 'notify';
 
-    /** @return array{configured: bool, cover: list<string>, users: array<int, list<string>>} */
+    /** @return array{configured: bool, cover: list<string>, users: array<int, list<string>>, days: int} */
     public static function config(): array
     {
         $raw = json_decode(App::setting(self::KEY, ''), true);
         if (!is_array($raw) || !isset($raw['users'])) {
-            return ['configured' => false, 'cover' => self::legacy(), 'users' => []];
+            return ['configured' => false, 'cover' => self::legacy(), 'users' => [], 'days' => self::DEFAULT_DAYS];
         }
         $users = [];
         foreach ((array) $raw['users'] as $id => $ev) {
             $users[(int) $id] = array_values(array_intersect(array_keys(self::EVENTS), (array) $ev));
         }
-        return ['configured' => true, 'cover' => array_values(array_filter((array) ($raw['cover'] ?? []), 'is_string')), 'users' => $users];
+        return ['configured' => true, 'cover' => array_values(array_filter((array) ($raw['cover'] ?? []), 'is_string')), 'users' => $users,
+            'days' => max(1, min(60, (int) ($raw['days'] ?? self::DEFAULT_DAYS)))];
     }
 
     /** @return list<string> */
@@ -72,10 +75,14 @@ final class Notify
             }
             $users[(int) $id] = array_values(array_intersect(array_keys(self::EVENTS), array_keys($ev)));
         }
+        $days = (int) ($post['days'] ?? self::DEFAULT_DAYS);
+        if ($days < 1 || $days > 60) {
+            $errors[] = 'I giorni lavorativi per il promemoria vanno da 1 a 60.';
+        }
         if ($errors) {
             return $errors;
         }
-        App::setSetting(self::KEY, json_encode(['cover' => array_values($cover), 'users' => $users], JSON_UNESCAPED_UNICODE));
+        App::setSetting(self::KEY, json_encode(['cover' => array_values($cover), 'users' => $users, 'days' => $days], JSON_UNESCAPED_UNICODE));
         App::log($userId, 'notifiche.salvate', '', count($users) . ' persone, ' . count($cover) . ' indirizzi di copertura');
         return [];
     }

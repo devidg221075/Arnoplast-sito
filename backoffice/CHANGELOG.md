@@ -2,6 +2,14 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.16.0 — 15 dicembre 2026
+
+### Promemoria e riepilogo giornaliero
+- **Promemoria**: quando una richiesta aspetta una nostra risposta da più di N giorni lavorativi (preimpostato 5, si cambia dalla pagina Notifiche), parte un'e-mail al responsabile; se non c'è un responsabile, a chi ha scelto i promemoria. Si invia una sola volta, finché il cliente non scrive ancora. La conferma automatica al cliente non conta come risposta.
+- **Riepilogo del mattino**: nei giorni feriali, dopo le 8, un'e-mail con le richieste in attesa (quelle assegnate a te e quelle senza responsabile). Non parte se non c'è nulla da fare.
+- **Pagina Notifiche**: due colonne in più («Promemoria», «Riepilogo giornaliero») e il numero di giorni. Gli indirizzi di copertura ricevono anche promemoria e riepilogo (tutte le richieste).
+- **Da fare sul server**: aggiungere un secondo processo cron, una volta all'ora, con `bin/notify.php` (vedi README). Fino a quando non si salva la pagina Notifiche non parte nulla.
+
 ## 0.15.0 — 15 dicembre 2026
 
 ### Notifiche e responsabile delle richieste

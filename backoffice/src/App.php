@@ -93,7 +93,7 @@ final class App
             "CREATE TABLE IF NOT EXISTS requests (id $id, ref VARCHAR(20) NOT NULL UNIQUE, kind VARCHAR(10) NOT NULL, lang VARCHAR(5) NOT NULL,
                 status VARCHAR(20) NOT NULL DEFAULT 'nuova', name VARCHAR(200) NOT NULL, email VARCHAR(254) NOT NULL, phone VARCHAR(40) NOT NULL DEFAULT '',
                 company VARCHAR(150) NOT NULL DEFAULT '', data $long NOT NULL, items $long NULL, ip_hash CHAR(64) NOT NULL DEFAULT '',
-                created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, assigned_to INT NULL)$end",
+                created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, assigned_to INT NULL, reminded_at DATETIME NULL)$end",
             "CREATE TABLE IF NOT EXISTS messages (id $id, request_id INT NOT NULL, direction VARCHAR(10) NOT NULL, user_id INT NULL,
                 from_addr VARCHAR(254) NOT NULL DEFAULT '', to_addr VARCHAR(500) NOT NULL DEFAULT '', subject VARCHAR(300) NOT NULL DEFAULT '',
                 body_text $long NOT NULL, body_html $long NULL, message_id VARCHAR(255) NOT NULL DEFAULT '', sent_ok TINYINT NOT NULL DEFAULT 1,
@@ -117,10 +117,12 @@ final class App
         foreach ($tables as $sql) {
             $pdo->exec($sql);
         }
-        try {
-            $pdo->exec('ALTER TABLE requests ADD COLUMN assigned_to INT NULL');   // database creati prima dell'assegnazione
-        } catch (\PDOException) {
-            // la colonna esiste già
+        foreach (['assigned_to INT NULL', 'reminded_at DATETIME NULL'] as $col) {   // database creati prima di queste colonne
+            try {
+                $pdo->exec('ALTER TABLE requests ADD COLUMN ' . $col);
+            } catch (\PDOException) {
+                // la colonna esiste già
+            }
         }
         foreach (['requests_created' => 'requests (created_at)', 'messages_request' => 'messages (request_id)',
             'throttle_bucket' => 'throttle (bucket, created_at)', 'quotes_request' => 'quotes (request_id)', 'activity_created' => 'activity (created_at)'] as $name => $on) {
