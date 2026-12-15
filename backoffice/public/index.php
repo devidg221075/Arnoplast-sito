@@ -70,7 +70,7 @@ $render = static function (string $title, string $body, ?array $user = null) use
     $flashHtml = $flash ? '<p class="flash' . ($flash[1] ? ' ok' : '') . '" role="status">' . $e($flash[0]) . '</p>' : '';
     $head = '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . $e($title) . ' · Backoffice ' . $e(App::config('site_name', '')) . '</title>'
-        . '<link rel="stylesheet" href="assets/admin.css"><link rel="stylesheet" href="assets/premium.css"><link rel="stylesheet" href="assets/extra.css"></head>';
+        . '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon.ico" sizes="48x48"><link rel="stylesheet" href="assets/admin.css"><link rel="stylesheet" href="assets/premium.css"><link rel="stylesheet" href="assets/extra.css"></head>';
     if (!$user) {
         echo $head . '<body class="premium login-page"><main><img class="login-logo" src="assets/logo-negativo.svg" alt="ARNOplast">'
             . $flashHtml . '<h1>' . $e($title) . '</h1>' . $body . '</main></body></html>';
