@@ -89,7 +89,7 @@ final class CatalogPatch
                         if (isset($c['it'])) {
                             $ref['description']['it'] = $c['it'];
                         }
-                        foreach (['conf', 'imb'] as $f) {
+                        foreach (['conf', 'imb', 'pallet'] as $f) {
                             if (array_key_exists($f, $c)) {
                                 $ref[$f] = $c[$f];
                             }
@@ -154,8 +154,9 @@ final class CatalogPatch
 
     /** Gruppi di modifiche che l'amministratore può approvare, con il nome da mostrare. */
     public const GROUPS = [
-        'desc_it' => 'Descrizioni italiane corrette',
-        'dati' => 'Confezioni e box cambiati',
+        'desc_it' => 'Descrizioni italiane corrette (non tolgono nulla)',
+        'desc_it_perde' => 'Descrizioni italiane che tolgono informazioni o creano doppioni (da rivedere)',
+        'dati' => 'Confezioni, box e pallet cambiati',
         'new' => 'Articoli nuovi',
         'desc_en' => 'Descrizioni inglesi degli articoli',
         'feat_it' => 'Caratteristiche italiane cambiate',
@@ -172,10 +173,12 @@ final class CatalogPatch
     {
         $patch = self::empty();
         $on = array_flip($groups);
-        if (isset($on['desc_it'])) {
-            foreach ($report['changed'] as $c) {
-                if ($c['field'] === 'descrizione') {
-                    $patch['articles'][$c['code']]['it'] = $c['new'];
+        foreach (['desc_it' => false, 'desc_it_perde' => true] as $group => $risky) {
+            if (isset($on[$group])) {
+                foreach ($report['changed'] as $c) {
+                    if ($c['field'] === 'descrizione' && ($c['risk'] ?? false) === $risky) {
+                        $patch['articles'][$c['code']]['it'] = $c['new'];
+                    }
                 }
             }
         }

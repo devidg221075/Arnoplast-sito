@@ -110,3 +110,13 @@ Variazione al progetto: niente WordPress. Il sito resta statico; i contenuti si 
 - Decisione: italiano e inglese restano **lingue indipendenti** nei punti delle caratteristiche (9 schede del Garden hanno un numero diverso di punti).
 - Fatto (0.12.0): approvazione per gruppi, bozza (tipo `catalogo`, una patch per linea, idempotente), «Pubblica» scrive `catalog.json`, `en_prodotti.json` e `en_articoli.json` partendo dai file del repository. EAN: inseriti nei dati con `tools/idml_apply_ean.py` (solo codici sicuri), non mostrati sul sito. Prodotti su pagine con più schede: non proposti in automatico.
 - Da fare (ordine): correzioni manuali alle schede con avviso di conflitto; esportazione CSV delle correzioni; Agricoltura e Raccolta olive (IDML da ricevere); 8 EAN dubbi del Garden da confermare dal cliente.
+
+## Catalogo: Agricoltura e Raccolta olive (26 novembre 2026, backoffice 0.12.1 e 0.12.2)
+- **Agricoltura 2026**: IDML italiano e inglese ricevuti. Le due lingue non coincidono in 11 tabelle (refusi nei codici, es. `1808-…` al posto di `1807-…`) e in 11 quantità (confezione, box, pallet). Decisione del cliente: **abbinare in ogni caso**; i casi sono elencati in «Da controllare».
+- **Raccolta olive (catalogo Martino 2023)**: esiste solo l'IDML italiano, senza aggiornamenti. Il cliente ci ha affidato la **traduzione inglese**: dizionario in `data/traduzioni/olive-en-2023.json` (13 testi del cliente + 122 tradotti da noi, **da verificare**), applicato con `tools/idml_translate.py` che scrive un IDML inglese da importare come gli altri.
+- Lettura IDML: codici con due lettere in fondo (`…GR`, `…BT`), liste di viteria senza intestazione, colonna «Pallet», quantità con «pz», EAN nella descrizione.
+
+## Controllo CARBON del Catalogo (27 novembre 2026, correzioni in 0.12.3)
+- Esito: il ciclo confronto → approvazione → Pubblica funziona con i file veri. Quattro rischi, tutti corretti in 0.12.3 con test: (1) inglese con numeri diversi dall'italiano; (2) descrizioni italiane che tolgono informazioni o creano doppioni; (3) memoria di Agricoltura (98 MB → 11 MB); (4) zip che si espande oltre 80 MB.
+- **Già sul sito prima di questi controlli** (dalla vecchia estrazione dai PDF, non dall'importatore): in `data/en_articoli.json` gli articoli `1901-0260`, `1901-0120` e `1901-0130` hanno un testo inglese di un altro prodotto («PVC Belt-hanging disposable bag 2,0/3,0/6,0MM» per i gomitoli di PVC da 6/2/3 mm), e `1902-0503` dice 30 cm invece di 25 cm. Da correggere con il cliente.
+- **Lezione di processo**: il lavoro della sessione non caricato su GitHub (push bloccato) è andato perso con il cambio di container; le versioni 0.12.1 e 0.12.2 sono state rifatte. Caricare sempre prima di passare ad altro.
