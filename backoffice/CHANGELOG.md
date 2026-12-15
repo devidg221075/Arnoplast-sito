@@ -2,6 +2,13 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.14.2 — 15 dicembre 2026
+
+### Correzioni (segnalate dalla revisione automatica)
+- **Righe aggiunte e già pubblicate**: le correzioni successive (descrizione, confezione, EAN, tipo) ora arrivano davvero sul sito; prima restavano solo nel backoffice.
+- **Togliere una riga già pubblicata** lascia il segno «tolta», così sparisce anche dal sito (prima restava online).
+- **«Annulla le modifiche»** ripristina anche le righe tolte in bozza, con i valori pubblicati.
+
 ## 0.14.1 — 15 dicembre 2026
 
 ### Correzioni dal controllo accurato (schede prodotto)

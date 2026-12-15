@@ -250,5 +250,31 @@ Products::revert($line, $slug, 1);
 $r = Products::find($line, $slug);
 check($r['product']['articles'][0]['description']['it'] === 'Versione pubblicata', 'annulla dopo la pubblicazione: resta la versione pubblicata');
 
+// Righe aggiunte e già pubblicate: le modifiche successive vanno come correzioni normali, la rimozione lascia il segno «tolta».
+$f = $form(Products::find($line, $slug));
+$f['new'] = [['code' => '9999-002', 'it' => 'Riga da pubblicare', 'en' => '', 'conf' => '1', 'imb' => '1', 'pallet' => '1', 'ean' => '', 'kind' => 'article']];
+[$n, $err] = Products::save($line, $slug, $f, 1);
+check(!$err && $n >= 1, 'riga nuova aggiunta');
+Content::publishAll(CatalogPatch::KIND);
+$g = $form(Products::find($line, $slug));
+$g['row']['9999-002']['it'] = 'Riga pubblicata corretta';
+[$n, $err] = Products::save($line, $slug, $g, 1);
+$d = CatalogPatch::draft($line);
+check(!$err && ($d['articles']['9999-002']['it'] ?? '') === 'Riga pubblicata corretta', 'riga già pubblicata: la correzione va in `articles`, dove il sito la applica');
+[$cat, $enP, $enA] = [json_decode(file_get_contents(dirname(__DIR__, 2) . '/data/catalog.json'), true), json_decode(file_get_contents(dirname(__DIR__, 2) . '/data/en_prodotti.json'), true), json_decode(file_get_contents(dirname(__DIR__, 2) . '/data/en_articoli.json'), true)];
+$base = CatalogPatch::apply($cat, $enP, $enA, $line, ['new' => $d['new']] + CatalogPatch::empty());      // la riga è ormai nel repository
+$after = CatalogPatch::apply($base[0], $base[1], $base[2], $line, $d);
+$txt = '';
+foreach ($after[0]['lines'] as $ln) { foreach ($ln['families'] as $fam) { foreach ($fam['products'] as $pp) { foreach ($pp['articles'] as $a) { if ($a['code'] === '9999-002') { $txt = $a['description']['it']; } } } } }
+check($txt === 'Riga pubblicata corretta', 'sul sito la riga pubblicata mostra la correzione');
+$g = $form(Products::find($line, $slug));
+$g['row']['9999-002']['remove'] = '1';
+Products::save($line, $slug, $g, 1);
+$d = CatalogPatch::draft($line);
+check(in_array('9999-002', array_column($d['removed'], 'code'), true), 'riga già pubblicata tolta: resta il segno «tolta»');
+Products::revert($line, $slug, 1);
+$back = array_values(array_filter(Products::find($line, $slug)['product']['articles'], static fn ($a) => $a['code'] === '9999-002'));
+check(count($back) === 1 && $back[0]['description']['it'] === 'Riga da pubblicare', 'annulla: la riga tolta torna, con il testo pubblicato (non la correzione in bozza)');
+
 echo $fails ? "\n$fails controlli falliti\n" : "\nTutti i controlli superati\n";
 exit($fails ? 1 : 0);
