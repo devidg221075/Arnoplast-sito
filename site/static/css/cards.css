@@ -59,3 +59,22 @@
   .pcard-title { font-size: 1.05rem; }
   .mat { font-size: .7rem; }
 }
+
+/* Filtri della pagina famiglia (materiale, tipo). Senza JavaScript non si mostrano: le schede restano tutte visibili.
+   Il pannello occupa lo spazio fin dal primo disegno (classe .js messa nell'head), quindi nessuno spostamento. */
+html:not(.js) .pfilter { display: none; }
+.pfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 18px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); }
+.pfilter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pfilter-label { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #5c5c63); margin-right: 4px; }
+.pchip {
+  font: inherit; font-size: .85rem; font-weight: 700; min-height: 36px; min-width: 44px; padding: 0 12px; cursor: pointer;
+  color: var(--ink, #141416); background: var(--white); border: 1px solid var(--line); border-radius: 999px;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.pchip:hover { border-color: var(--accent); }
+.pchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pfilter-reset { font: inherit; font-size: .85rem; min-height: 36px; padding: 0 6px; background: none; border: 0; color: var(--accent-ink); text-decoration: underline; cursor: pointer; }
+.pfilter-reset[hidden] { display: none; }
+.pfilter-status { flex-basis: 100%; margin: 0; min-height: 1.4em; font-size: .85rem; color: var(--muted, #5c5c63); }
+.pgrid > li[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .pchip { transition: none; } }
