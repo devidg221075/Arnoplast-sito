@@ -212,8 +212,29 @@ final class Products
                 $chg['kind'] = $r['kind'];
             }
             if ($chg) {
-                $patch['articles'][$code] = $chg;
-                $manual['articles'][$code] = array_keys($chg);
+                $di = array_search($code, array_column($draft['new'], 'code'), true);
+                if ($di !== false) {
+                    // Riga aggiunta e non ancora pubblicata: si aggiorna la riga nuova stessa (le correzioni in `articles` non la raggiungerebbero).
+                    $n = $draft['new'][$di];
+                    foreach (['conf', 'imb', 'pallet', 'kind', 'ean'] as $f) {
+                        if (array_key_exists($f, $chg)) {
+                            $n[$f] = $chg[$f];
+                        }
+                    }
+                    foreach (['it', 'en'] as $f) {
+                        if (isset($chg[$f])) {
+                            $n[$f] = $chg[$f];
+                        }
+                    }
+                    if (($n['ean'] ?? '') === '') {
+                        unset($n['ean']);
+                    }
+                    $patch['new'][] = $n;
+                    $manual['articles'][$code] = ['new'];
+                } else {
+                    $patch['articles'][$code] = $chg;
+                    $manual['articles'][$code] = array_keys($chg);
+                }
             }
         }
 
@@ -264,15 +285,17 @@ final class Products
 
         // Togliere una riga che era stata solo aggiunta in bozza: si cancella dalla bozza invece di segnarla «tolta».
         $draftNew = array_column($draft['new'], 'code');
+        $droppedNew = 0;
         foreach ($patch['removed'] as $i => $r) {
             if (in_array($r['code'], $draftNew, true)) {
+                $droppedNew++;
                 $draft['new'] = array_values(array_filter($draft['new'], static fn ($n) => $n['code'] !== $r['code']));
                 unset($draft['articles'][$r['code']], $draft['manual']['articles'][$r['code']], $patch['removed'][$i]);
             }
         }
         $patch['removed'] = array_values($patch['removed']);
         $patch['manual'] = $manual;
-        $n = count($patch['articles']) + count($patch['new']) + count($patch['removed']) + (isset($patch['products'][$slug]) ? 1 : 0);
+        $n = count($patch['articles']) + count($patch['new']) + count($patch['removed']) + (isset($patch['products'][$slug]) ? 1 : 0) + $droppedNew;
         if ($n === 0 && $draft === CatalogPatch::draft($line)) {
             return [0, []];
         }
@@ -288,7 +311,12 @@ final class Products
             return false;
         }
         $codes = array_column($cur['product']['articles'], 'code');
-        $draft = CatalogPatch::withoutProduct(CatalogPatch::draft($line), $slug, $codes);
+        $row = Content::find(CatalogPatch::KIND, $line);
+        $published = $row && $row['published'] !== null ? $row['published'] + CatalogPatch::empty() : CatalogPatch::empty();
+        $pubCodes = array_merge($codes, array_column($published['new'], 'code'), array_column(array_filter($published['removed'], static fn ($r) => $r['product'] === $slug), 'code'));
+        $draft = CatalogPatch::withoutProduct(CatalogPatch::draft($line), $slug, array_unique($pubCodes));
+        // Quello che è già sul sito resta: si torna all'ultima versione pubblicata, non al catalogo originale.
+        $draft = CatalogPatch::merge($draft, CatalogPatch::onlyProduct($published, $slug, $pubCodes));
         Content::saveDraft(CatalogPatch::KIND, $line, $draft, $userId);
         return true;
     }

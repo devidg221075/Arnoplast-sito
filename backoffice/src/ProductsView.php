@@ -150,7 +150,7 @@ final class ProductsView
         $h .= '</tbody></table></div><button class="btn">Salva bozza</button></section></form>'
             . self::photo($cur, $csrf, $url)
             . '<form method="post" action="' . $url . '" class="inline-form"><input type="hidden" name="csrf" value="' . $e($csrf) . '"><input type="hidden" name="action" value="revert">'
-            . '<p class="meta">«Annulla le modifiche di questo prodotto» riporta testi e tabella a come sono sul sito, comprese le correzioni arrivate dal confronto con gli IDML.</p>'
+            . '<p class="meta">«Annulla le modifiche di questo prodotto» riporta testi e tabella all\'ultima versione pubblicata sul sito (se non hai mai pubblicato, a quella dei cataloghi). Cancella anche le correzioni di questo prodotto arrivate dal confronto con gli IDML e non ancora pubblicate.</p>'
             . '<button class="btn secondary">Annulla le modifiche di questo prodotto</button></form>';
         return $h;
     }

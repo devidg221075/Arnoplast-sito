@@ -95,6 +95,30 @@ final class CatalogPatch
     }
 
     /** Applica una patch alle tre strutture dati di una linea. Restituisce quelle modificate. */
+    /** Della patch, solo la parte di una scheda (testi, articoli, righe nuove e tolte, segni «a mano»). */
+    public static function onlyProduct(array $patch, string $slug, array $codes): array
+    {
+        $patch += self::empty();
+        $out = self::empty();
+        if (isset($patch['products'][$slug])) {
+            $out['products'][$slug] = $patch['products'][$slug];
+        }
+        if (isset($patch['manual']['products'][$slug])) {
+            $out['manual']['products'][$slug] = $patch['manual']['products'][$slug];
+        }
+        foreach ($codes as $c) {
+                if (isset($patch['articles'][$c])) {
+                    $out['articles'][$c] = $patch['articles'][$c];
+                }
+                if (isset($patch['manual']['articles'][$c])) {
+                    $out['manual']['articles'][$c] = $patch['manual']['articles'][$c];
+                }
+        }
+        $out['new'] = array_values(array_filter($patch['new'], static fn ($n) => $n['product'] === $slug));
+        $out['removed'] = array_values(array_filter($patch['removed'], static fn ($r) => $r['product'] === $slug));
+        return $out;
+    }
+
     public static function apply(array $cat, array $enP, array $enA, string $line, array $patch): array
     {
         $patch += self::empty();

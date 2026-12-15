@@ -32,7 +32,7 @@ final class ProductPhotos
 
     private static function valid(string $line, string $slug): bool
     {
-        return (bool) preg_match('~^[a-z0-9-]{1,80}$~', $line) && (bool) preg_match('~^[a-z0-9-]{1,120}$~', $slug);
+        return (bool) preg_match('~^[a-z0-9-]{1,80}\z~', $line) && (bool) preg_match('~^[a-z0-9-]{1,120}\z~', $slug);
     }
 
     public static function key(string $line, string $slug): string
@@ -104,6 +104,15 @@ final class ProductPhotos
         };
         if ($im === false) {
             return 'Non riesco a leggere la foto: il file potrebbe essere danneggiato.';
+        }
+        if ($type === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+            // Le foto da telefono portano l'orientamento nei metadati, che la conversione toglie: si ruota qui.
+            $exif = @exif_read_data($tmp);
+            $angle = match ((int) ($exif['Orientation'] ?? 1)) { 3 => 180, 6 => -90, 8 => 90, default => 0 };
+            if ($angle !== 0 && ($rot = imagerotate($im, $angle, 0)) !== false) {
+                $im = $rot;
+                [$w, $h] = [imagesx($im), imagesy($im)];
+            }
         }
         $scale = min(1.0, self::MAX_SIDE / max($w, $h));
         if ($scale < 1.0) {

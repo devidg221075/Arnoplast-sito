@@ -2,6 +2,15 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.14.1 — 15 dicembre 2026
+
+### Correzioni dal controllo accurato (schede prodotto)
+- **Righe nuove non ancora pubblicate**: le correzioni fatte a una riga appena aggiunta non andavano perse ma nemmeno comparivano; ora si applicano alla riga nuova.
+- **«Annulla le modifiche di questo prodotto»** riporta alla *ultima versione pubblicata* (prima tornava al catalogo originale, mostrando nel backoffice valori diversi dal sito). Il testo del pulsante lo dice.
+- Togliere una riga nuova ancora in bozza ora conta come modifica (prima mostrava «Nessuna modifica»).
+- Foto da telefono: l'orientamento (EXIF) viene rispettato, niente più foto ruotate.
+- Il modulo salvato dopo un errore viene riproposto solo per lo stesso prodotto.
+
 ## 0.14.0 — 15 dicembre 2026
 
 ### Novità: avviso di conflitto con i nuovi IDML e elenco delle correzioni a mano (solo amministratore)

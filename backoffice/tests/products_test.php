@@ -99,12 +99,21 @@ $codes = array_column($z['product']['articles'], 'code');
 check(!in_array($arts[2]['code'], $codes, true) && end($codes) === '9999-001' && $z['art_en']['9999-001'] === 'New test row', 'riga tolta sparita, riga nuova in fondo con l\'inglese');
 check($z['product']['articles'][0]['ean'] === $ean, 'EAN scritto');
 
+// Correggere una riga nuova non ancora pubblicata: la modifica non si perde.
+$g = $form($z);
+$g['row']['9999-001']['it'] = 'Riga nuova corretta';
+$g['row']['9999-001']['pallet'] = '77';
+[$n, $err] = Products::save($line, $slug, $g, 1);
+$z2 = Products::find($line, $slug);
+$nr = array_values(array_filter($z2['product']['articles'], static fn ($a) => $a['code'] === '9999-001'))[0] ?? [];
+check(!$err && $n >= 1 && ($nr['description']['it'] ?? '') === 'Riga nuova corretta' && ($nr['pallet'] ?? null) === 77 && count(CatalogPatch::draft($line)['new']) === 1, 'riga nuova non pubblicata: la correzione si applica');
+
 // Togliere una riga nuova ancora in bozza: sparisce senza lasciare tracce.
 $g = $form($z);
 $g['row']['9999-001']['remove'] = '1';
 [$n, $err] = Products::save($line, $slug, $g, 1);
 $d = CatalogPatch::draft($line);
-check(!$err && !in_array('9999-001', array_column($d['new'], 'code'), true) && !in_array('9999-001', array_column(Products::find($line, $slug)['product']['articles'], 'code'), true)
+check(!$err && $n >= 1 && !in_array('9999-001', array_column($d['new'], 'code'), true) && !in_array('9999-001', array_column(Products::find($line, $slug)['product']['articles'], 'code'), true)
     && !in_array(['product' => $slug, 'code' => '9999-001'], $d['removed'], true), 'riga nuova tolta: cancellata dalla bozza');
 
 // Il codice di un'altra scheda non si può riusare.
@@ -229,6 +238,17 @@ check(Auth::canOpen(['role' => 'admin'], 'product_img') && !Auth::canOpen(['role
 check(Products::revert($line, $slug, 1), 'annulla');
 $r = Products::find($line, $slug);
 check(count($r['product']['articles']) === count($arts) && $r['product']['articles'][0]['description']['it'] === $arts[0]['description']['it'] && ($r['en']['nome_en'] ?? '') === ($cur['en']['nome_en'] ?? ''), 'dopo l\'annulla la scheda è com\'era');
+
+// Annulla dopo una pubblicazione: si torna alla versione pubblicata, non al catalogo.
+$f = $form($cur);
+$f['row'][$c1]['it'] = 'Versione pubblicata';
+Products::save($line, $slug, $f, 1);
+Content::publishAll(CatalogPatch::KIND);
+$f['row'][$c1]['it'] = 'Versione solo in bozza';
+Products::save($line, $slug, $f, 1);
+Products::revert($line, $slug, 1);
+$r = Products::find($line, $slug);
+check($r['product']['articles'][0]['description']['it'] === 'Versione pubblicata', 'annulla dopo la pubblicazione: resta la versione pubblicata');
 
 echo $fails ? "\n$fails controlli falliti\n" : "\nTutti i controlli superati\n";
 exit($fails ? 1 : 0);

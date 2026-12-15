@@ -560,7 +560,7 @@ if (($page === 'products' || $page === 'product' || $page === 'product_img' || $
         }
         [$n, $errors] = Products::save($pl, $ps, $_POST, $uid);
         if ($errors) {
-            $_SESSION['product_form'] = $_POST;
+            $_SESSION['product_form'] = ['for' => $pl . '/' . $ps] + $_POST;
             $say(implode(' ', array_slice($errors, 0, 4)), false);
             $go($self);
         }
@@ -570,7 +570,7 @@ if (($page === 'products' || $page === 'product' || $page === 'product_img' || $
     }
     $raw = $_SESSION['product_form'] ?? null;
     unset($_SESSION['product_form']);
-    $render('Prodotto: ' . (string) ($cur['product']['name']['it'] ?? $ps), ProductsView::edit($cur, Auth::csrf(), is_array($raw) ? $raw : null), $user);
+    $render('Prodotto: ' . (string) ($cur['product']['name']['it'] ?? $ps), ProductsView::edit($cur, Auth::csrf(), is_array($raw) && ($raw['for'] ?? '') === $pl . '/' . $ps ? $raw : null), $user);
 }
 if ($page === 'products') {
     $render('Prodotti', '<section class="card placeholder"><h2>Non disponibile</h2></section>', $user);
