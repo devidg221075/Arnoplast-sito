@@ -34,7 +34,7 @@ GROUPS = [
     ("gallery", "Galleria", "Testi della pagina Galleria.", ("gallery.",)),
     ("videos", "Video e tutorial", "Testi della pagina Video e tutorial.", ("vid.", "video.")),
     ("catalogs", "Cataloghi e sfoglia catalogo", "Pagina Cataloghi e download, visualizzatore sfogliabile.", ("cat.", "flip.")),
-    ("products", "Prodotti, famiglie e linee", "Etichette delle schede prodotto, famiglie e linee.", ("product.", "family.", "line.", "col.", "pk.")),
+    ("products", "Prodotti, famiglie e linee", "Etichette delle schede prodotto, famiglie e linee.", ("product.", "family.", "filter.", "line.", "col.", "pk.")),
     ("reserved", "Area riservata", "Pagina di accesso e informazioni dell'area riservata.", ("rs.", "reserved.")),
     ("press", "Rassegna stampa e social", "Blocchi «Dicono di noi» e «Seguici».", ("press.", "so.")),
     ("footer", "Piè di pagina e menu", "Menu principale e piè di pagina.", ("footer.", "menu.", "site.")),

@@ -450,6 +450,16 @@
     "family.products",
     "family.families",
     "family.codes",
+    "filter.label",
+    "filter.materials",
+    "filter.kinds",
+    "filter.unspecified",
+    "filter.kind.article",
+    "filter.kind.spare",
+    "filter.kind.optional",
+    "filter.reset",
+    "filter.count",
+    "filter.none",
     "family.code",
     "product.features",
     "product.dimensions",
@@ -802,6 +812,46 @@
   "family.codes": {
    "it": "codici",
    "en": "codes"
+  },
+  "filter.label": {
+   "it": "Filtra i prodotti",
+   "en": "Filter products"
+  },
+  "filter.materials": {
+   "it": "Materiale",
+   "en": "Material"
+  },
+  "filter.kinds": {
+   "it": "Tipo",
+   "en": "Type"
+  },
+  "filter.unspecified": {
+   "it": "Non indicato",
+   "en": "Not specified"
+  },
+  "filter.kind.article": {
+   "it": "Articoli",
+   "en": "Items"
+  },
+  "filter.kind.spare": {
+   "it": "Ricambi",
+   "en": "Spare parts"
+  },
+  "filter.kind.optional": {
+   "it": "Optional",
+   "en": "Optional"
+  },
+  "filter.reset": {
+   "it": "Azzera i filtri",
+   "en": "Clear filters"
+  },
+  "filter.count": {
+   "it": "{n} di {total} prodotti",
+   "en": "{n} of {total} products"
+  },
+  "filter.none": {
+   "it": "Nessun prodotto con questi filtri.",
+   "en": "No products match these filters."
   },
   "family.code": {
    "it": "codice",

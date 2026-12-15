@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head_extra %}<link rel="stylesheet" href="/static/css/cards.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/cards.css">{% if filters.materials or filters.kinds %}<script src="/static/js/filters.js" defer></script>{% endif %}{% endblock %}
 {% block main %}
 <section class="page-head">
   <div class="wrap">
@@ -10,6 +10,23 @@
 </section>
 <section class="wrap section">
   <h2 class="section-title">{{ t('family.products') }}</h2>
+  {% if filters.materials or filters.kinds %}
+  <div class="pfilter" role="group" aria-label="{{ t('filter.label') }}" data-pfilter data-total="{{ family.products | length }}" data-count="{{ t('filter.count') }}" data-none="{{ t('filter.none') }}">
+    {% if filters.materials %}
+    <div class="pfilter-group" data-group="m"><span class="pfilter-label">{{ t('filter.materials') }}</span>
+      {% for m in filters.materials %}<button type="button" class="pchip" data-value="{{ m }}" aria-pressed="false" title="{{ materials_names.get(m, m) }}">{{ m }}</button>{% endfor %}
+      {% if filters.unspecified %}<button type="button" class="pchip" data-value="-" aria-pressed="false">{{ t('filter.unspecified') }}</button>{% endif %}
+    </div>
+    {% endif %}
+    {% if filters.kinds %}
+    <div class="pfilter-group" data-group="t"><span class="pfilter-label">{{ t('filter.kinds') }}</span>
+      {% for k in filters.kinds %}<button type="button" class="pchip" data-value="{{ k }}" aria-pressed="false">{{ t('filter.kind.' ~ k) }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <button type="button" class="pfilter-reset" data-reset hidden>{{ t('filter.reset') }}</button>
+    <p class="pfilter-status" data-status role="status" aria-live="polite"></p>
+  </div>
+  {% endif %}
   <ul class="pgrid" data-reveal="stagger">
   {% for p in family.products %}
     {% set url = '/' ~ lang ~ '/' ~ line.slug ~ '/' ~ family.slug ~ '/' ~ p.slug ~ '/' %}
@@ -18,7 +35,7 @@
     {% set th = thumbs.get(p.slug) if thumbs else None %}
     {% set vs = videos[p.slug] if videos else [] %}
     {% set n = p.articles | length %}
-    <li class="pcard">
+    <li class="pcard"{% if filters.materials or filters.kinds %} data-m="{{ (p.materials or ['-']) | join(' ') }}" data-t="{{ p.articles | map(attribute='kind') | unique | join(' ') }}"{% endif %}>
       <div class="pcard-media{% if not ph %} is-page{% endif %}">
       {% if ph %}
         <img src="{{ ph.src }}" srcset="{{ ph.srcset }}" sizes="{{ card_sizes }}" width="{{ ph.width }}" height="{{ ph.height }}" alt="{{ name }}"{% if loop.first %} fetchpriority="high"{% elif loop.index > eager_thumbs %} loading="lazy"{% endif %} decoding="async">
