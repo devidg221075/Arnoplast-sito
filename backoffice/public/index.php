@@ -33,6 +33,10 @@ use Backoffice\StatsView;
 use Backoffice\ListiniView;
 use Backoffice\Videos;
 use Backoffice\VideosView;
+use Backoffice\Products;
+use Backoffice\ManualExport;
+use Backoffice\ProductPhotos;
+use Backoffice\ProductsView;
 
 require __DIR__ . '/../src/bootstrap.php';
 
@@ -500,9 +504,76 @@ if ($page === 'dashboard') {
 }
 
 // --- Segnaposto: le sezioni arrivano con la tappa del catalogo e con l'elenco clienti.
+if (($page === 'products' || $page === 'product' || $page === 'product_img' || $page === 'products_csv') && Auth::can($user, 'publish')) {
+    if ($page === 'products_csv') { // correzioni fatte a mano, per riportarle in InDesign
+        App::log($uid, 'prodotti.csv', '');
+        header_remove('Content-Security-Policy');
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="correzioni-a-mano-' . date('Y-m-d') . '.csv"');
+        header('Cache-Control: private, no-store');
+        echo ManualExport::csv();
+        exit;
+    }
+    if ($page === 'product_img') { // foto caricata dal backoffice (anche in bozza), solo per chi ha fatto l'accesso
+        $f = ProductPhotos::path((string) ($_GET['line'] ?? ''), (string) ($_GET['slug'] ?? ''));
+        if ($f === null) {
+            http_response_code(404);
+            exit;
+        }
+        header_remove('Content-Security-Policy');
+        header('Content-Type: image/png');
+        header('Content-Length: ' . filesize($f));
+        header('Cache-Control: private, max-age=300');
+        readfile($f);
+        exit;
+    }
+    if ($page === 'products') {
+        $render('Prodotti', ProductsView::list(trim((string) ($_GET['q'] ?? '')), (string) ($_GET['line'] ?? ''), (string) ($_GET['family'] ?? '')), $user);
+    }
+    $pl = (string) ($_GET['line'] ?? '');
+    $ps = (string) ($_GET['slug'] ?? '');
+    $cur = Products::find($pl, $ps);
+    if (!$cur) {
+        $say('Prodotto non trovato.', false);
+        $go($url('products'));
+    }
+    $self = 'index.php?p=product&line=' . rawurlencode($pl) . '&slug=' . rawurlencode($ps);
+    if ($isPost) {
+        $action = (string) ($_POST['action'] ?? '');
+        if ($action === 'revert') {
+            Products::revert($pl, $ps, $uid);
+            App::log($uid, 'prodotto.annulla', $ps);
+            $say('Modifiche del prodotto annullate.');
+            $go($self);
+        }
+        if ($action === 'photo') {
+            $err = ProductPhotos::save($pl, $ps, $_FILES['photo'] ?? [], $uid);
+            if ($err === null) {
+                App::log($uid, 'prodotto.foto', $ps);
+            }
+            $say($err ?? 'Foto caricata in bozza. Per metterla sul sito premi «Pubblica».', $err === null);
+            $go($self);
+        }
+        if ($action === 'photo_discard') {
+            $say(ProductPhotos::discard($pl, $ps, $uid) ? 'Foto annullata.' : 'Questa foto è già pubblicata: caricane un\'altra per sostituirla.', true);
+            $go($self);
+        }
+        [$n, $errors] = Products::save($pl, $ps, $_POST, $uid);
+        if ($errors) {
+            $_SESSION['product_form'] = ['for' => $pl . '/' . $ps] + $_POST;
+            $say(implode(' ', array_slice($errors, 0, 4)), false);
+            $go($self);
+        }
+        App::log($uid, 'prodotto.bozza', $ps, (string) $n);
+        $say($n ? 'Bozza salvata. Per metterla sul sito premi «Pubblica».' : 'Nessuna modifica da salvare.');
+        $go($self);
+    }
+    $raw = $_SESSION['product_form'] ?? null;
+    unset($_SESSION['product_form']);
+    $render('Prodotto: ' . (string) ($cur['product']['name']['it'] ?? $ps), ProductsView::edit($cur, Auth::csrf(), is_array($raw) && ($raw['for'] ?? '') === $pl . '/' . $ps ? $raw : null), $user);
+}
 if ($page === 'products') {
-    $render('Prodotti', '<section class="card placeholder"><h2>In arrivo con il catalogo</h2><p class="meta">I prodotti si gestiranno qui: schede, foto, cataloghi PDF e prodotti in evidenza. '
-        . 'Arriva con la tappa del catalogo.</p></section>', $user);
+    $render('Prodotti', '<section class="card placeholder"><h2>Non disponibile</h2></section>', $user);
 }
 if ($page === 'clients') {
     $render('Clienti', '<section class="card placeholder"><h2>In arrivo</h2><p class="meta">Qui troverai l\'elenco dei clienti, con lo storico di richieste, preventivi e ordini. '

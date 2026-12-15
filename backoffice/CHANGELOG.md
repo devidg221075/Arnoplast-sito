@@ -2,6 +2,32 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.14.1 — 15 dicembre 2026
+
+### Correzioni dal controllo accurato (schede prodotto)
+- **Righe nuove non ancora pubblicate**: le correzioni fatte a una riga appena aggiunta non andavano perse ma nemmeno comparivano; ora si applicano alla riga nuova.
+- **«Annulla le modifiche di questo prodotto»** riporta alla *ultima versione pubblicata* (prima tornava al catalogo originale, mostrando nel backoffice valori diversi dal sito). Il testo del pulsante lo dice.
+- Togliere una riga nuova ancora in bozza ora conta come modifica (prima mostrava «Nessuna modifica»).
+- Foto da telefono: l'orientamento (EXIF) viene rispettato, niente più foto ruotate.
+- Il modulo salvato dopo un errore viene riproposto solo per lo stesso prodotto.
+
+## 0.14.0 — 15 dicembre 2026
+
+### Novità: avviso di conflitto con i nuovi IDML e elenco delle correzioni a mano (solo amministratore)
+- **Le correzioni fatte a mano prevalgono.** Quando confronti un IDML nuovo, i valori che hai corretto dalla scheda prodotto (descrizioni, confezione, box, pallet, nome e caratteristiche inglesi, righe tolte) non entrano nei gruppi da approvare: compaiono in un riquadro «Conflitti con le tue correzioni a mano», con il tuo valore e quello dell'IDML. Per usare quello dell'IDML lo correggi dalla scheda; se è l'IDML a essere sbagliato, lo correggi in InDesign.
+- **Scarica le correzioni a mano (CSV).** Un file per Excel (UTF-8, punto e virgola) con tutte le correzioni fatte dalle schede: catalogo, prodotto, codice, campo, valore attuale, stato (in bozza o pubblicata), comprese le righe aggiunte e tolte. Serve per riportarle nei file InDesign. Il link sta nella pagina «Prodotti» e nel riquadro dei conflitti. Le celle che iniziano con = + - @ sono neutralizzate, perché Excel non le legga come formule.
+
+## 0.13.0 — 15 dicembre 2026
+
+### Novità: schede prodotto (solo amministratore)
+- **Prodotti.** L'elenco dei 168 prodotti con ricerca per nome o per codice articolo e filtro per linea. Aprendo un prodotto si correggono: il nome inglese, le caratteristiche italiane e inglesi (un punto per riga) e la tabella articoli riga per riga (descrizione italiana e inglese, confezione, box, pallet, EAN, tipo).
+- **Righe nuove e righe tolte.** In fondo alla tabella ci sono tre righe vuote per aggiungere articoli; la casella «Togli» elimina una riga. Un codice già usato da un'altra scheda viene rifiutato.
+- **Controlli.** Descrizione italiana obbligatoria, numeri interi non negativi, EAN di 13 cifre con cifra di controllo corretta, codice nel formato 1234-567. Se c'è un errore non si salva nulla e il modulo resta compilato.
+- **Tutto in bozza.** Le modifiche vanno sul sito con «Pubblica». «Annulla le modifiche di questo prodotto» le riporta a come sono sul sito. Le correzioni fatte a mano sono segnate nella bozza (servono al prossimo passo: avviso di conflitto con i nuovi IDML).
+- **Filtri e anteprima.** In alto il catalogo (Tutti, Agricoltura, Garden, Raccolta olive, con il numero di prodotti) e sotto le categorie del catalogo scelto. Accanto al nome di ogni prodotto, e in cima alla scheda, c'è l'anteprima dell'immagine (serve `assets_url` in `config.php`; se manca compare un riquadro con le iniziali).
+- **Foto del prodotto.** In fondo alla scheda: la foto attuale e il caricamento di una nuova (JPG, PNG o WebP, almeno 600 pixel, fino a 10 MB). Viene convertita in PNG e ridotta a 2000 pixel al massimo, e sostituisce quella ricavata dai cataloghi PDF nelle schede e nella pagina del prodotto. Resta in bozza fino a «Pubblica» (voce «Foto prodotti»); una foto non ancora pubblicata si può annullare, una già pubblicata si sostituisce con un'altra. L'anteprima compare anche nell'elenco. Il sito legge la foto da `content/photos/prodotti/<linea>/<scheda>.png`.
+- La Dashboard mostra il numero reale di prodotti. I redattori non vedono più «Prodotti» (era un segnaposto).
+
 ## 0.12.3 — 15 dicembre 2026
 
 ### Correzioni (dal controllo CARBON del 27 novembre)

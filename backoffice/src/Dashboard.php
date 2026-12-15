@@ -50,7 +50,7 @@ final class Dashboard
                 'delta' => self::delta($quotesNow, $quotesPrev), 'hint' => 'In attesa di una tua azione'],
             'orders' => ['label' => 'Ordini aperti', 'value' => self::count("SELECT COUNT(*) FROM orders WHERE status <> 'chiuso'"),
                 'delta' => self::delta($ordersNow, $ordersPrev), 'hint' => 'Confermati e in preparazione'],
-            'products' => ['label' => 'Prodotti nel catalogo', 'value' => null, 'delta' => null, 'hint' => 'Arriva con il catalogo'],
+            'products' => ['label' => 'Prodotti nel catalogo', 'value' => Products::count(), 'delta' => null, 'hint' => 'Nel catalogo del sito, bozze comprese'],
             'new' => ['label' => 'Contatti da gestire', 'value' => self::count("SELECT COUNT(*) FROM requests WHERE status = 'nuova'"),
                 'delta' => null, 'hint' => 'Richieste aperte dal sito'],
         ];
