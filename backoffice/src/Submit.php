@@ -66,7 +66,7 @@ final class Submit
         $toCustomer = $kind === 'contact' ? contactCustomer($data, $ref, $lang, $site) : quoteCustomer($data, $items, $ref, $lang, $site);
         $toStaff = $kind === 'contact' ? contactStaff($data, $ref, $adminUrl, $lang, $site) : quoteStaff($data, $items, $ref, $adminUrl, $lang, $site);
         self::deliver($id, $ref, [$data['email']], $toCustomer, null);
-        self::deliver($id, $ref, (array) App::config('mail.notify_to', []), $toStaff, $data['email']);
+        self::deliver($id, $ref, Notify::recipients('new', null), $toStaff, $data['email']);
 
         return ['status' => 200, 'body' => ['ok' => true, 'ref' => $ref]];
     }

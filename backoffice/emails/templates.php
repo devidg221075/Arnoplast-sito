@@ -386,3 +386,85 @@ function quoteOffer(string $message, string $customerName, string $ref, int $rev
         'text' => plain(t($lang, 'offer_title'), [$hello, t($lang, 'offer_intro'), trim($message), plainRows($pairs), t($lang, 'offer_questions'), t($lang, 'regards') . ",\n" . $sign]),
     ];
 }
+
+/** 8. Notifica a un collega: gli è stata assegnata una richiesta (sempre in italiano). */
+function assignmentNotice(string $assigneeName, string $assignedBy, string $customerName, string $ref, string $adminUrl, string $site = 'https://www.arnoplast.it'): array
+{
+    $who = line($assignedBy) === '' ? 'Il sistema' : line($assignedBy);
+    $body = paragraph('Ciao ' . line($assigneeName) . ', ' . $who . ' ti ha assegnato la richiesta ' . $ref . ' di ' . line($customerName) . '.')
+        . button('Apri la richiesta', $adminUrl);
+    return [
+        'subject' => 'Richiesta assegnata a te: ' . line($customerName) . ' [' . $ref . ']',
+        'html' => layout(['lang' => 'it', 'title' => 'Richiesta assegnata a te', 'preheader' => line($customerName) . ' · ' . $ref, 'body' => $body, 'site_url' => $site,
+            'footer_note' => 'Notifica automatica. Puoi scegliere quali avvisi ricevere con l\'amministratore.']),
+        'text' => plain('Richiesta assegnata a te', [$who . ' ti ha assegnato la richiesta ' . $ref . ' di ' . line($customerName) . '.', 'Apri la richiesta: ' . $adminUrl]),
+    ];
+}
+
+/**
+ * 9. Promemoria o riepilogo per un collega: richieste che aspettano una nostra risposta (sempre in italiano).
+ *
+ * @param list<array{ref:string, name:string, days:int, url:string, owner:string}> $items
+ */
+function waitingList(string $kind, string $recipientName, array $items, string $adminUrl, int $threshold, string $site = 'https://www.arnoplast.it'): array
+{
+    $isDigest = $kind === 'digest';
+    $n = count($items);
+    $title = $isDigest ? 'Richieste in attesa di risposta' : 'Promemoria: richieste senza risposta';
+    $intro = $isDigest
+        ? 'Ciao ' . line($recipientName) . ', ecco le richieste che aspettano una risposta (' . $n . ').'
+        : 'Ciao ' . line($recipientName) . ', ' . ($n === 1 ? 'questa richiesta aspetta' : 'queste richieste aspettano') . ' una risposta da almeno ' . $threshold . ' giorni lavorativi.';
+    $html = '';
+    $text = [];
+    foreach ($items as $i) {
+        $label = line($i['name']) . ' [' . $i['ref'] . '] · ' . $i['days'] . ($i['days'] === 1 ? ' giorno' : ' giorni') . ' lavorativi' . ($i['owner'] !== '' ? ' · ' . line($i['owner']) : '');
+        $html .= '<p style="margin:0 0 8px;font:15px/1.5 ' . FONT . ';color:' . INK . '"><a href="' . e($i['url']) . '" style="color:' . RED . '">' . e($label) . '</a></p>';
+        $text[] = '- ' . $label . "\n  " . $i['url'];
+    }
+    $body = paragraph($intro) . $html . button('Apri l\'elenco richieste', $adminUrl);
+    return [
+        'subject' => ($isDigest ? 'Riepilogo: ' : 'Promemoria: ') . $n . ($n === 1 ? ' richiesta' : ' richieste') . ' in attesa di risposta',
+        'html' => layout(['lang' => 'it', 'title' => $title, 'preheader' => $n . ' in attesa', 'body' => $body, 'site_url' => $site,
+            'footer_note' => 'Notifica automatica. Puoi scegliere quali avvisi ricevere con l\'amministratore.']),
+        'text' => plain($title, [$intro, implode("\n", $text), 'Elenco richieste: ' . $adminUrl]),
+    ];
+}
+
+/**
+ * 10. Avviso ai colleghi: e-mail che non sono partite (sempre in italiano).
+ *
+ * @param list<array{ref:string, name:string, to:string, subject:string, error:string, when:string, url:string}> $items
+ */
+function failedSendsNotice(array $items, string $adminUrl, string $site = 'https://www.arnoplast.it'): array
+{
+    $n = count($items);
+    $intro = ($n === 1 ? 'Questa e-mail non è partita' : 'Queste ' . $n . ' e-mail non sono partite') . ': il cliente potrebbe non averla ricevuta. Controlla la richiesta e, se serve, scrivigli da lì.';
+    $html = '';
+    $text = [];
+    foreach ($items as $i) {
+        $label = line($i['name']) . ' [' . $i['ref'] . '] · «' . line($i['subject']) . '» a ' . line($i['to']) . ' · ' . line($i['when']);
+        $html .= '<p style="margin:0 0 4px;font:15px/1.5 ' . FONT . ';color:' . INK . '"><a href="' . e($i['url']) . '" style="color:' . RED . '">' . e($label) . '</a></p>'
+            . '<p style="margin:0 0 12px;font:13px/1.4 ' . FONT . ';color:' . MUTED . '">Motivo: ' . e(line($i['error']) ?: 'non indicato') . '</p>';
+        $text[] = '- ' . $label . "\n  Motivo: " . (line($i['error']) ?: 'non indicato') . "\n  " . $i['url'];
+    }
+    return [
+        'subject' => 'Attenzione: ' . $n . ($n === 1 ? ' e-mail non partita' : ' e-mail non partite'),
+        'html' => layout(['lang' => 'it', 'title' => 'E-mail non partite', 'preheader' => $n . ' da controllare', 'body' => paragraph($intro) . $html . button('Apri le richieste', $adminUrl),
+            'site_url' => $site, 'footer_note' => 'Notifica automatica. Puoi scegliere quali avvisi ricevere con l\'amministratore.']),
+        'text' => plain('E-mail non partite', [$intro, implode("\n", $text), 'Richieste: ' . $adminUrl]),
+    ];
+}
+
+/** 11. Avviso ai colleghi: un preventivo è stato segnato come accettato e c'è un nuovo ordine (sempre in italiano). */
+function quoteAcceptedNotice(string $recipientName, string $acceptedBy, string $customerName, string $orderRef, string $total, string $orderUrl, string $site = 'https://www.arnoplast.it'): array
+{
+    $who = line($acceptedBy) === '' ? 'Il sistema' : line($acceptedBy);
+    $body = paragraph('Ciao ' . line($recipientName) . ', ' . $who . ' ha segnato come accettato il preventivo di ' . line($customerName) . ': è nato l\'ordine ' . $orderRef . ' (' . line($total) . ').')
+        . button('Apri l\'ordine', $orderUrl);
+    return [
+        'subject' => 'Preventivo accettato: ordine ' . $orderRef . ' · ' . line($customerName),
+        'html' => layout(['lang' => 'it', 'title' => 'Preventivo accettato', 'preheader' => line($customerName) . ' · ' . line($total), 'body' => $body, 'site_url' => $site,
+            'footer_note' => 'Notifica automatica. Puoi scegliere quali avvisi ricevere con l\'amministratore.']),
+        'text' => plain('Preventivo accettato', [$who . ' ha segnato come accettato il preventivo di ' . line($customerName) . ': ordine ' . $orderRef . ' (' . line($total) . ').', 'Apri l\'ordine: ' . $orderUrl]),
+    ];
+}

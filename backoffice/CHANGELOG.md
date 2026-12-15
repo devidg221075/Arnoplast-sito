@@ -2,6 +2,31 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.0 — 15 dicembre 2026
+
+### Altri avvisi: e-mail non partite e preventivi accettati
+- **E-mail non partite**: se una e-mail ai clienti non parte (posta ferma, casella piena, indirizzo respinto), chi ha scelto l'avviso riceve l'elenco con la richiesta, il destinatario e il motivo. Se la richiesta ha un responsabile, l'avviso va a lui. Si segnala una sola volta per invio; se il problema è proprio il server di posta, l'avviso parte appena torna a funzionare. Vale per gli ultimi 7 giorni.
+- **Preventivo accettato**: quando un collega segna un preventivo come accettato e nasce l'ordine, gli altri che hanno scelto l'avviso (o il responsabile della richiesta) ricevono una e-mail con numero ordine, totale e link. Non la riceve chi ha fatto l'operazione.
+- **Pagina Notifiche**: due colonne in più («Invii e-mail falliti», «Preventivi accettati»). Gli indirizzi di copertura ricevono anche questi.
+- Finché non si salva la pagina Notifiche non parte nessuno dei nuovi avvisi. L'avviso sulle e-mail non partite usa lo stesso comando orario dei promemoria (`bin/notify.php`).
+
+## 0.16.0 — 15 dicembre 2026
+
+### Promemoria e riepilogo giornaliero
+- **Promemoria**: quando una richiesta aspetta una nostra risposta da più di N giorni lavorativi (preimpostato 5, si cambia dalla pagina Notifiche), parte un'e-mail al responsabile; se non c'è un responsabile, a chi ha scelto i promemoria. Si invia una sola volta, finché il cliente non scrive ancora. La conferma automatica al cliente non conta come risposta.
+- **Riepilogo del mattino**: nei giorni feriali, dopo le 8, un'e-mail con le richieste in attesa (quelle assegnate a te e quelle senza responsabile). Non parte se non c'è nulla da fare.
+- **Pagina Notifiche**: due colonne in più («Promemoria», «Riepilogo giornaliero») e il numero di giorni. Gli indirizzi di copertura ricevono anche promemoria e riepilogo (tutte le richieste).
+- **Da fare sul server**: aggiungere un secondo processo cron, una volta all'ora, con `bin/notify.php` (vedi README). Fino a quando non si salva la pagina Notifiche non parte nulla.
+
+## 0.15.0 — 15 dicembre 2026
+
+### Notifiche e responsabile delle richieste
+- **Responsabile**: ogni richiesta può essere assegnata a una persona dello staff (scheda richiesta, riquadro «Stato e note interne»). L'elenco richieste ha la colonna e il filtro «Responsabile» (tutte / senza responsabile / una persona).
+- **Pagina «Notifiche»** (solo amministratori): per ogni persona si sceglie quali e-mail riceve — nuove richieste, risposte dei clienti, richieste assegnate a lei. Niente più file sul server da modificare.
+- **Indirizzi di copertura**: uno o più indirizzi che ricevono sempre nuove richieste e risposte.
+- Se la richiesta ha un responsabile, le risposte dei clienti vanno a lui (più la copertura). Quando si assegna una richiesta a qualcuno, riceve un'e-mail «Richiesta assegnata a te».
+- Finché non si salva la pagina Notifiche, tutto resta come prima (indirizzi del file di configurazione).
+
 ## 0.14.2 — 15 dicembre 2026
 
 ### Correzioni (segnalate dalla revisione automatica)

@@ -77,6 +77,25 @@ CONTACTS = {
 _CONTACTS_DEFAULT = copy.deepcopy(CONTACTS)
 
 
+KIND_ORDER = ("article", "spare", "optional")
+
+
+def family_filters(fam) -> dict:
+    """Filtri della pagina famiglia: materiale (se ci sono almeno due materiali e cinque prodotti) e tipo di articolo
+    (se nella famiglia ce n'e' piu' di uno). Un gruppo che non aiuta a scegliere non si mostra."""
+    mats: dict[str, int] = {}
+    for p in fam.products:
+        for m in p.materials or []:
+            mats[m] = mats.get(m, 0) + 1
+    kinds = {a.kind for p in fam.products for a in p.articles}
+    show_m = len(mats) >= 2 and len(fam.products) >= 5
+    return {
+        "materials": sorted(mats, key=lambda m: (-mats[m], m)) if show_m else [],
+        "unspecified": show_m and any(not p.materials for p in fam.products),
+        "kinds": [k for k in KIND_ORDER if k in kinds] if len(kinds) >= 2 else [],
+    }
+
+
 def refresh_contacts() -> None:
     """Riparte dai dati originali e applica le correzioni (l'oggetto CONTACTS resta lo stesso, usato da modelli e funzioni)."""
     CONTACTS.clear()
@@ -1128,7 +1147,7 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
                                  "parent": text(line.name, lang), "url": fam_url})
             names = ", ".join(text(p.name, lang) for p in fam.products[:3])
             photos = {p.slug: make_photo(p, out) for p in fam.products}
-            render("family.html", base / line.slug / fam.slug, line=line, family=fam,
+            render("family.html", base / line.slug / fam.slug, line=line, family=fam, filters=family_filters(fam),
                    title=text(fam.name, lang),
                    description=f"{text(fam.name, lang)} ({text(line.name, lang)}): " +
                                (f"{len(fam.products)} products, including {names}." if lang == "en" else

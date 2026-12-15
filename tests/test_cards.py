@@ -26,7 +26,7 @@ def _cat(*prods):
 
 
 def _cards(html):
-    return re.findall(r'<li class="pcard">(.*?)</li>\s*(?=<li class="pcard">|</ul>\s*</section>)', html, re.S)
+    return re.findall(r'<li class="pcard"[^>]*>(.*?)</li>\s*(?=<li class="pcard"|</ul>\s*</section>)', html, re.S)
 
 
 # --- video -------------------------------------------------------------------------

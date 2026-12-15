@@ -119,7 +119,7 @@ final class Conversation
 
         $adminUrl = rtrim((string) App::config('admin_url'), '/') . '/index.php?p=request&id=' . $r['id'];
         $notice = customerReplyNotice($r['name'], Mime::splitQuote($m['text'])[0], $r['ref'], $adminUrl, $m['attachments'], (string) App::config('site_url'));
-        $to = (array) App::config('mail.notify_to', []);
+        $to = Notify::recipients('reply', $r);
         if ($to) {
             [$ok, $error, $messageId] = Mailer::send($to, $notice, $r['ref'], $m['from']);
             $pdo->prepare('INSERT INTO messages (request_id, direction, from_addr, to_addr, subject, body_text, body_html, message_id, sent_ok, error, created_at)

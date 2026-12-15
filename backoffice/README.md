@@ -17,7 +17,7 @@ Non servono SSH né Composer sull'hosting: la cartella `vendor/` è già nel rep
 | `src/` | Codice: `App` (configurazione, database, limiti), `Auth` (accesso), `Submit` (controlli e salvataggio), `Mailer` (SMTP), `Conversation` (risposte e collegamento ai messaggi), `Imap` e `Mime` (lettura della posta), `Inbox` (controllo della casella) |
 | `src/Quote*.php` | Preventivo: calcolo (`Quote`), PDF (`QuotePdf`, libreria FPDF), schermata nella scheda richiesta (`QuoteView`) |
 | `src/Content.php`, `Fairs*.php` | Archivio delle bozze/pubblicato (riusabile per galleria, pagine, download) e gestione delle fiere; `seed/fiere.json` = copia di `data/fiere.json` da importare |
-| `bin/` | `fetch-mail.php`: controllo della casella, da lanciare con una pianificazione (cron) |
+| `bin/` | `fetch-mail.php` (controllo della casella) e `notify.php` (promemoria e riepilogo), da lanciare con una pianificazione (cron) |
 | `tests/` | `php tests/inbox_test.php`: prova della conversazione con un server di posta finto (serve `python3`) |
 | `emails/` | Modelli e-mail e anteprima (`php emails/preview.php <cartella>`) |
 | `config.sample.php` | Modello della configurazione. `config.php` non va mai nel repository |
@@ -79,6 +79,21 @@ Per il controllo automatico, in cPanel → **Processi Cron** aggiungi, ogni 5 mi
 (se `ea-php83` non esiste, il percorso del PHP 8.3 si legge in cPanel → Gestione MultiPHP). In alternativa, o per provare, la pagina **Posta**
 (amministratore) ha il pulsante «Controlla la posta ora». Impostazioni facoltative in `config.php`: `imap` con `host`, `port`, `user`, `password`,
 `encryption` (`ssl`), `verify_peer`, `folder`; se manca si usano i dati di `mail`.
+
+### Promemoria e riepilogo
+
+Per i promemoria sulle richieste senza risposta e per il riepilogo del mattino aggiungi un secondo processo cron, **una volta all'ora**:
+
+```
+/usr/local/bin/ea-php83 /home/<utente-cpanel>/backoffice/bin/notify.php >> /home/<utente-cpanel>/backoffice/var/notify.log 2>&1
+```
+
+Non parte nulla finché un amministratore non salva la pagina **Notifiche**, dove si sceglie per persona chi riceve promemoria e riepilogo e dopo
+quanti giorni lavorativi (lun–ven, festività escluse) scatta il promemoria (preimpostato: 5). Il promemoria si invia una volta sola per richiesta
+finché il cliente non scrive di nuovo; il riepilogo una volta al giorno, nei giorni feriali dopo le 8.
+
+Lo stesso comando segnala le **e-mail non partite** (negli ultimi 7 giorni, una sola volta per invio: se la posta è ferma l'avviso aspetta che torni a funzionare).
+L'avviso **«Preventivo accettato»** parte invece subito, quando qualcuno segna il preventivo come accettato (e quindi nasce l'ordine).
 
 ## Sicurezza
 

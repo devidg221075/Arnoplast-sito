@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Backoffice\App;
 use Backoffice\Auth;
+use Backoffice\Alerts;
+use Backoffice\Notify;
 use Backoffice\CatalogDiff;
 use Backoffice\CatalogPatch;
 use Backoffice\CatalogView;
@@ -83,7 +85,7 @@ $render = static function (string $title, string $body, ?array $user = null) use
     $all = ['dashboard' => ['Dashboard', 'dashboard'], 'products' => ['Prodotti', 'products'], 'requests' => ['Preventivi e richieste', 'requests'], 'orders' => ['Ordini', 'orders'],
         'clients' => ['Clienti', 'clients'], 'fairs' => ['Fiere', 'content'], 'gallery' => ['Galleria', 'eye'], 'videos' => ['Video', 'arrow-right'], 'texts' => ['Testi', 'content'], 'catalog' => ['Catalogo', 'products'],
         'listini' => ['Listini riservati', 'listini'], 'stats' => ['Statistiche', 'stats'], 'mail' => ['Posta', 'mail'], 'conditions' => ['Condizioni PDF', 'requests'], 'publish' => ['Pubblica', 'external-link'],
-        'users' => ['Utenti e ruoli', 'users'], 'activity' => ['Registro attività', 'activity']];
+        'users' => ['Utenti e ruoli', 'users'], 'notifications' => ['Notifiche', 'mail'], 'activity' => ['Registro attività', 'activity']];
     $links = array_filter($all, static fn (string $p): bool => Auth::canOpen($user, $p), ARRAY_FILTER_USE_KEY);
     $links['account'] = ['Il mio accesso', 'account'];
     $current = $_GET['p'] ?? 'requests';
@@ -703,6 +705,9 @@ if ($page === 'request') {
                 $go($self . '#preventivo');
             }
             [$oid, $err] = Orders::accept($r, $aq, $uid, mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 2000));
+            if ($err === null) {
+                Alerts::accepted($r, $aq, (int) $oid, $user);
+            }
             $say($err ?? 'Preventivo accettato: ordine creato.', $err === null);
             $go($err === null ? $url('order', ['id' => $oid]) : $self . '#preventivo');
         }
@@ -745,6 +750,12 @@ if ($page === 'request') {
             $res = Quote::send($r, $q, $user, (string) ($_POST['message'] ?? ''));
             $say($res['ok'] ? 'Preventivo inviato al cliente.' : $res['error'], $res['ok']);
             $go($self . '#preventivo');
+        }
+        if (array_key_exists('assigned_to', $_POST) && Auth::can($user, 'requests')) {
+            $to = trim((string) $_POST['assigned_to']);
+            if (Notify::assign($r, $to === '' ? null : (int) $to, $user)) {
+                $say($to === '' ? 'Richiesta senza responsabile.' : 'Responsabile aggiornato.');
+            }
         }
         if (isset($_POST['status'], STATUSES[$_POST['status']]) && $_POST['status'] !== $r['status']) {
             App::db()->prepare('UPDATE requests SET status = ?, updated_at = ? WHERE id = ?')->execute([$_POST['status'], App::now(), $r['id']]);
@@ -790,6 +801,15 @@ if ($page === 'request') {
     $body .= '</section><section class="card"><h2>Stato e note interne</h2><form method="post" action="' . $e($self) . '">' . $csrfField() . '<label>Stato<select name="status">';
     foreach (STATUSES as $k => $label) {
         $body .= '<option value="' . $e($k) . '"' . ($k === $r['status'] ? ' selected' : '') . '>' . $e($label) . '</option>';
+    }
+    $body .= '</select></label><label>Responsabile<select name="assigned_to"><option value="">Nessuno</option>';
+    $staffIds = [];
+    foreach (Notify::staff() as $su) {
+        $staffIds[] = (int) $su['id'];
+        $body .= '<option value="' . (int) $su['id'] . '"' . ((int) $su['id'] === (int) $r['assigned_to'] ? ' selected' : '') . '>' . $e($su['name']) . '</option>';
+    }
+    if (!empty($r['assigned_to']) && !in_array((int) $r['assigned_to'], $staffIds, true)) {
+        $body .= '<option value="' . (int) $r['assigned_to'] . '" selected>' . $e(Notify::userName((int) $r['assigned_to'])) . ' (non più attivo)</option>';
     }
     $body .= '</select></label><label>Nota interna (non viene inviata al cliente)<textarea name="note" rows="4" maxlength="5000"></textarea></label><button class="btn">Salva</button></form></section></div>';
     $raw = $_SESSION['quote_form'] ?? null;
@@ -894,6 +914,36 @@ if ($page === 'users' && Auth::can($user, 'users')) {
     $render('Utenti', $body, $user);
 }
 
+// --- Notifiche e-mail: chi riceve cosa (solo amministratore).
+if ($page === 'notifications' && Auth::can($user, 'users')) {
+    if ($isPost) {
+        $errors = Notify::save($_POST, $uid);
+        $say($errors ? implode(' ', $errors) : 'Notifiche salvate.', !$errors);
+        $go($url('notifications'));
+    }
+    $cfg = Notify::config();
+    $body = '<p class="meta">' . ($cfg['configured'] ? 'Scegli chi riceve gli avvisi e-mail.' : 'Finora gli avvisi vanno agli indirizzi impostati nel file di configurazione (elencati qui sotto). Salvando questa pagina decidi tu, persona per persona.')
+        . ' Quando una richiesta ha un responsabile, le risposte dei clienti e i promemoria vanno a lui; gli indirizzi di copertura ricevono sempre tutto. Il riepilogo del mattino (giorni feriali) elenca le richieste in attesa di risposta: quelle assegnate a te e quelle senza responsabile.</p>'
+        . '<form method="post" action="' . $e($url('notifications')) . '" class="card">' . $csrfField() . '<table class="list notify"><tr><th>Persona</th>';
+    foreach (Notify::EVENTS as $label) {
+        $body .= '<th>' . $e($label) . '</th>';
+    }
+    $body .= '</tr>';
+    foreach (Notify::staff() as $su) {
+        $sel = $cfg['configured'] ? ($cfg['users'][(int) $su['id']] ?? []) : [];
+        $body .= '<tr><td>' . $e($su['name']) . '<br><small>' . $e($su['email']) . '</small></td>';
+        foreach (Notify::EVENTS as $k => $label) {
+            $body .= '<td><input type="checkbox" name="u[' . (int) $su['id'] . '][' . $e($k) . ']" value="1" aria-label="' . $e($label . ': ' . $su['name']) . '"' . (in_array($k, $sel, true) ? ' checked' : '') . '></td>';
+        }
+        $body .= '</tr>';
+    }
+    $body .= '</table><label>Promemoria dopo quanti giorni lavorativi senza risposta (da 1 a 60)'
+        . '<input type="number" name="days" min="1" max="60" value="' . (int) $cfg['days'] . '" required></label>'
+        . '<label>Indirizzi di copertura (uno per riga): ricevono sempre tutti gli avvisi (nuove richieste, risposte dei clienti, promemoria, riepilogo, invii falliti, preventivi accettati)'
+        . '<textarea name="cover" rows="3" maxlength="1000">' . $e(implode("\n", $cfg['cover'])) . '</textarea></label><button class="btn">Salva</button></form>';
+    $render('Notifiche', $body, $user);
+}
+
 // --- Registro delle attività (solo amministratore).
 if ($page === 'activity' && Auth::can($user, 'activity')) {
     $body = '<table class="list"><tr><th>Quando</th><th>Chi</th><th>Azione</th><th>Oggetto</th><th>Dettaglio</th></tr>';
@@ -965,32 +1015,43 @@ if (isset(STATUSES[$status])) {
     $where[] = 'status = ?';
     $args[] = $status;
 }
+$mine = (string) ($_GET['who'] ?? '');
+if ($mine === 'none') {
+    $where[] = 'assigned_to IS NULL';
+} elseif ($mine === 'me') {
+    $where[] = 'assigned_to = ?';
+    $args[] = $uid;
+} elseif (ctype_digit($mine) && $mine !== '0') {
+    $where[] = 'assigned_to = ?';
+    $args[] = (int) $mine;
+}
 if ($q !== '') {
     $where[] = '(name LIKE ? OR email LIKE ? OR company LIKE ? OR ref LIKE ?)';
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($q, 0, 100)) . '%';
     array_push($args, $like, $like, $like, $like);
 }
-$st = App::db()->prepare('SELECT id, ref, kind, status, name, email, company, created_at, (SELECT direction FROM messages m WHERE m.request_id = requests.id AND m.direction IN (\'in\', \'out\') ORDER BY m.id DESC LIMIT 1) AS last_dir FROM requests' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 200');
+$st = App::db()->prepare('SELECT id, ref, kind, status, name, email, company, created_at, assigned_to, (SELECT name FROM users WHERE users.id = requests.assigned_to) AS owner, (SELECT direction FROM messages m WHERE m.request_id = requests.id AND m.direction IN (\'in\', \'out\') ORDER BY m.id DESC LIMIT 1) AS last_dir FROM requests' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC LIMIT 200');
 $st->execute($args);
 $list = $st->fetchAll();
 $opt = static function (array $map, string $cur, string $all) use ($e): string {
     $o = '<option value="">' . $e($all) . '</option>';
     foreach ($map as $k => $label) {
-        $o .= '<option value="' . $e($k) . '"' . ($k === $cur ? ' selected' : '') . '>' . $e($label) . '</option>';
+        $o .= '<option value="' . $e((string) $k) . '"' . ((string) $k === $cur ? ' selected' : '') . '>' . $e($label) . '</option>';
     }
     return $o;
 };
 $body = '<form method="get" action="index.php" class="filters"><input type="hidden" name="p" value="requests">'
     . '<label>Tipo<select name="kind">' . $opt(KINDS, (string) $kind, 'Tutti') . '</select></label><label>Stato<select name="status">' . $opt(STATUSES, (string) $status, 'Tutti') . '</select></label>'
+    . '<label>Responsabile<select name="who">' . $opt(['me' => 'Assegnate a me', 'none' => 'Senza responsabile'] + array_column(array_map(static fn (array $u): array => [(string) $u['id'], $u['name']], Notify::staff()), 1, 0), $mine, 'Tutti') . '</select></label>'
     . '<label>Cerca<input type="search" name="q" value="' . $e($q) . '" placeholder="Nome, e-mail, azienda, riferimento" maxlength="100"></label><button class="btn">Filtra</button></form>';
 if (!$list) {
     $body .= '<p class="empty">Nessuna richiesta' . ($where ? ' con questi filtri' : ' ricevuta finora') . '.</p>';
 } else {
-    $body .= '<table class="list"><tr><th>Riferimento</th><th>Tipo</th><th>Cliente</th><th>Stato</th><th>Ricevuta</th></tr>';
+    $body .= '<table class="list"><tr><th>Riferimento</th><th>Tipo</th><th>Cliente</th><th>Stato</th><th>Responsabile</th><th>Ricevuta</th></tr>';
     foreach ($list as $r) {
         $body .= '<tr><td><a href="' . $e($url('request', ['id' => $r['id']])) . '">' . $e($r['ref']) . '</a></td><td><span class="tag ' . $e($r['kind']) . '">' . $e(KINDS[$r['kind']] ?? $r['kind']) . '</span></td>'
             . '<td>' . $e($r['name']) . ($r['company'] !== '' ? ' · ' . $e($r['company']) : '') . '<br><small>' . $e($r['email']) . '</small></td>'
-            . '<td><span class="status ' . $e($r['status']) . '">' . $e(STATUSES[$r['status']] ?? $r['status']) . '</span>' . ($r['last_dir'] === 'in' && $r['status'] !== 'chiusa' ? ' <span class="status todo">Da rispondere</span>' : '') . '</td><td>' . $e($date($r['created_at'])) . '</td></tr>';
+            . '<td><span class="status ' . $e($r['status']) . '">' . $e(STATUSES[$r['status']] ?? $r['status']) . '</span>' . ($r['last_dir'] === 'in' && $r['status'] !== 'chiusa' ? ' <span class="status todo">Da rispondere</span>' : '') . '</td><td>' . ($r['owner'] !== null ? $e($r['owner']) : '<small>—</small>') . '</td><td>' . $e($date($r['created_at'])) . '</td></tr>';
     }
     $body .= '</table>' . (count($list) === 200 ? '<p class="meta">Mostrate le 200 più recenti: usa i filtri per restringere.</p>' : '');
 }
