@@ -1,5 +1,5 @@
 {
- "_nota": "Descrizioni inglesi degli articoli, per codice, dai cataloghi inglesi 2026 (Agriculture e Garden). Il codice e' la chiave: i dati del catalogo (data/catalog.json) restano in italiano e si abbinano per codice. Codici senza testo inglese nel catalogo inglese: 'mancanti' (tradotti da noi dall'italiano, da verificare). Dove il catalogo inglese ha piu' formulazioni, si usa la prima: vedi 'varianti'. 'tradotti_da_noi': descrizioni tradotte da noi dall'italiano (da verificare). Il codice '1902-02…' nel catalogo e' incompleto: va corretto nei dati. 'corretti_da_noi': descrizioni che nel catalogo inglese del cliente erano ancora in italiano (tradotte da noi; da verificare).",
+ "_nota": "Descrizioni inglesi degli articoli, per codice, dai cataloghi inglesi 2026 (Agriculture e Garden). Il codice e' la chiave: i dati del catalogo (data/catalog.json) restano in italiano e si abbinano per codice. Codici senza testo inglese nel catalogo inglese: 'mancanti' (tradotti da noi dall'italiano, da verificare). Dove il catalogo inglese ha piu' formulazioni, si usa la prima: vedi 'varianti'. 'tradotti_da_noi': descrizioni tradotte da noi dall'italiano (da verificare). Il codice '1902-02…' nel catalogo e' incompleto: va corretto nei dati. 'corretti_da_noi': descrizioni che nel catalogo inglese del cliente erano ancora in italiano (tradotte da noi; da verificare). 1901-0120/0130/0260 (gomitoli di PVC verde): il testo inglese del catalogo descriveva un altro prodotto («PVC Belt-hanging disposable bag», misure 3/6/2 mm per articoli da 2/3/6 mm); li abbiamo tradotti noi dall'italiano con la stessa formula di 1901-0501 («PVC Skein 5,5MM Red»): da verificare. 1902-0503: l'inglese dice 30 cm e l'italiano 25 cm, il valore giusto lo deve dire il cliente (non modificato).",
  "articoli": {
   "1006-0160": "PRUNING WIRE SPOOL 100MT. - Ø 6,0MM - 100% PA",
   "1006-0170": "PRUNING WIRE SPOOL 100MT. - Ø 7,0MM. POLYURETHANE",
@@ -468,9 +468,6 @@
   "1807-1516": "Reduction x Cap Latina and Latina Omega 25 mm",
   "1807-1518": "Post Cap Latina with screws (8x8-8x8,5)",
   "1807-1519": "Post Cap Latina with screws (9x9-9x9,5)",
-  "1901-0120": "PVC Belt-hanging disposable bag 3,0MM",
-  "1901-0130": "PVC Belt-hanging disposable bag 6,0MM",
-  "1901-0260": "PVC Belt-hanging disposable bag 2,0MM",
   "1901-0501": "PVC Skein 5,5MM Red",
   "1902-0201": "Bungee 8MM – PET",
   "1902-0402": "Rope PET 3,5MM",
@@ -764,7 +761,10 @@
   "1807-1506S": "Post cap body LATINA (1 pc)",
   "1902-02…": "Pre-assembled elastic with two snap hooks (various sizes on request)",
   "2009-0143": "Screw 6x30 (for cap)",
-  "2009-0159": "Screw 6x24 (for clamp 40-50-100)"
+  "2009-0159": "Screw 6x24 (for clamp 40-50-100)",
+  "1901-0120": "PVC Ball 2MM Green 1 KG",
+  "1901-0130": "PVC Ball 3MM Green 1 KG",
+  "1901-0260": "PVC Ball 6MM Green 1 KG"
  },
  "corretti_da_noi": {
   "1102-0108": "UFO LITE MULTI-LINE HEAD (WITH LINES) UNIV.",
