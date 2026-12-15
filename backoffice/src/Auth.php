@@ -36,7 +36,8 @@ final class Auth
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
-        $secure = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+        $secure = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
+            || str_starts_with((string) App::config('admin_url', ''), 'https://');
         session_name('bo_session');
         session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
         ini_set('session.use_strict_mode', '1');
@@ -54,10 +55,24 @@ final class Auth
         if (empty($_SESSION['uid'])) {
             return null;
         }
-        $st = App::db()->prepare('SELECT id, email, name, role, active FROM users WHERE id = ?');
+        $st = App::db()->prepare('SELECT id, email, name, role, active, password_hash FROM users WHERE id = ?');
         $st->execute([$_SESSION['uid']]);
         $u = $st->fetch();
-        return $u && (int) $u['active'] === 1 ? $u : null;
+        if (!$u || (int) $u['active'] !== 1) {
+            return null;
+        }
+        // Cambiata la password, le altre sessioni aperte con la vecchia non valgono più.
+        if (!hash_equals(self::fingerprint((string) $u['password_hash']), (string) ($_SESSION['pwf'] ?? ''))) {
+            return null;
+        }
+        unset($u['password_hash']);
+        return $u;
+    }
+
+    /** Impronta della password salvata nella sessione: non rivela l'hash. */
+    public static function fingerprint(string $hash): string
+    {
+        return substr(hash('sha256', 'pwf|' . $hash), 0, 24);
     }
 
     public static function can(array $user, string $permission): bool
@@ -93,7 +108,8 @@ final class Auth
     {
         $email = mb_strtolower(trim($email));
         $bucket = 'login:' . hash('sha256', $email) . ':' . App::ipHash();
-        if (!App::allow($bucket, 5, 900, false) || !App::allow('login-ip:' . App::ipHash(), 20, 900, false)) {
+        $byEmail = 'login-email:' . hash('sha256', $email);
+        if (!App::allow($bucket, 5, 900, false) || !App::allow('login-ip:' . App::ipHash(), 20, 900, false) || !App::allow($byEmail, 30, 900, false)) {
             return false;
         }
         $st = App::db()->prepare('SELECT * FROM users WHERE email = ? AND active = 1');
@@ -104,14 +120,17 @@ final class Auth
         if (!password_verify($password, $hash) || !$u) {
             App::allow($bucket, 5, 900);
             App::allow('login-ip:' . App::ipHash(), 20, 900);
+            App::allow($byEmail, 30, 900);
             App::log(null, 'accesso.fallito', $email);
             return false;
         }
         if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) {
-            App::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $u['id']]);
+            $u['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+            App::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$u['password_hash'], $u['id']]);
         }
         session_regenerate_id(true);
         $_SESSION['uid'] = (int) $u['id'];
+        $_SESSION['pwf'] = self::fingerprint((string) $u['password_hash']);
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         App::db()->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')->execute([App::now(), $u['id']]);
         App::log((int) $u['id'], 'accesso');

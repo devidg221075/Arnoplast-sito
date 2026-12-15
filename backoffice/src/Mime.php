@@ -35,7 +35,10 @@ final class Mime
             'references' => array_values(array_filter(array_map(self::messageId(...), preg_split('/\s+/', self::first($headers, 'references')) ?: []))),
             // Risposte automatiche, bollettini, notifiche di recapito: non sono conversazioni con il cliente.
             'auto' => ($auto !== '' && strtolower($auto) !== 'no') || in_array($prec, ['bulk', 'junk', 'list', 'auto_reply'], true)
-                || self::first($headers, 'x-autoreply') !== '' || self::first($headers, 'list-id') !== ''
+                || self::first($headers, 'x-autoreply') !== '' || self::first($headers, 'x-autorespond') !== '' || self::first($headers, 'list-id') !== ''
+                || self::first($headers, 'x-auto-response-suppress') !== ''
+                || (bool) preg_match('~^\s*multipart/report~i', self::first($headers, 'content-type'))
+                || (bool) preg_match('~^\s*<\s*>\s*$~', self::first($headers, 'return-path'))
                 || (bool) preg_match('/^(mailer-daemon|postmaster)@/i', $from),
             'text' => mb_substr($text, 0, self::MAX_TEXT),
             'attachments' => $out['attachments'],
@@ -200,6 +203,8 @@ final class Mime
         if ($html === '') {
             return '';
         }
+        // Un HTML enorme non deve poter bloccare la lettura della posta: si considera solo l'inizio.
+        $html = substr($html, 0, 300000);
         $html = (string) preg_replace('~<(script|style|head)[^>]*>.*?</\1>~is', '', $html);
         $html = (string) preg_replace('~<(br|/p|/div|/tr|/li|/h[1-6])\b[^>]*>~i', "\n", $html);
         return trim((string) preg_replace("/\n{3,}/", "\n\n", html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));

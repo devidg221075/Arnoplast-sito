@@ -213,6 +213,9 @@ final class Fairs
         if (($info[0] ?? 0) < 400 || ($info[1] ?? 0) < 250) {
             return [null, 'La foto è troppo piccola (almeno 400 × 250 pixel).'];
         }
+        if (($info[0] ?? 0) * ($info[1] ?? 0) > 40000000) {
+            return [null, 'La foto ha troppi pixel (al massimo 40 megapixel): riducila e riprova.'];
+        }
         $dir = dirname(__DIR__) . '/var/content/fiere';
         if (!is_dir($dir) && !@mkdir($dir, 0750, true)) {
             return [null, 'Non riesco a salvare la foto sul server (cartella var non scrivibile).'];
