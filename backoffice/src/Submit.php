@@ -65,7 +65,16 @@ final class Submit
         $adminUrl = rtrim((string) App::config('admin_url'), '/') . '/index.php?p=request&id=' . $id;
         $toCustomer = $kind === 'contact' ? contactCustomer($data, $ref, $lang, $site) : quoteCustomer($data, $items, $ref, $lang, $site);
         $toStaff = $kind === 'contact' ? contactStaff($data, $ref, $adminUrl, $lang, $site) : quoteStaff($data, $items, $ref, $adminUrl, $lang, $site);
-        self::deliver($id, $ref, [$data['email']], $toCustomer, null);
+        // Il modulo non deve servire a bombardare di e-mail un indirizzo altrui: la conferma al cliente si manda
+        // al massimo 3 volte al giorno per indirizzo e 300 all'ora in tutto. La richiesta si salva comunque.
+        $mailEmail = mb_strtolower((string) $data['email']);
+        $okRcpt = App::allow('rcpt:' . hash('sha256', $mailEmail), 3, 86400);
+        $okAll = App::allow('submit-mail-all', 300, 3600);
+        if ($okRcpt && $okAll) {
+            self::deliver($id, $ref, [$data['email']], $toCustomer, null);
+        } else {
+            App::log(null, 'email.limitata', $ref, $okRcpt ? 'limite orario' : 'limite per indirizzo');
+        }
         self::deliver($id, $ref, Notify::recipients('new', null), $toStaff, $data['email']);
 
         return ['status' => 200, 'body' => ['ok' => true, 'ref' => $ref]];

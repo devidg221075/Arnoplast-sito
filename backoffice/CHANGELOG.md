@@ -2,6 +2,16 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.1 — 15 dicembre 2026
+
+### Revisione di sicurezza
+- **Elenco richieste protetto**: un utente senza il permesso «richieste» (ad esempio il redattore) poteva vedere l'elenco dei preventivi aprendo l'indirizzo di uscita (`?p=logout`) con un normale collegamento. Ora ogni pagina che non è l'elenco rimanda alla pagina di partenza del ruolo.
+- **Accessi**: il codice di prima installazione sbagliato ora conta come tentativo (max 5 ogni 15 minuti); oltre al limite per e-mail + indirizzo c'è un limite per solo account (30 tentativi ogni 15 minuti); cambiando la password le altre sessioni aperte decadono; il sito del backoffice rimanda da http a https e il cookie di sessione è «Secure» quando l'indirizzo è https.
+- **Foto**: galleria e fiere rifiutano immagini oltre 40 megapixel (file piccoli ma enormi in pixel bloccavano la pubblicazione).
+- **Posta**: una risposta con il riferimento di una richiesta ma da un indirizzo diverso da quello del cliente si conserva con un avviso in testa, non riapre la richiesta e non diventa «Rispondi a»; riconosciute meglio le risposte automatiche e i rimbalzi; messaggi HTML enormi non rallentano più la lettura.
+- **Moduli del sito**: la conferma al cliente parte al massimo 3 volte al giorno per indirizzo e 300 all'ora in tutto (la richiesta si salva comunque), così il modulo non serve a bombardare di e-mail un indirizzo altrui.
+- **Pubblica**: in caso di errore imprevisto non si mostrano più i dettagli tecnici.
+
 ## 0.17.0 — 15 dicembre 2026
 
 ### Altri avvisi: e-mail non partite e preventivi accettati

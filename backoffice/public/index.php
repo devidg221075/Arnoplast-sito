@@ -132,7 +132,8 @@ if (!$hasUsers) {
     $error = '';
     if ($isPost && $page === 'setup') {
         $problem = Auth::passwordProblem((string) ($_POST['password'] ?? ''));
-        if ($token === '' || !hash_equals($token, (string) ($_POST['token'] ?? '')) || !App::allow('setup:' . App::ipHash(), 5, 900)) {
+        // Prima il limite (ogni tentativo conta), poi il codice.
+        if (!App::allow('setup:' . App::ipHash(), 5, 900) || $token === '' || !hash_equals($token, (string) ($_POST['token'] ?? ''))) {
             $error = 'Codice di installazione non valido.';
         } elseif (!filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL) || trim((string) ($_POST['name'] ?? '')) === '') {
             $error = 'Inserisci nome ed e-mail validi.';
@@ -963,8 +964,10 @@ if ($page === 'publish') {
             try {
                 [, $sections] = Publisher::publish($gh, $uid);
                 $say('Pubblicato: ' . implode(', ', $sections) . '. Il sito si aggiorna entro pochi minuti.');
-            } catch (\Throwable $ex) {
+            } catch (\RuntimeException $ex) {
                 $say($ex->getMessage(), false);
+            } catch (\Throwable) {
+                $say('La pubblicazione non è riuscita. Riprova tra poco; se succede ancora avvisa chi gestisce il sito.', false);
             }
         }
         $go($url('publish'));
@@ -988,8 +991,10 @@ if ($page === 'account') {
         } elseif ($problem) {
             $say($problem, false);
         } else {
-            App::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash((string) $_POST['new'], PASSWORD_DEFAULT), $uid]);
+            $newHash = password_hash((string) $_POST['new'], PASSWORD_DEFAULT);
+            App::db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$newHash, $uid]);
             session_regenerate_id(true);
+            $_SESSION['pwf'] = Auth::fingerprint($newHash);
             App::log($uid, 'password.cambiata');
             $say('Password aggiornata.');
         }
@@ -999,6 +1004,12 @@ if ($page === 'account') {
         . '<form method="post" action="' . $e($url('account')) . '" class="card narrow">' . $csrfField()
         . '<label>Password attuale<input type="password" name="current" required autocomplete="current-password"></label>'
         . '<label>Nuova password (almeno ' . Auth::MIN_PASSWORD . ' caratteri)<input type="password" name="new" required minlength="' . Auth::MIN_PASSWORD . '" autocomplete="new-password"></label><button class="btn">Cambia password</button></form>', $user);
+}
+
+// Qualunque altra pagina (anche "logout" aperto con GET, che non ha un'azione propria) non è l'elenco delle richieste:
+// l'elenco si mostra solo a chi ha il permesso.
+if ($page !== 'requests' || !Auth::can($user, 'requests')) {
+    $go($url(Auth::home($user)));
 }
 
 // --- Elenco delle richieste, con filtri.

@@ -344,6 +344,9 @@ final class Gallery
         if (max($info[0] ?? 0, $info[1] ?? 0) < 600) {
             return [null, 'troppo piccola (almeno 600 pixel sul lato lungo)'];
         }
+        if (($info[0] ?? 0) * ($info[1] ?? 0) > 40000000) {
+            return [null, 'troppo grande in pixel (al massimo 40 megapixel): riducila e riprova'];
+        }
         return [$ext, null];
     }
 

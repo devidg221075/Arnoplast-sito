@@ -106,14 +106,20 @@ final class Conversation
         if (!$r) {
             return false;
         }
+        // Se chi scrive non è la persona che ha fatto la richiesta (può essere chiunque conosca il riferimento),
+        // il messaggio si conserva con un avviso, senza riaprire la richiesta né rispondere a quell'indirizzo.
+        $stranger = mb_strtolower((string) ($r['email'] ?? '')) !== mb_strtolower($m['from']);
         $text = $m['text'] !== '' ? $m['text'] : '(messaggio senza testo)';
+        if ($stranger) {
+            $text = "[ATTENZIONE: il mittente (" . $m['from'] . ") non è l'indirizzo del cliente (" . ($r['email'] ?? '') . "). Verifica prima di rispondere.]\n\n" . $text;
+        }
         if ($m['attachments'] > 0) {
             $text .= "\n\n[Il messaggio contiene " . $m['attachments'] . ($m['attachments'] === 1 ? ' allegato' : ' allegati') . ': non copiati qui, si trovano nella casella ' . App::config('mail.from', '') . '.]';
         }
         $pdo->prepare('INSERT INTO messages (request_id, direction, from_addr, to_addr, subject, body_text, message_id, sent_ok, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
             ->execute([$r['id'], 'in', $m['from'], mb_substr($m['to'], 0, 500), mb_substr($m['subject'], 0, 300), $text, $m['message_id'], 1, App::now()]);
         // Se la richiesta era chiusa o il preventivo già inviato, il cliente ha ripreso la conversazione: torna in lavorazione.
-        $status = in_array($r['status'], ['chiusa', 'preventivo_inviato'], true) ? 'in_lavorazione' : $r['status'];
+        $status = !$stranger && in_array($r['status'], ['chiusa', 'preventivo_inviato'], true) ? 'in_lavorazione' : $r['status'];
         $pdo->prepare('UPDATE requests SET status = ?, updated_at = ? WHERE id = ?')->execute([$status, App::now(), $r['id']]);
         App::log(null, 'posta.ricevuta', $r['ref'], $m['from']);
 
@@ -121,7 +127,7 @@ final class Conversation
         $notice = customerReplyNotice($r['name'], Mime::splitQuote($m['text'])[0], $r['ref'], $adminUrl, $m['attachments'], (string) App::config('site_url'));
         $to = Notify::recipients('reply', $r);
         if ($to) {
-            [$ok, $error, $messageId] = Mailer::send($to, $notice, $r['ref'], $m['from']);
+            [$ok, $error, $messageId] = Mailer::send($to, $notice, $r['ref'], $stranger ? null : $m['from']);
             $pdo->prepare('INSERT INTO messages (request_id, direction, from_addr, to_addr, subject, body_text, body_html, message_id, sent_ok, error, created_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?)')->execute([$r['id'], 'auto', (string) App::config('mail.from'), implode(', ', $to), $notice['subject'], $notice['text'], $notice['html'], $messageId, $ok ? 1 : 0, $error, App::now()]);
         }
