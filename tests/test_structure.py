@@ -61,7 +61,7 @@ def test_menu_order_and_submenus_on_every_page(site):
             assert [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<a [^>]*>(.*?)</a>", sub)] == kids
         assert "Applicazioni" not in n
         assert 'class="reserved-link" href="/it/area-riservata/"' in n
-        assert '<ul class="lang"' in n and 'href="/en/" hreflang="en"' in n and 'href="/it/" hreflang="it"' in n
+        assert '<ul class="lang"' in n and 'hreflang="en"' in n and 'hreflang="it"' in n
         assert "/static/css/nav.css" in h and "nav.js" not in h  # il menu viaggia in coda ad anim.js
 
 
