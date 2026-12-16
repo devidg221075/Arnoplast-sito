@@ -54,5 +54,5 @@
       <li><a href="/{{ lang }}/cookie/">{{ t('page.cookie') }}</a></li>
     </ul>
   </nav>
-  <p class="wrap ft-copy">© {{ year }} ARNOplast. {{ t('footer.rights') }}</p>
+  <p class="wrap ft-copy">© {{ year }} ARNOplast. {{ t('footer.rights') }}{% if novita.corrente %} · <a href="/{{ lang }}/novita-sito/">{{ 'Site version' if lang == 'en' else 'Versione del sito' }} {{ novita.corrente.versione }}</a>{% endif %}</p>
 </footer>

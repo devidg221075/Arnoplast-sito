@@ -1,0 +1,68 @@
+{
+  "mostra_dettagli": true,
+  "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
+  "versioni": [
+    {
+      "versione": "0.7.0", "data": "16 dicembre 2026", "titolo": "Versione del sito e novità visibili",
+      "voci": [
+        "In fondo a ogni pagina compare la versione del sito pubblicata, con il collegamento a questa pagina.",
+        "Questa pagina raccoglie le versioni e, per ora, anche la storia delle modifiche. Prima del lancio si può nascondere l'elenco e lasciare solo il numero di versione."
+      ]
+    },
+    {
+      "versione": "0.6.0", "data": "15 dicembre 2026", "titolo": "Filtri del catalogo",
+      "voci": [
+        "Nelle pagine delle famiglie di prodotto si filtra per materiale (PE, PP, …) e per tipo di articolo (articoli, ricambi, optional). I filtri compaiono solo dove servono e restano nell'indirizzo della pagina, quindi si possono condividere.",
+        "Senza JavaScript i filtri non compaiono e si vedono tutti i prodotti; il layout non si sposta (CLS 0)."
+      ]
+    },
+    {
+      "versione": "0.5.0", "data": "15 dicembre 2026", "titolo": "Inglese, cambio lingua e piè di pagina",
+      "voci": [
+        "Sito inglese: la pagina /en/ non si apriva (giro infinito di reindirizzamenti) e la privacy inglese veniva rimandata alla home. Corretto.",
+        "Il selettore IT/EN porta alla stessa pagina nell'altra lingua, non più alla home.",
+        "Inglese dei gomitoli di PVC (1901-0120, 0130, 0260): misure corrette.",
+        "Piè di pagina: logo dei soci (Confindustria, FEDERUNACOMA) sotto i pulsanti delle app, in italiano e in inglese.",
+        "Icona del sito (favicon) per schede del browser, preferiti e telefono.",
+        "Pagine delle linee: foto di anteprima per ogni categoria, dalla pagina di apertura del catalogo.",
+        "Foto di prodotto caricate dal backoffice e mostrate nelle schede."
+      ]
+    },
+    {
+      "versione": "0.4.0", "data": "18 – 27 novembre 2026", "titolo": "Galleria e dati del catalogo",
+      "voci": [
+        "Galleria modificabile dal backoffice: foto doppie rifiutate e rimovibili con un clic.",
+        "Dati del catalogo letti dai file IDML (italiano e inglese): nomi, caratteristiche e codici EAN (249 inseriti, 8 trattenuti perché dubbi).",
+        "Sito di prova non indicizzabile dai motori di ricerca (robots.txt, noindex e intestazione X-Robots-Tag) finché non si passa al sito definitivo."
+      ]
+    },
+    {
+      "versione": "0.3.0", "data": "14 novembre 2026", "titolo": "Pubblicazione dal backoffice",
+      "voci": [
+        "«Pubblica» dal backoffice: le modifiche vanno su GitHub e, con la costruzione automatica, sul sito nuovo.arnoplast.it via FTP. La prima consegna completa ha richiesto circa 24 minuti, le successive pochi secondi (solo i file cambiati).",
+        "Modificabili dal backoffice anche storia dell'azienda, pagina Imballaggi, dati societari, collegamenti social e app, tipologie utente, testi alternativi delle foto di testata e descrizioni.",
+        "Fiere e Open Day gestiti dal backoffice, con costruzione notturna solo quando serve (fiera finita ieri o primo gennaio)."
+      ]
+    },
+    {
+      "versione": "0.2.0", "data": "11 – 13 novembre 2026", "titolo": "Il sito si collega al backoffice",
+      "voci": [
+        "Moduli di contatto e richiesta preventivo collegati al backoffice: richiesta salvata, e-mail di conferma al cliente e a ARNOplast.",
+        "Testi fissi del sito modificabili dal backoffice, anche in inglese.",
+        "Galleria, fiere, video e tutorial letti dai dati gestiti nel backoffice.",
+        "Area riservata per i commerciali: accesso con account personale e listini in PDF scaricabili solo dopo l'accesso.",
+        "Statistiche delle visite senza cookie.",
+        "File .htaccess per Apache (intestazioni di sicurezza e reindirizzamenti)."
+      ]
+    },
+    {
+      "versione": "0.1.0", "data": "fino all'11 novembre 2026", "titolo": "Prototipo del sito nuovo",
+      "voci": [
+        "Tutte le pagine del prototipo riviste insieme, in italiano e in inglese: home, azienda, linee di prodotto e schede, catalogo, galleria con filtri per tipo, video e tutorial, fiere, imballaggi, contatti, richiesta preventivo, area riservata (anteprima), cookie e privacy.",
+        "Informativa privacy copiata dal sito vecchio; pagina Cookie e privacy scritta sullo stato attuale del sito (nessun cookie).",
+        "Decisioni prese: Notizie rimossa, Open Day come «Coming soon», area download decisa, Imballaggi approvata.",
+        "Velocità e accessibilità: nessuna richiesta esterna al caricamento, nessun font web, animazioni che rispettano «riduci movimento»."
+      ]
+    }
+  ]
+}
