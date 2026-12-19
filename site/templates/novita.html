@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/pages.css"><link rel="stylesheet" href="/static/css/novita.css">{% endblock %}
+{% block main %}
+{# Versione del sito pubblicata e storia: dati in data/novita.json. Pagina di servizio, solo italiano, non indicizzata. #}
+<section class="page-head">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/{{ lang }}/">{{ t('breadcrumb.home') }}</a></nav>
+    <h1>{{ title }}</h1>
+    {% if novita.corrente %}<p class="lead">Versione pubblicata: <strong>{{ novita.corrente.versione }}</strong> · {{ novita.corrente.data }}</p>{% endif %}
+  </div>
+</section>
+<div class="wrap section nv">
+{% for v in novita.versioni %}
+  <section class="nv-item{{ ' nv-now' if loop.first }}" aria-labelledby="nv-{{ loop.index }}">
+    <h2 id="nv-{{ loop.index }}"><span class="nv-ver">{{ v.versione }}</span>{% if novita.dettagli %} {{ v.titolo }}{% endif %}</h2>
+    <p class="nv-date">{{ v.data }}{% if loop.first %} · versione pubblicata{% endif %}</p>
+    {% if novita.dettagli %}
+    <ul>{% for r in v.voci %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

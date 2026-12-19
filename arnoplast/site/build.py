@@ -525,6 +525,14 @@ def stats_url() -> str:
     return re.match(r"^https?://[^/]+", endpoint).group(0) + "/api/hit.php"
 
 
+def load_novita() -> dict:
+    """Versione del sito e sua storia (data/novita.json). La prima voce e' la versione pubblicata."""
+    f = DATA_DIR / "novita.json"
+    d = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"versioni": []}
+    vs = d.get("versioni") or []
+    return {"corrente": vs[0] if vs else None, "versioni": vs, "dettagli": bool(d.get("mostra_dettagli", True))}
+
+
 def _env(lang: str) -> Environment:
     env = Environment(loader=FileSystemLoader(SITE_DIR / "templates"),
                       autoescape=select_autoescape(["html"], default=True),
@@ -533,7 +541,7 @@ def _env(lang: str) -> Environment:
     refresh_contacts()  # dati societari con le correzioni di data/testi.json
     env.globals.update(lang=lang, contacts=CONTACTS, forms_endpoint=forms_endpoint(), listini_url=listini_url(), stats_url=stats_url(), t=lambda k: t(k, lang), text=lambda d: text(d, lang),
                        menu=menu_items(lang), nav_state=lambda path: nav_state(path, lang), social=PT.apply_links(SOCIAL), apps=PT.apply_links(APPS),
-                       privacy_url=privacy_url_for(lang), year=build_date().year, maps_url=MAPS_URL,
+                       privacy_url=privacy_url_for(lang), year=build_date().year, maps_url=MAPS_URL, novita=load_novita(),
                        og_image=SITE_URL + "/static/img/home/sede-giorno-1280.webp")
     return env
 
@@ -1256,6 +1264,9 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
            sitemap=False, description=t("rs.lead", lang))
     render("cookies.html", base / "cookie", line=None, title=t("page.cookie", lang), description=t("ck.lead", lang),
            privacy_url=privacy_url_for(lang), services=EXTERNAL_SERVICES)
+    # Versione del sito e novita': pagina in italiano (anche sotto /en/), mai indicizzata e fuori dalla sitemap.
+    render("novita.html", base / "novita-sito", line=None, title="Versione del sito e novità", noindex=True, sitemap=False,
+           page_lang="it", description="Versione del sito pubblicata e storia delle modifiche.")
     # Vecchio indirizzo del prototipo: rimanda alla Galleria (anche in _redirects), fuori dalla sitemap.
     render("moved.html", base / "applicazioni", line=None, title=t("page.gallery", lang), sitemap=False,
            target=f"/{lang}/galleria/", canonical_override=f"{SITE_URL}/{lang}/galleria/")
