@@ -1,16 +1,11 @@
 <?php
-// Promemoria per le richieste senza risposta e riepilogo del mattino.
-// Da eseguire con una pianificazione (cron) una volta all'ora: vedi README.
-declare(strict_types=1);
-
-if (PHP_SAPI !== 'cli') {
-    http_response_code(404);
+// Punto d'ingresso sottile: scritto apposta senza sintassi moderna (niente strict_types, tipi, [] o ??), così anche
+// PHP 5 riesce a leggerlo e a mostrare il messaggio dei requisiti invece di un errore 500 vuoto.
+// Il codice vero è in src/entry/notify.php e parte solo se src/preflight.php non trova problemi.
+if (php_sapi_name() !== 'cli') {
+    header('HTTP/1.0 404 Not Found');
     exit;
 }
-require __DIR__ . '/../src/bootstrap.php';
-
-$now = \Backoffice\App::now();
-[$requests, $reminders] = \Backoffice\Reminders::remind($now);
-$digests = \Backoffice\Reminders::digest($now);
-[$failed, $alerts] = \Backoffice\Alerts::failedSends($now);
-echo $now, sprintf(' promemoria: %d richieste, %d e-mail; riepilogo: %d e-mail; invii falliti: %d, avvisi: %d', $requests, $reminders, $digests, $failed, $alerts), "\n";
+require dirname(dirname(__FILE__)) . '/src/preflight.php';
+arno_preflight('cli');
+require dirname(dirname(__FILE__)) . '/src/entry/notify.php';
