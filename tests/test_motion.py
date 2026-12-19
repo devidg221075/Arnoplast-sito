@@ -21,7 +21,7 @@ def site(tmp_path_factory):
     c = load_catalog(ROOT / "data" / "catalog.json")
     # Data senza fiere future: la prima slide della home e' la foto di Agricoltura (fiere: test_hero_fairs.py).
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("ARNO_BUILD_DATE", "2026-12-01")
+        mp.setenv("ARNO_BUILD_DATE", "2027-02-06")
         build_site(c, out)
     return out, c
 

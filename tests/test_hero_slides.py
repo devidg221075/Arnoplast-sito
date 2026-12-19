@@ -16,7 +16,7 @@ JS = ROOT / "site" / "static" / "js" / "hero-slides.js"
 LIMIT = 250 * 1024
 
 
-NO_FAIRS = "2026-12-01"  # dopo l'ultima fiera di data/fiere.json
+NO_FAIRS = "2027-02-06"  # dopo l'ultima fiera di data/fiere.json
 
 
 @pytest.fixture(scope="module")
