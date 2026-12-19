@@ -3,6 +3,13 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.8.0", "data": "19 dicembre 2026", "titolo": "Fruit Logistica 2027",
+      "voci": [
+        "Nuova fiera: Fruit Logistica, Berlino, dal 3 al 5 febbraio 2027. Compare come slide nella home e nella pagina Fiere, in italiano e in inglese, con il collegamento al sito della fiera.",
+        "La slide sparisce da sola dopo il 5 febbraio 2027 e la fiera passa da «Prossime fiere» a «Fiere passate»."
+      ]
+    },
+    {
       "versione": "0.7.0", "data": "16 dicembre 2026", "titolo": "Versione del sito e novità visibili",
       "voci": [
         "In fondo a ogni pagina compare la versione del sito pubblicata, con il collegamento a questa pagina.",
