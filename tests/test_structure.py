@@ -278,10 +278,11 @@ def test_packaging_webp_files_small():
 
 def test_fairs_data_structure():
     fairs = B.load_fairs()
-    assert len(fairs) == 30 and len({f["id"] for f in fairs}) == 30
+    assert len(fairs) == 31 and len({f["id"] for f in fairs}) == 31
     for f in fairs:
         assert set(B.FAIR_FIELDS) <= set(f)
-        assert f["fonte_url_sito_vecchio"].startswith("https://www.arnoplast.it/")
+        # Le fiere del sito vecchio rimandano alla sua pagina; quelle aggiunte dopo (es. Fruit Logistica 2027) non ne hanno.
+        assert f["fonte_url_sito_vecchio"].startswith("https://www.arnoplast.it/") or (f["fonte_url_sito_vecchio"] == "" and f["anno"] >= 2027)
         if f["data_inizio"]:
             assert date.fromisoformat(f["data_fine"]) >= date.fromisoformat(f["data_inizio"])
             assert int(f["data_inizio"][:4]) == f["anno"]
@@ -298,14 +299,14 @@ def test_fairs_data_structure():
 def test_fairs_split_with_fixed_date():
     fairs = B.load_fairs()
     up, past = B.split_fairs(fairs, date(2026, 10, 31))
-    assert [f["id"] for f in up] == ["eima-2026", "interpoma-2026"]
+    assert [f["id"] for f in up] == ["eima-2026", "interpoma-2026", "fruit-logistica-2027"]
     assert [y for y, _ in past] == sorted({y for y, _ in past}, reverse=True) and past[0][0] == 2026
     assert [f["id"] for f in past[0][1]] == ["luv-2026", "fruit-attraction-2026", "agri-lazio-expo-2026",
                                              "myplant-garden-2026", "fruit-logistica-2026"]
     up2, _ = B.split_fairs(fairs, date(2026, 9, 1))
-    assert [f["id"] for f in up2][:2] == ["agri-lazio-expo-2026", "fruit-attraction-2026"] and len(up2) == 5
+    assert [f["id"] for f in up2][:2] == ["agri-lazio-expo-2026", "fruit-attraction-2026"] and len(up2) == 6
     assert B.split_fairs(fairs, date(2026, 11, 14))[0][0]["id"] == "eima-2026"  # l'ultimo giorno e' ancora "prossima"
-    assert [f["id"] for f in B.split_fairs(fairs, date(2026, 11, 15))[0]] == ["interpoma-2026"]
+    assert [f["id"] for f in B.split_fairs(fairs, date(2026, 11, 15))[0]] == ["interpoma-2026", "fruit-logistica-2027"]
 
 
 def test_fair_dates_labels():
@@ -340,15 +341,15 @@ def test_fairs_page(site):
     h = html(site, "it/fiere")
     assert '<section class="page-head">' in h and 'class="hx ' not in h  # hero compatto
     nxt = re.search(r'id="prossime".*?</section>', h, re.S).group(0)
-    assert re.findall(r'<li class="fr-card" id="([^"]+)"', nxt) == ["eima-2026", "interpoma-2026"]
-    assert nxt.count('href="/it/contatti/"') == 2 and "10–14 novembre 2026" in nxt
+    assert re.findall(r'<li class="fr-card" id="([^"]+)"', nxt) == ["eima-2026", "interpoma-2026", "fruit-logistica-2027"]
+    assert nxt.count('href="/it/contatti/"') == 3 and "10–14 novembre 2026" in nxt
     past = re.search(r'id="passate".*?</section>', h, re.S).group(0)
     years = [int(y) for y in re.findall(r'<h3 class="fr-y">(\d{4})</h3>', past)]
     assert years == sorted(years, reverse=True) and years[0] == 2026 and years[-1] == 2014
     assert "<details>" in past and "Padiglione 8, Stand A15" in past and "Hall 34 stand D2" in past
     assert "Open Day" in h and "Struttura aperta alle visite del pubblico — in arrivo." in h
     # Le due prossime fiere hanno la foto del cliente (content/photos/fiere): schede con immagine, senza fallback tipografico.
-    assert nxt.count("<img") == 2 and "eima-2026-480.webp" in nxt and "interpoma-2026-480.webp" in nxt
+    assert nxt.count("<img") == 3 and "eima-2026-480.webp" in nxt and "interpoma-2026-480.webp" in nxt and "fruit-logistica-2027-480.webp" in nxt
     past_imgs = re.search(r'id="passate".*?</section>', h, re.S).group(0)
     assert "<img" not in past_imgs
 

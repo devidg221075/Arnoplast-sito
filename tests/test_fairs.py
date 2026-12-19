@@ -182,7 +182,7 @@ def test_fair_moves_to_past_with_build_date(tmp_path, monkeypatch, photo_dirs, d
 
 
 def test_no_upcoming_fairs(tmp_path, monkeypatch, photo_dirs):
-    h, _ = build(tmp_path, monkeypatch, B.load_fairs(), "2026-12-01")
+    h, _ = build(tmp_path, monkeypatch, B.load_fairs(), "2027-02-06")
     nxt = section(h, "prossime")
     assert '<p class="notice" id="fr-none">Nessuna fiera in programma al momento.</p>' in nxt
     assert "data-fair-end" not in nxt and "fr-cards" not in nxt
