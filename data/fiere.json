@@ -2,6 +2,25 @@
   "_nota": "Fiere: una voce per fiera. Obbligatori: id (unico, minuscole-cifre-trattini, es. eima-2026), nome, luogo, paese, data_inizio e data_fine (ISO AAAA-MM-GG, fine >= inizio), anno, periodo, stand, testo, fonte_url_sito_vecchio. Facoltativi: immagine (nome del file in content/photos/fiere/, es. eima-2026.jpg: la build genera i WebP), descrizione_breve (testo delle schede; se manca si usa la prima frase di testo), link (sito ufficiale della fiera, solo https://). Una fiera con data_fine precedente alla data di build passa da sola in Fiere passate. Campi vuoti = dato non noto (non inventare). Vedi README, sezione Fiere.",
   "fiere": [
     {
+      "id": "fruit-logistica-2027",
+      "nome": "Fruit Logistica",
+      "luogo": "Berlino",
+      "paese": "Germania",
+      "data_inizio": "2027-02-03",
+      "data_fine": "2027-02-05",
+      "anno": 2027,
+      "periodo": "",
+      "stand": "",
+      "testo": "FRUIT LOGISTICA 2027 si terrà a Berlino (Messe Berlin) dal 3 al 5 febbraio 2027.",
+      "fonte_url_sito_vecchio": "",
+      "link": "https://www.fruitlogistica.com/",
+      "paese_en": "Germany",
+      "luogo_en": "Berlin",
+      "testo_en": "FRUIT LOGISTICA 2027 will be held in Berlin (Messe Berlin) from 3 to 5 February 2027.",
+      "immagine": "fruit-logistica-2027.webp",
+      "punto_focale": "56% 50%"
+    },
+    {
       "id": "interpoma-2026",
       "nome": "Interpoma",
       "luogo": "Bolzano",

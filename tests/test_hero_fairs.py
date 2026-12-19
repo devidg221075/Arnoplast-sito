@@ -76,11 +76,13 @@ def caps(h):
 # --- contesto ------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("day, ids", [
-    ("2026-09-01", ["agri-lazio-expo-2026", "fruit-attraction-2026", "luv-2026", "eima-2026", "interpoma-2026"]),
-    ("2026-10-31", ["eima-2026", "interpoma-2026"]),
-    ("2026-11-14", ["eima-2026", "interpoma-2026"]),  # l'ultimo giorno la fiera c'e' ancora
-    ("2026-11-20", ["interpoma-2026"]),
-    ("2026-12-01", []),
+    ("2026-09-01", ["agri-lazio-expo-2026", "fruit-attraction-2026", "luv-2026", "eima-2026", "interpoma-2026", "fruit-logistica-2027"]),
+    ("2026-10-31", ["eima-2026", "interpoma-2026", "fruit-logistica-2027"]),
+    ("2026-11-14", ["eima-2026", "interpoma-2026", "fruit-logistica-2027"]),  # l'ultimo giorno la fiera c'e' ancora
+    ("2026-11-20", ["interpoma-2026", "fruit-logistica-2027"]),
+    ("2026-12-01", ["fruit-logistica-2027"]),
+    ("2027-02-05", ["fruit-logistica-2027"]),  # l'ultimo giorno la fiera c'e' ancora
+    ("2027-02-06", []),
 ])
 def test_fair_slides_only_future_all_sorted(photo_dirs, day, ids):
     from datetime import date
@@ -130,16 +132,16 @@ def test_focal_point_is_validated(tmp_path):
 def test_real_state_fair_slides_first_without_photo(tmp_path, monkeypatch, photo_dirs):
     h, _ = home(tmp_path, monkeypatch, "2026-10-31")
     hs, cs, ps = hero(h), caps(h), pics(h)
-    assert len(cs) == 6 and len(ps) == 6
-    labels = ["Fiera: EIMA International", "Fiera: Interpoma", "Agricoltura", "Garden", "Raccolta olive", "Azienda"]
+    assert len(cs) == 7 and len(ps) == 7
+    labels = ["Fiera: EIMA International", "Fiera: Interpoma", "Fiera: Fruit Logistica", "Agricoltura", "Garden", "Raccolta olive", "Azienda"]
     for i, (cap, lab) in enumerate(zip(cs, labels), 1):
-        assert f'aria-label="{i} di 6: {lab}" data-label="{lab}"' in cap, cap[:200]
+        assert f'aria-label="{i} di 7: {lab}" data-label="{lab}"' in cap, cap[:200]
     dots = re.findall(r'<button type="button" class="hs-dot"[^>]*>', hs)
-    assert [re.search(r'aria-label="([^"]+)"', d).group(1) for d in dots] == [f"{i} di 6: {l}" for i, l in enumerate(labels, 1)]
-    assert '<b class="hs-cur">01</b> / <span class="hs-tot">06</span>' in hs
+    assert [re.search(r'aria-label="([^"]+)"', d).group(1) for d in dots] == [f"{i} di 7: {l}" for i, l in enumerate(labels, 1)]
+    assert '<b class="hs-cur">01</b> / <span class="hs-tot">07</span>' in hs
     eima, interpoma = cs[0], cs[1]
     assert 'data-fair-end="2026-11-14"' in eima and 'data-fair-end="2026-11-27"' in interpoma
-    assert "data-fair-end" not in "".join(cs[2:])
+    assert 'data-fair-end="2027-02-05"' in cs[2] and "data-fair-end" not in "".join(cs[3:])
     assert '<a class="hs-more" href="/it/fiere/#eima-2026">Scopri<span class="sr-only"> EIMA International</span>' in eima
     assert f'<p class="hs-label">{t("hs.fair_kicker", "it")}</p>' in eima and '<p class="hs-fname">EIMA International</p>' in eima
     assert '<time datetime="2026-11-10">10–14 novembre 2026</time> · Bologna, Italia' in eima
@@ -152,15 +154,15 @@ def test_real_state_fair_slides_first_without_photo(tmp_path, monkeypatch, photo
     # Una sola slide attiva; le fiere senza foto: fondo grafico, nessuna immagine e quindi nessuna priorita'.
     assert sum('is-active' in c.split(">")[0] for c in cs) == 1 and 'is-active' in cs[0].split(">")[0]
     assert sum('is-active' in p.split(">")[0] for p in ps) == 1 and 'is-active' in ps[0].split(">")[0]
-    for p, days in zip(ps[:2], ("10–14", "25–27")):
+    for p, days in zip(ps[:3], ("10–14", "25–27", "3–5")):
         assert 'class="hs-pic hs-fpost' in p and "<img" not in p and "<picture" not in p
         assert f'<div class="hs-poster hx-img" aria-hidden="true"><span class="hs-p-days">{days}</span></div>' in p
     assert 'fetchpriority="high"' not in h  # la foto di Agricoltura arriva dopo il load, come le altre
-    for p in ps[2:]:
+    for p in ps[3:]:
         assert not re.search(r'\s(?:src|srcset)="', p) and 'data-srcset="' in p
     assert ps[0].split(">")[0].count("aria-hidden") == 0 and all('aria-hidden="true"' in p.split(">")[0] for p in ps[1:])
     nos = re.search(r"<noscript>(.*?)</noscript>", hs, re.S).group(1)
-    assert re.findall(r'href="([^"]+)"', nos) == ["/it/fiere/#eima-2026", "/it/fiere/#interpoma-2026", "/it/agricoltura/",
+    assert re.findall(r'href="([^"]+)"', nos) == ["/it/fiere/#eima-2026", "/it/fiere/#interpoma-2026", "/it/fiere/#fruit-logistica-2027", "/it/agricoltura/",
                                                    "/it/garden/", "/it/olive/", "/it/azienda/"]
 
 
