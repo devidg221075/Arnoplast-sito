@@ -1,14 +1,11 @@
 <?php
-// Controlla la casella delle richieste e aggiunge le risposte dei clienti alle conversazioni.
-// Da eseguire con una pianificazione (cron) ogni 5 minuti: vedi README.
-declare(strict_types=1);
-
-if (PHP_SAPI !== 'cli') {
-    http_response_code(404);
+// Punto d'ingresso sottile: scritto apposta senza sintassi moderna (niente strict_types, tipi, [] o ??), così anche
+// PHP 5 riesce a leggerlo e a mostrare il messaggio dei requisiti invece di un errore 500 vuoto.
+// Il codice vero è in src/entry/fetch-mail.php e parte solo se src/preflight.php non trova problemi.
+if (php_sapi_name() !== 'cli') {
+    header('HTTP/1.0 404 Not Found');
     exit;
 }
-require __DIR__ . '/../src/bootstrap.php';
-
-$r = \Backoffice\Inbox::run();
-echo date('Y-m-d H:i:s'), ' ', $r['error'] !== '' ? 'ERRORE: ' . $r['error'] : sprintf('controllati %d, aggiunti %d, ignorati %d', $r['checked'], $r['imported'], $r['skipped']), "\n";
-exit($r['error'] === '' ? 0 : 1);
+require dirname(dirname(__FILE__)) . '/src/preflight.php';
+arno_preflight('cli');
+require dirname(dirname(__FILE__)) . '/src/entry/fetch-mail.php';

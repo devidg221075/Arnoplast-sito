@@ -2,6 +2,21 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.2 — 19 dicembre 2026
+
+### Controllo dei requisiti all'avvio
+- **Messaggio chiaro al posto dell'errore 500**: prima di qualsiasi altro codice, il backoffice controlla che il server abbia PHP 8.3 o successivo, le estensioni `pdo` (e il driver del database indicato in `config.php`, di solito `pdo_mysql`), `mbstring`, `openssl`, `curl`, `fileinfo`, `gd`, `zip`, che ci siano `vendor/autoload.php` e un `config.php` valido, e che `var/` e le sue sottocartelle siano scrivibili. Se qualcosa manca, le pagine mostrano una spiegazione in italiano (HTTP 503), le API rispondono `{"error":"requirements","details":[…]}` e gli script di `bin/` scrivono il messaggio su STDERR ed escono con codice 1. Esempio: «Serve PHP 8.3 o superiore, ma questo dominio usa PHP 5.6: cambialo in cPanel > MultiPHP Manager».
+- Nei messaggi non compaiono mai percorsi del server né contenuto di `config.php` (per un errore di sintassi si indica solo la riga). `config.php` con caratteri davanti a `<?php` (BOM) o che non restituisce l'elenco dei valori viene riconosciuto.
+- **Costo trascurabile**: se è tutto a posto il risultato si ricorda in `var/.preflight-web` e `var/.preflight-cli`, finché non cambiano versione di PHP, estensioni o data di `config.php`.
+- **Struttura**: `public/index.php`, `public/api/*.php` e `bin/*.php` sono ora file sottili senza sintassi moderna (altrimenti PHP 5 va in errore prima di poter dire qualunque cosa). Il codice vero è in `src/entry/` e parte solo se il controllo (`src/preflight.php`) passa. Indirizzi e comandi del cron non cambiano.
+- L'estensione `imap` non serve: la posta si legge senza (`src/Imap.php`).
+
+### Aggiornamento dello zip senza rompere la versione di PHP
+- `public/.htaccess` non è più nello zip: estraendolo sostituiva il file del server, compreso il blocco «# SP BEGIN php handler» con cui cPanel/Serverplan sceglie la versione di PHP (il dominio tornava a PHP 5.6). Le regole sono in `public/htaccess.sample`: alla prima installazione si copiano in `.htaccess` (README), poi gli aggiornamenti non lo toccano.
+
+### Prove
+- Nuova `tests/preflight_test.php` (versione, estensioni mancanti, librerie, `config.php` guasto, cartelle non scrivibili, risposte web/API/riga di comando, cache, avvio reale dei file di ingresso, sintassi compatibile con PHP 5.3 dei file sottili, `php -l` su tutti i file).
+
 ## 0.17.1 — 15 dicembre 2026
 
 ### Revisione di sicurezza
