@@ -4,7 +4,7 @@ Le ha dettate il cliente: valgono per questo sito e vanno applicate anche a qual
 
 ## Come lavorare con il cliente
 - Rispondere in italiano.
-- Fare **una domanda alla volta**, suggerendo le risposte (la consigliata per prima).
+- Fare **una domanda alla volta**, suggerendo le risposte (la consigliata per prima). Le domande si fanno con la finestra a scelta (`AskUserQuestion`): **radio** per una risposta sola, **caselle (checkbox)** per risposte multiple, così il cliente risponde con un clic. Non scrivere l'elenco delle risposte nel testo.
 - Il cliente guarda le pagine nel browser e annota: mostrare sempre il risultato con schermate o con la copia sfogliabile (`tools/offline_site.py`) prima di dare un lavoro per concluso.
 
 ## Contenuti del sito vecchio (regola fissa)
