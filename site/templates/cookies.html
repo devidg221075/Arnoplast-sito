@@ -12,7 +12,7 @@
 <div class="wrap section ck">
   <section aria-labelledby="ck-brief-t" class="ck-brief">
     <h2 id="ck-brief-t">{{ t('ck.brief_t') }}</h2>
-    <ul><li>{{ t('ck.brief_1') }}</li><li>{{ t('ck.brief_2') }}</li><li>{{ t('ck.brief_3') }}</li></ul>
+    <ul><li>{{ t('ck.brief_1') }}</li><li>{{ t('ck.brief_2_stats' if stats_url else 'ck.brief_2') }}</li><li>{{ t('ck.brief_3') }}</li></ul>
   </section>
   <section aria-labelledby="ck-store-t">
     <h2 id="ck-store-t">{{ t('ck.store_t') }}</h2>
@@ -22,6 +22,14 @@
       <div class="ck-row" role="row"><span role="cell">{{ t('ck.store_quote') }}</span><span role="cell">{{ t('ck.store_quote_why') }}</span><span role="cell">{{ t('ck.store_quote_where') }}</span></div>
     </div>
   </section>
+  {# Solo se il sito manda davvero le segnalazioni (stats.js, stessa condizione di base.html). Descrive backoffice/src/Stats.php. #}
+  {% if stats_url %}
+  <section aria-labelledby="ck-stats-t">
+    <h2 id="ck-stats-t">{{ t('ck.stats_t') }}</h2>
+    <p>{{ t('ck.stats_intro') }}</p>
+    <ul>{% for n in range(1, 6) %}<li>{{ t('ck.stats_%d' % n) }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
   <section aria-labelledby="ck-ext-t">
     <h2 id="ck-ext-t">{{ t('ck.ext_t') }}</h2>
     <p>{{ t('ck.ext_intro') }}</p>

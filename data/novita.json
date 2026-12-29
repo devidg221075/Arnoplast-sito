@@ -3,6 +3,13 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.8.1", "data": "29 dicembre 2026", "titolo": "Pagina Cookie e privacy corretta",
+      "voci": [
+        "La pagina Cookie e privacy descrive le statistiche delle visite: cosa si registra, senza cookie, e per quanto tempo. Prima diceva che il sito non usa statistiche.",
+        "Chiarito che l'elenco della richiesta di preventivo resta sul dispositivo finché la richiesta non viene inviata."
+      ]
+    },
+    {
       "versione": "0.8.0", "data": "19 dicembre 2026", "titolo": "Fruit Logistica 2027",
       "voci": [
         "Nuova fiera: Fruit Logistica, Berlino, dal 3 al 5 febbraio 2027. Compare come slide nella home e nella pagina Fiere, in italiano e in inglese, con il collegamento al sito della fiera.",
