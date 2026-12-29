@@ -270,6 +270,26 @@ def test_cookie_page_lists_real_storage_and_services(site):
         assert "document.cookie" not in f.read_text(encoding="utf-8"), f.name
 
 
+def test_cookie_page_declares_statistics_only_when_active(tmp_path, monkeypatch):
+    """La pagina cookie non deve negare le statistiche se il sito le manda (stats.js), ne' dichiararle se non ci sono."""
+    from arnoplast.site.build import DATA_DIR
+    c = load_catalog(DATA_DIR / "catalog.json")
+    no = {"it": "Non usa strumenti di statistica", "en": "It uses no statistics"}
+    for endpoint in ("https://gestione.example.it/api/submit.php", ""):
+        monkeypatch.setenv("ARNO_FORMS_ENDPOINT", endpoint)
+        out = tmp_path / ("con" if endpoint else "senza")
+        for lang in ("it", "en"):
+            build_site(c, out, lang=lang)
+            h = (out / lang / "cookie" / "index.html").read_text(encoding="utf-8")
+            assert ("stats.js" in h) == bool(endpoint)
+            assert ('id="ck-stats-t"' in h) == bool(endpoint)
+            assert (no[lang] in h) != bool(endpoint)
+    # i tempi scritti nella pagina sono quelli del backoffice
+    src = Path(__file__).resolve().parent.parent / "backoffice" / "src"
+    assert "RETENTION_DAYS = 400" in (src / "Stats.php").read_text(encoding="utf-8")
+    assert "time() - 172800" in (src / "App.php").read_text(encoding="utf-8")
+
+
 def test_home_video_section_loads_player_only_on_click(tmp_path):
     from arnoplast.site.build import DATA_DIR, load_videos
     c = load_catalog(DATA_DIR / "catalog.json")
