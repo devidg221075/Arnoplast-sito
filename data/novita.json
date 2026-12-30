@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.13.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Moschettoni e tiranti in 3D",
+      "voci": [
+        "La categoria Moschettoni e tiranti si apre con il Moschettone Autobloccante in 3D: la corda entra dal foro, passa nell'asola a strozzo, esce dall'altro foro e si blocca; poi il gancio prende l'occhiello del telo.",
+        "Lo stesso modello è nella scheda del Moschettone Autobloccante: si gira, si smonta e mostra i nomi dei pezzi, in italiano e in inglese.",
+        "È una ricostruzione dal disegno e dalle foto del catalogo, indicata come tale."
+      ]
+    },
+    {
       "versione": "0.12.0",
       "data": "30 dicembre 2026",
       "titolo": "Ferma teli e reti in 3D",

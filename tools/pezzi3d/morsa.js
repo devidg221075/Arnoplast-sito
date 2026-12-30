@@ -3,9 +3,9 @@
 // disegno quotato del catalogo; spessori, nervature e curva del gancio stimati dalle foto. Variante senza linguetta di tenuta.
 import {
   Group, Mesh, MeshStandardMaterial, BufferGeometry, Float32BufferAttribute, ExtrudeGeometry, CylinderGeometry, SphereGeometry, PlaneGeometry,
-  TubeGeometry, CatmullRomCurve3, Shape, Path, Vector3, CanvasTexture, SRGBColorSpace, RepeatWrapping, DoubleSide,
+  TubeGeometry, CatmullRomCurve3, Shape, Path, Vector3, DoubleSide,
 } from 'three';
-import { smooth } from './comune.js';
+import { smooth, canvasTexture, cordMaterial } from './comune.js';
 
 const S = 2.3, H = 19.7; // scala della scena, mezza altezza della piastra
 const pp = new MeshStandardMaterial({ color: 0x868b8d, roughness: 0.5, side: DoubleSide });
@@ -101,19 +101,10 @@ function screw() { // origine sotto la rondella
   o.userData.bend = (k) => { o.rotation.z = (1 - k) * 16; };
   return o;
 }
-function canvasTexture(w, h, paint, rx, ry) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'));
-  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; t.colorSpace = SRGBColorSpace; return t;
-}
 function cord() { // corda elastica nera con i segnafili rossi, piegata dal peso della clip
   const pts = []; for (let x = -78; x <= 78; x += 6) { const d = Math.max(0, Math.abs(x) - 9); pts.push(new Vector3(x, d * d / (d + 14) * 0.52, 0)); }
-  const map = canvasTexture(64, 64, (g) => {
-    g.fillStyle = '#17181a'; g.fillRect(0, 0, 64, 64); g.lineWidth = 5;
-    for (const [c, d] of [['#303236', 1], ['#0b0b0c', -1]]) { g.strokeStyle = c; for (let i = -64; i < 128; i += 16) { g.beginPath(); g.moveTo(i, d > 0 ? 0 : 64); g.lineTo(i + 64, d > 0 ? 64 : 0); g.stroke(); } }
-    g.fillStyle = '#d3121c'; g.fillRect(6, 10, 15, 8);
-  }, 16, 2);
   const curve = new CatmullRomCurve3(pts), o = new Group();
-  o.add(new Mesh(new TubeGeometry(curve, 160, 3.7, 20), new MeshStandardMaterial({ map, roughness: 0.85 })));
+  o.add(new Mesh(new TubeGeometry(curve, 160, 3.7, 20), cordMaterial(16, 2)));
   for (const u of [0, 1]) { // tagli alle estremita'
     const c = new Mesh(new CylinderGeometry(3.7, 3.7, 0.3, 24), new MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.9 }));
     c.position.copy(pts[u * (pts.length - 1)]); c.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), curve.getTangent(u)); o.add(c);
