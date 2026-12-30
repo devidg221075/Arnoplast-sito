@@ -562,7 +562,7 @@ await m1.goto(BASE + '/it/agricoltura/copripalo/', { waitUntil: 'load' });
 await m1.locator('.menu-toggle').click();
 const mProd = m1.locator('.menu-btn', { hasText: 'Prodotti' });
 const mAz = m1.locator('.menu-btn', { hasText: 'Azienda' });
-ok((await mProd.getAttribute('aria-expanded')) === 'true' && await m1.locator('.sub a[aria-current="true"]').isVisible(), '390 px: la sezione corrente (Prodotti > Agricoltura > Copripalo) parte aperta');
+ok((await mProd.getAttribute('aria-expanded')) === 'true' && await m1.locator('.mg li a[aria-current="page"]', { hasText: 'Copripalo' }).isVisible(), '390 px: la sezione corrente (Prodotti > Agricoltura > Copripalo) parte aperta');
 ok((await mAz.getAttribute('aria-expanded')) === 'false' && await m1.locator('#' + await mAz.getAttribute('aria-controls')).isHidden(), '390 px: Azienda chiusa');
 await mAz.click();
 ok((await mAz.getAttribute('aria-expanded')) === 'true' && await m1.locator('#' + await mAz.getAttribute('aria-controls') + ' a').first().isVisible(), '390 px: tocco su Azienda apre le sottovoci (fisarmonica)');
