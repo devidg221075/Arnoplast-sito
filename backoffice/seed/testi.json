@@ -609,6 +609,20 @@
    ]
   },
   {
+   "id": "legatura",
+   "name": "Gancio B2 in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Gancio B2.",
+   "keys": [
+    "legatura.canvas",
+    "legatura.alt",
+    "legatura.part.fusto",
+    "legatura.part.filo",
+    "legatura.part.gancio",
+    "legatura.note",
+    "legatura.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1484,6 +1498,34 @@
   "barretta.source": {
    "it": "Ricostruzione dal disegno e dalle foto del catalogo, a scopo illustrativo.",
    "en": "Reconstruction from the catalogue drawing and photos, for illustration only."
+  },
+  "legatura.canvas": {
+   "it": "Modello 3D del Gancio B2 attorno a un fusto, agganciato al filo tutore. Le frecce lo girano.",
+   "en": "3D model of the B2 hook around a trunk, clipped to the tutor wire. The arrow keys turn it."
+  },
+  "legatura.alt": {
+   "it": "Gancio B2 disteso davanti al fusto della pianta, con il filo tutore dietro, ricostruzione 3D",
+   "en": "B2 hook laid flat in front of the plant trunk, with the tutor wire behind, 3D reconstruction"
+  },
+  "legatura.part.fusto": {
+   "it": "Fusto della pianta",
+   "en": "Plant trunk"
+  },
+  "legatura.part.filo": {
+   "it": "Filo tutore",
+   "en": "Tutor wire"
+  },
+  "legatura.part.gancio": {
+   "it": "Gancio B2",
+   "en": "B2 hook"
+  },
+  "legatura.note": {
+   "it": "Il gancio gira attorno al fusto e due piedini scattano sul filo tutore. L’anello resta largo: la pianta cresce senza strozzarsi.",
+   "en": "The hook goes round the trunk and two of its feet snap onto the tutor wire. The loop stays loose, so the plant can grow without choking."
+  },
+  "legatura.source": {
+   "it": "Ricostruzione dalle foto e dalle misure del catalogo, a scopo illustrativo. È mostrato il B2, lungo 188 mm.",
+   "en": "Reconstruction from the catalogue photos and measurements, for illustration only. The B2 is shown, 188 mm long."
   },
   "family.kicker": {
    "it": "Famiglia",
