@@ -8,6 +8,7 @@ import { clamp, smooth } from './comune.js';
 import qubo from './qubo.js';
 import roma from './roma.js';
 import morsa from './morsa.js';
+import moschettone from './moschettone.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -41,7 +42,7 @@ function start(build, root, txt) {
     queued = false;
     let lo = 1e9, hi = -1e9;
     for (const p of parts) {
-      const o = p.pose(t); p.k = o.k; p.obj.position.set(0, o.y, o.z);
+      const o = p.pose(t); p.k = o.k; p.mid = o.mid ?? p.mid; p.r = o.r ?? p.r; p.obj.position.set(0, o.y, o.z);
       p.obj.userData.bend?.(o.k);
       lo = Math.min(lo, p.obj.position.y); hi = Math.max(hi, p.obj.position.y);
     }
@@ -132,4 +133,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma, morsa }[id], root, txt);
+window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone }[id], root, txt);
