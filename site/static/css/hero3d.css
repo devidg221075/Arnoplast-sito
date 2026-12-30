@@ -1,0 +1,32 @@
+/* Testata di categoria con un pezzo in 3D (family.html, FAMILY_3D). La scena ha proporzioni fisse, uguali all'immagine ferma:
+   quando il modello prende il suo posto non si sposta nulla. */
+.page-head.h3 { padding-bottom: 0; }
+.h3::after { display: none; }
+.h3-cta { margin: 22px 0 26px; }
+.h3-panel { position: relative; background: linear-gradient(#dfe4e8, #f6f6f4); border-top: 4px solid var(--accent); color: var(--ink); }
+.h3 .q3-stage { position: relative; aspect-ratio: 16 / 11; max-width: 640px; margin: 0 auto; }
+.h3 .q3-stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h3 canvas { opacity: 0; touch-action: pan-y; cursor: grab; }
+.h3 canvas:active { cursor: grabbing; }
+.h3 canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.h3 .is-live canvas { opacity: 1; }
+.h3 .is-live img { visibility: hidden; }
+.h3:not(:has(.is-live)) canvas { visibility: hidden; }
+.h3-bar { display: flex; align-items: center; gap: 10px; min-height: 60px; margin: 0; padding: 8px 16px; font-size: .82rem; }
+.h3-bar a { padding: 12px 0; color: var(--ink); font-weight: 800; }
+.h3-bar span { color: #4c4c50; }
+.h3-bar button { visibility: hidden; min-width: 96px; min-height: 44px; margin-left: auto; border: 1px solid var(--ink); border-radius: var(--r); background: var(--white); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+.h3 .is-live button { visibility: visible; }
+.h3:not(:has(.is-live)) img { cursor: pointer; }
+@media (min-width: 900px) {
+  .page-head.h3 { display: flex; align-items: center; min-height: 440px; padding: 0; }
+  .h3 > .wrap { flex: none; pointer-events: none; }
+  .h3 > .wrap > * { pointer-events: auto; }
+  .h3 h1 { max-width: 8ch; font-size: clamp(2.4rem, 5vw, 4.6rem); }
+  .h3-cta { margin-bottom: 0; }
+  .h3-panel { position: absolute; z-index: -1; inset: 0 0 0 46%; border: 0; clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
+  .h3 > .wrap::after { content: ""; position: absolute; z-index: -2; inset: 0 0 0 calc(46% - 14px); background: var(--accent); clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
+  .h3 .q3-stage { height: calc(100% - 52px); }
+  .h3-bar { position: absolute; right: max(24px, calc((100vw - 1180px) / 2)); bottom: 6px; padding: 0; }
+  .h3 > .wrap > * { max-width: 44%; }
+}

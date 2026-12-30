@@ -62,7 +62,10 @@ def test_hero_pages_have_full_screen_hero_with_one_priority_image(site, rel):
 def test_families_and_products_keep_compact_opening(site, rel):
     out, _ = site
     h = html(out, rel)
-    assert 'class="page-head"' in h or '<article class="product">' in h
+    if rel.split("/", 1)[1] in B.FAMILY_3D:  # le categorie con la testata in 3D (test_pezzi3d.py) hanno la loro immagine d'apertura
+        assert 'class="page-head h3"' in h and h.count("data-h3=") == 1
+    else:
+        assert 'class="page-head"' in h or '<article class="product">' in h
     assert "hx-media" not in h and "a-hero" not in h and 'class="hx ' not in h
     assert h.count('fetchpriority="high"') <= 1  # al piu' la foto del prodotto, mai una foto d'apertura
 

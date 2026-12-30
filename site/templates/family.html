@@ -1,14 +1,24 @@
 {% extends "base.html" %}
-{% block head_extra %}<link rel="stylesheet" href="/static/css/cards.css">{% if filters.materials or filters.kinds %}<script src="/static/js/filters.js" defer></script>{% endif %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/cards.css">{% if hero3d %}<link rel="stylesheet" href="/static/css/hero3d.css"><script src="/static/js/hero3d.js" defer></script>{% endif %}{% if filters.materials or filters.kinds %}<script src="/static/js/filters.js" defer></script>{% endif %}{% endblock %}
 {% block main %}
-<section class="page-head">
+<section class="page-head{% if hero3d %} h3{% endif %}">
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/{{ lang }}/">{{ t('breadcrumb.home') }}</a> / <a href="/{{ lang }}/{{ line.slug }}/">{{ text(line.name) }}</a></nav>
     <p class="kicker">{{ t('family.kicker') }} · {{ family.products | length }} {{ t('home.products_count') }}</p>
     <h1>{{ text(family.name) }}</h1>
+    {% if hero3d %}<p class="h3-cta"><a class="btn btn-primary" href="#prodotti">{{ t('h3.products') }}</a></p>{% endif %}
   </div>
+  {% if hero3d %}
+  <div class="h3-panel" data-h3="{{ hero3d }}" data-mount="{{ t('q3.mount') }}" data-unmount="{{ t('q3.unmount') }}">
+    <div class="q3-stage">
+      <img src="/static/img/pezzi3d/{{ hero3d }}-hero-1280.webp" srcset="/static/img/pezzi3d/{{ hero3d }}-hero-640.webp 640w, /static/img/pezzi3d/{{ hero3d }}-hero-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" width="1280" height="880" alt="{{ text(hero3d_product.name) }}, {{ t('tour.label') }}" fetchpriority="high">
+      <canvas tabindex="0" role="application" aria-label="{{ t(hero3d ~ '.canvas') }}"></canvas>
+    </div>
+    <p class="h3-bar"><a href="/{{ lang }}/{{ line.slug }}/{{ family.slug }}/{{ hero3d_product.slug }}/">{{ text(hero3d_product.name) }}</a> <span>{{ t('tour.label') }}</span> <button type="button" class="q3-play">{{ t('q3.unmount') }}</button></p>
+  </div>
+  {% endif %}
 </section>
-<section class="wrap section">
+<section class="wrap section" id="prodotti">
   <h2 class="section-title">{{ t('family.products') }}</h2>
   {% if filters.materials or filters.kinds %}
   <div class="pfilter" role="group" aria-label="{{ t('filter.label') }}" data-pfilter data-total="{{ family.products | length }}" data-count="{{ t('filter.count') }}" data-none="{{ t('filter.none') }}">
@@ -38,7 +48,7 @@
     <li class="pcard"{% if filters.materials or filters.kinds %} data-m="{{ (p.materials or ['-']) | join(' ') }}" data-t="{{ p.articles | map(attribute='kind') | unique | join(' ') }}"{% endif %}>
       <div class="pcard-media{% if not ph %} is-page{% endif %}">
       {% if ph %}
-        <img src="{{ ph.src }}" srcset="{{ ph.srcset }}" sizes="{{ card_sizes }}" width="{{ ph.width }}" height="{{ ph.height }}" alt="{{ name }}"{% if loop.first %} fetchpriority="high"{% elif loop.index > eager_thumbs %} loading="lazy"{% endif %} decoding="async">
+        <img src="{{ ph.src }}" srcset="{{ ph.srcset }}" sizes="{{ card_sizes }}" width="{{ ph.width }}" height="{{ ph.height }}" alt="{{ name }}"{% if loop.first and not hero3d %} fetchpriority="high"{% elif loop.index > eager_thumbs %} loading="lazy"{% endif %} decoding="async">
       {% elif th %}
         <img src="{{ th.src }}"{% if th.srcset %} srcset="{{ th.srcset }}" sizes="{{ thumb_sizes }}"{% endif %}{% if th.width %} width="{{ th.width }}" height="{{ th.height }}"{% endif %} alt="{{ name }}"{% if loop.index > eager_thumbs %} loading="lazy"{% endif %} decoding="async">
       {% endif %}

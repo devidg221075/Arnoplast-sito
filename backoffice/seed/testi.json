@@ -507,8 +507,8 @@
   },
   {
    "id": "q3",
-   "name": "Copripalo Qubo in 3D",
-   "help": "Pulsanti, nomi dei pezzi e note del modello 3D nella scheda del Copripalo Qubo.",
+   "name": "Pezzi in 3D: pulsanti",
+   "help": "Titolo, pulsanti e messaggi comuni ai modelli 3D nelle schede prodotto e nelle testate di categoria.",
    "keys": [
     "q3.title",
     "q3.open",
@@ -520,22 +520,47 @@
     "q3.unmounted",
     "q3.progress",
     "q3.hint",
-    "q3.canvas",
-    "q3.alt",
+    "h3.products",
     "q3.error",
-    "q3.parts",
-    "q3.part.vite",
-    "q3.part.piastrina",
-    "q3.part.trasversale",
-    "q3.part.rondella2",
-    "q3.part.rete",
-    "q3.part.rondella1",
-    "q3.part.colmo",
-    "q3.part.copripalo",
-    "q3.part.inserto",
-    "q3.part.palo",
-    "q3.insert_note",
-    "q3.source_note"
+    "q3.parts"
+   ]
+  },
+  {
+   "id": "qubo",
+   "name": "Copripalo Qubo in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Copripalo Qubo.",
+   "keys": [
+    "qubo.canvas",
+    "qubo.alt",
+    "qubo.part.vite",
+    "qubo.part.piastrina",
+    "qubo.part.trasversale",
+    "qubo.part.rondella2",
+    "qubo.part.rete",
+    "qubo.part.rondella1",
+    "qubo.part.colmo",
+    "qubo.part.copripalo",
+    "qubo.part.inserto",
+    "qubo.part.palo",
+    "qubo.note",
+    "qubo.source"
+   ]
+  },
+  {
+   "id": "roma",
+   "name": "Placchetta Roma in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Placchetta Roma.",
+   "keys": [
+    "roma.canvas",
+    "roma.alt",
+    "roma.part.coperchio1",
+    "roma.part.rete1",
+    "roma.part.base1",
+    "roma.part.base2",
+    "roma.part.rete2",
+    "roma.part.coperchio2",
+    "roma.note",
+    "roma.source"
    ]
   },
   {
@@ -1211,11 +1236,15 @@
    "it": "Trascina per girarlo. Usa il cursore per montare e smontare i pezzi.",
    "en": "Drag to turn it. Use the slider to assemble the parts and take them apart."
   },
-  "q3.canvas": {
+  "h3.products": {
+   "it": "Vedi i prodotti",
+   "en": "See the products"
+  },
+  "qubo.canvas": {
    "it": "Modello 3D del Copripalo Qubo con la viteria. Le frecce lo girano.",
    "en": "3D model of the Qubo post cap with its fasteners. The arrow keys turn it."
   },
-  "q3.alt": {
+  "qubo.alt": {
    "it": "Copripalo Qubo smontato nei suoi pezzi, ricostruzione 3D",
    "en": "Qubo post cap taken apart, 3D reconstruction"
   },
@@ -1227,53 +1256,93 @@
    "it": "I pezzi",
    "en": "The parts"
   },
-  "q3.part.vite": {
+  "qubo.part.vite": {
    "it": "Vite",
    "en": "Bolt"
   },
-  "q3.part.piastrina": {
+  "qubo.part.piastrina": {
    "it": "Piastrina",
    "en": "Plate"
   },
-  "q3.part.trasversale": {
+  "qubo.part.trasversale": {
    "it": "Filo trasversale",
    "en": "Cross wire"
   },
-  "q3.part.rondella2": {
+  "qubo.part.rondella2": {
    "it": "Rondella superiore",
    "en": "Upper washer"
   },
-  "q3.part.rete": {
+  "qubo.part.rete": {
    "it": "Rete",
    "en": "Net"
   },
-  "q3.part.rondella1": {
+  "qubo.part.rondella1": {
    "it": "Rondella inferiore",
    "en": "Lower washer"
   },
-  "q3.part.colmo": {
+  "qubo.part.colmo": {
    "it": "Filo di colmo",
    "en": "Ridge wire"
   },
-  "q3.part.copripalo": {
+  "qubo.part.copripalo": {
    "it": "Copripalo Qubo",
    "en": "Qubo post cap"
   },
-  "q3.part.inserto": {
+  "qubo.part.inserto": {
    "it": "Inserto co-stampato",
    "en": "Moulded-in insert"
   },
-  "q3.part.palo": {
+  "qubo.part.palo": {
    "it": "Palo in cemento",
    "en": "Concrete post"
   },
-  "q3.insert_note": {
+  "qubo.note": {
    "it": "L'inserto è già dentro il copripalo: qui è separato solo per mostrarlo.",
    "en": "The insert is already inside the cap: it is shown separately here only to make it visible."
   },
-  "q3.source_note": {
+  "qubo.source": {
    "it": "Montaggio con viteria per rete piana. Ricostruzione dal disegno del catalogo, a scopo illustrativo.",
    "en": "Assembly with fasteners for flat nets. Reconstruction from the catalogue drawing, for illustration only."
+  },
+  "roma.canvas": {
+   "it": "Modello 3D della Placchetta Roma con le due reti. Le frecce lo girano.",
+   "en": "3D model of the Roma clip with the two nets. The arrow keys turn it."
+  },
+  "roma.alt": {
+   "it": "Placchetta Roma smontata nei suoi quattro pezzi, con le due reti da unire, ricostruzione 3D",
+   "en": "Roma clip taken apart into its four parts, with the two nets to be joined, 3D reconstruction"
+  },
+  "roma.part.coperchio1": {
+   "it": "Coperchio superiore",
+   "en": "Upper cover"
+  },
+  "roma.part.rete1": {
+   "it": "Prima rete",
+   "en": "First net"
+  },
+  "roma.part.base1": {
+   "it": "Base con le punte",
+   "en": "Spiked base"
+  },
+  "roma.part.base2": {
+   "it": "Base con i braccetti",
+   "en": "Base with side arms"
+  },
+  "roma.part.rete2": {
+   "it": "Seconda rete",
+   "en": "Second net"
+  },
+  "roma.part.coperchio2": {
+   "it": "Coperchio inferiore",
+   "en": "Lower cover"
+  },
+  "roma.note": {
+   "it": "Ogni coperchio stringe il bordo di una rete sulla sua base; poi le due metà si uniscono.",
+   "en": "Each cover presses the edge of one net onto its base; then the two halves join."
+  },
+  "roma.source": {
+   "it": "Ricostruzione dai disegni del catalogo, a scopo illustrativo.",
+   "en": "Reconstruction from the catalogue drawings, for illustration only."
   },
   "family.kicker": {
    "it": "Famiglia",
