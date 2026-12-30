@@ -3,6 +3,15 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.11.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Placchetta Roma in 3D",
+      "voci": [
+        "Nella scheda della Placchetta Roma si vede come lavora: ogni coperchio stringe il bordo di una rete sulla sua base, poi le due metà si uniscono. Si gira col dito o col mouse, in italiano e in inglese.",
+        "È una ricostruzione dai disegni del catalogo, indicata come tale."
+      ]
+    },
+    {
       "versione": "0.10.0",
       "data": "30 dicembre 2026",
       "titolo": "Copripalo Qubo in 3D",

@@ -2,6 +2,11 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.5 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Placchetta Roma in 3D»** nella pagina Testi (sito 0.11.0). Titolo, pulsanti e messaggi comuni ai modelli 3D stanno ora in **«Pezzi in 3D: pulsanti»**.
+
 ## 0.17.4 — 30 dicembre 2026
 
 ### Testi del sito

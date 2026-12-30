@@ -1,0 +1,32 @@
+{# Modello 3D nella scheda prodotto (PRODUCT_3D in build.py). Fermo: immagine dei pezzi smontati ed elenco; col pulsante
+   pezzo3d.js carica modelli3d.js e l'immagine lascia il posto al modello. L'altezza della scena e' fissa: nessuno spostamento. #}
+<section class="wrap q3" id="tre-d" aria-labelledby="q3-title" data-q3="{{ model3d }}" data-error="{{ t('q3.error') }}" data-busy="{{ t('q3.busy') }}" data-mount="{{ t('q3.mount') }}" data-unmount="{{ t('q3.unmount') }}" data-mounted="{{ t('q3.mounted') }}" data-unmounted="{{ t('q3.unmounted') }}">
+  <h2 id="q3-title">{{ t('q3.title') }}</h2>
+  <div class="q3-grid">
+    <div class="q3-view">
+      <div class="q3-stage">
+        <p class="q3-tag">{{ t('tour.label') }}</p>
+        <img class="q3-still" src="/static/img/pezzi3d/{{ model3d }}-900.webp" srcset="/static/img/pezzi3d/{{ model3d }}-450.webp 450w, /static/img/pezzi3d/{{ model3d }}-900.webp 900w" sizes="(min-width: 900px) 450px, 330px" width="900" height="1240" alt="{{ t(model3d ~ '.alt') }}" loading="lazy" decoding="async">
+        <canvas tabindex="0" role="application" aria-label="{{ t(model3d ~ '.canvas') }}"></canvas>
+        <div class="q3-labels" aria-hidden="true"></div>
+      </div>
+      <div class="q3-bar">
+        <button type="button" class="btn btn-primary q3-start">{{ t('q3.start') }}</button>
+        <p class="q3-msg" role="status"></p>
+        <button type="button" class="btn btn-primary q3-play">{{ t('q3.unmount') }}</button>
+        <label class="q3-range"><span>{{ t('q3.unmounted') }}</span><input type="range" min="0" max="100" value="0" aria-label="{{ t('q3.progress') }}"><span>{{ t('q3.mounted') }}</span></label>
+      </div>
+      <p class="q3-hint">{{ t('q3.hint') }}</p>
+    </div>
+    <div class="q3-side">
+      <h3>{{ t('q3.parts') }}</h3>
+      <ol class="q3-parts">
+      {% for id in parts3d %}
+        <li><button type="button" data-part="{{ id }}" data-n="{{ loop.index }}" aria-pressed="false"><b>{{ loop.index }}</b><span>{{ t(model3d ~ '.part.' ~ id) }}</span></button></li>
+      {% endfor %}
+      </ol>
+      <p class="q3-note">{{ t(model3d ~ '.note') }}</p>
+      <p class="q3-note">{{ t(model3d ~ '.source') }}</p>
+    </div>
+  </div>
+</section>

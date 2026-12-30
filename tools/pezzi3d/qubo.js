@@ -1,17 +1,13 @@
-// Copripalo Qubo che si gira e si smonta (scheda prodotto). Sorgente: `npm run build` in questa cartella scrive
-// site/static/js/qubo3d.js, che pezzo3d.js carica solo quando il visitatore lo chiede.
+// Copripalo Qubo con viteria per rete piana, dal disegno esploso e dal disegno quotato del catalogo.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, DirectionalLight, Group, Mesh, MeshStandardMaterial,
-  BufferGeometry, Float32BufferAttribute, LatheGeometry, CylinderGeometry, BoxGeometry, ExtrudeGeometry,
-  Shape, Path, Vector2, Vector3, CanvasTexture, RepeatWrapping, SRGBColorSpace, DoubleSide, PCFSoftShadowMap, NeutralToneMapping, Color,
+  Group, Mesh, MeshStandardMaterial, BufferGeometry, Float32BufferAttribute, LatheGeometry, CylinderGeometry, BoxGeometry, ExtrudeGeometry,
+  Shape, Path, Vector2, CanvasTexture, RepeatWrapping, SRGBColorSpace, DoubleSide,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { smooth } from './comune.js';
 
 // Unità: millimetri. Ingombro del copripalo dal disegno quotato del catalogo (120 x 115 x 160).
 // Il resto (viteria, scanalature, spessori) è stimato a occhio da disegno esploso e foto.
 const W = 120, D = 115, H = 160, EDGE = 114, P = 2.6;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // ---------- materiali
 const black = new MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.48, metalness: 0, side: DoubleSide });
@@ -164,121 +160,24 @@ function net() { // fili veri (prisma sottile), così la maglia resta nitida anc
   return m;
 }
 
-// ---------- scena
-function start(root, txt) {
-  const stage = root.querySelector('.q3-stage'), canvas = stage.querySelector('canvas'), labels = stage.querySelector('.q3-labels');
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
-  const scene = new Scene(), camera = new PerspectiveCamera(24, 1, 100, 8000);
-  const pm = new PMREMGenerator(renderer), room = new RoomEnvironment();
-  scene.environment = pm.fromScene(room, 0.03).texture; scene.environmentIntensity = 0.85; pm.dispose();
-  const sun = new DirectionalLight(0xffffff, 2.4); sun.position.set(-420, 760, 520); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
-  Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 420, bottom: -420, near: 100, far: 2200 }); scene.add(sun, sun.target);
-
+export default function qubo() {
   const pole = new Mesh(new BoxGeometry(80, 150, 75), concrete), cap = new Group();
   cap.add(new Mesh(capGeometry(), black));
   const dot = new Mesh(new CylinderGeometry(2.6, 2.6, 0.5, 24), concrete); // foro laterale visibile in foto
   dot.rotation.x = Math.PI / 2; dot.position.set(0, 13, D / 2 * (0.785 + 0.19 * 13 / EDGE) + 0.02); cap.add(dot);
   const w1 = wire(330), w2 = wire(330); w2.rotation.y = Math.PI / 2;
   // id, oggetto, quota da montato, spostamento da smontato, raggio per l'etichetta, [inizio, fine] del montaggio
-  const parts = [
+  const list = [
     ['palo', pole, 40, -205, 58, 0, 0.2], ['copripalo', cap, 0, 0, 78, 0, 0.2], ['inserto', insert(), 138, -172, 26, 0, 0.14],
     ['colmo', w1, 157.2, 46, 60, 0.16, 0.36], ['rondella1', new Mesh(washer(), rubber), 160, 80, 28, 0.28, 0.48], ['rete', net(), 166.6, 112, 118, 0.4, 0.6],
     ['rondella2', new Mesh(washer(), rubber), 167.2, 146, 28, 0.52, 0.72], ['trasversale', w2, 175.8, 174, 60, 0.64, 0.82], ['piastrina', plate(), 178.4, 200, 22, 0.74, 0.9],
     ['vite', bolt(), 181.4, 252, 14, 0.82, 1],
-  ].map(([id, obj, y, off, r, a, b]) => {
-    scene.add(obj);
-    const mats = [];
-    obj.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material = o.material.clone(); mats.push(o.material); } });
-    const btn = root.querySelector(`[data-part="${id}"]`), lab = document.createElement('span');
-    lab.className = 'q3-label'; lab.innerHTML = `<b>${btn.dataset.n}</b><i>${btn.dataset.short || btn.querySelector('span').textContent}</i>`; labels.append(lab);
-    return { id, obj, y, off, r, a, b, mats, btn, lab };
-  });
-
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const slider = root.querySelector('input[type=range]'), play = root.querySelector('.q3-play');
-  let t = 1, yaw = 0.72, pitch = 0.36, picked = null, queued = false, anim = 0, width = 0, height = 0;
-  const v = new Vector3(), right = new Vector3();
-
-  function draw() {
-    queued = false;
-    let lo = 1e9, hi = -1e9;
-    for (const p of parts) {
-      const k = smooth(p.a, p.b, t); p.k = k; p.obj.position.y = p.y + p.off * (1 - k);
-      p.obj.userData.bend?.(k);
-      lo = Math.min(lo, p.obj.position.y); hi = Math.max(hi, p.obj.position.y);
-    }
-    lo = parts[0].obj.position.y - 75; hi += 14;
-    // inquadratura: segue l'altezza del gruppo, senza tagliare i fili in larghezza
-    const tan = Math.tan(camera.fov * Math.PI / 360), mid = (lo + hi) / 2, half = (hi - lo) / 2 * Math.cos(pitch) + 62 * Math.sin(pitch) + 22;
-    const wide = width > 620 ? 175 : 152, dist = Math.max(half / tan, wide / (tan * camera.aspect)) + 90;
-    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, mid + Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist);
-    camera.lookAt(0, mid, 0); camera.updateMatrixWorld();
-    sun.position.set(-420, mid + 700, 520); sun.target.position.set(0, mid, 0); sun.target.updateMatrixWorld();
-    renderer.render(scene, camera);
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    for (const p of parts) {
-      const mid2 = p.id === 'copripalo' ? 70 : p.id === 'vite' ? 4 : 0, side = p.id === 'inserto' ? 26 : p.r;
-      v.set(0, p.obj.position.y + mid2, 0).addScaledVector(right, side).project(camera);
-      const open = p.id === 'copripalo' ? 1 : 1 - smooth(0, 0.55, p.k);
-      const px = (v.x + 1) / 2 * width;
-      let lx = px; // su schermi larghi: nomi in colonna, con una linea fino al pezzo
-      if (width > 560) { v.set(0, p.obj.position.y + mid2, 0).addScaledVector(right, 150).project(camera); lx = Math.max(px, (v.x + 1) / 2 * width); }
-      p.lab.style.setProperty('--len', `${Math.max(0, lx - px - 4).toFixed(1)}px`);
-      p.lab.style.transform = `translate(${lx.toFixed(1)}px,${((1 - v.y) / 2 * height).toFixed(1)}px) translateY(-50%)`;
-      p.lab.style.opacity = picked === p ? 1 : open * (t > 0.97 ? 0 : 1);
-      p.lab.classList.toggle('on', picked === p);
-    }
-  }
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-  let goal = 0;
-  const next = () => (anim ? 1 - goal : t > 0.5 ? 0 : 1); // cosa fa il pulsante adesso
-  function set(x) {
-    t = clamp(x); slider.value = Math.round(t * 100);
-    slider.setAttribute('aria-valuetext', t > 0.98 ? txt.mounted : t < 0.02 ? txt.unmounted : `${Math.round(t * 100)}%`);
-    play.textContent = next() ? txt.mount : txt.unmount; ask();
-  }
-  function go(to, ms = 3800) {
-    cancelAnimationFrame(anim); anim = 0; goal = to;
-    if (still.matches) return set(to);
-    const from = t, t0 = performance.now(), dur = Math.max(400, ms * Math.abs(to - from));
-    const step = (now) => {
-      const q = clamp((now - t0) / dur); anim = q < 1 ? requestAnimationFrame(step) : 0;
-      set(from + (to - from) * q);
-    };
-    anim = requestAnimationFrame(step);
-  }
-  play.addEventListener('click', () => go(next()));
-  slider.addEventListener('input', () => { cancelAnimationFrame(anim); anim = 0; set(slider.value / 100); });
-
-  function pick(p) {
-    picked = picked === p ? null : p;
-    for (const q of parts) { q.btn.setAttribute('aria-pressed', q === picked); for (const m of q.mats) { m.emissive = new Color(q === picked ? 0xe30613 : 0); m.emissiveIntensity = 0.55; } }
-    if (picked && t > 0.5 && !['palo', 'copripalo'].includes(picked.id)) go(0); else ask();
-  }
-  parts.forEach((p) => p.btn.addEventListener('click', () => pick(p)));
-
-  // rotazione: trascinamento; in verticale il dito scorre la pagina
-  let drag = null;
-  canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    yaw -= (e.clientX - drag[0]) * 0.009; if (e.pointerType === 'mouse') pitch = clamp(pitch + (e.clientY - drag[1]) * 0.006, 0.02, 1.3);
-    drag = [e.clientX, e.clientY]; ask();
-  });
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; });
-  canvas.addEventListener('keydown', (e) => {
-    const k = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
-    if (k) { e.preventDefault(); yaw += k[0]; pitch = clamp(pitch + k[1], 0.02, 1.3); ask(); }
-  });
-  new ResizeObserver(() => {
-    width = stage.clientWidth; height = stage.clientHeight; camera.aspect = width / height; camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(width, height, false); ask();
-  }).observe(stage);
-  set(0);
-  return { set, go, view: (y, p) => { yaw = y; pitch = p; ask(); } };
+  ];
+  return {
+    parts: list.map(([id, obj, y, off, r, a, b]) => ({
+      id, obj, r: id === 'inserto' ? 26 : r, mid: id === 'copripalo' ? 70 : id === 'vite' ? 4 : 0, always: id === 'copripalo', stay: ['palo', 'copripalo'].includes(id),
+      pose: (t) => { const k = smooth(a, b, t); return { k, y: y + off * (1 - k), z: 0 }; },
+    })),
+    yaw: 0.72, pitch: 0.36, tilt: 0, below: 75, above: 14, depth: 62, wide: [175, 152], column: 150,
+  };
 }
-
-window.arnoQubo3d = start;

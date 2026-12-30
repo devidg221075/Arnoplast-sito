@@ -253,8 +253,16 @@ LINE_TOURS = {"agricoltura": [
     ("palo", "palo", {"copripalo": (.6454, .5872, .44, .4), "ferma-teli-e-reti": (.4384, .3864, .0926, .2785),
                       "accessori-pet-e-ricambi": (.787, .5951, .7638, .3915)}),
 ]}
-# Schede prodotto con il modello 3D che si gira e si smonta (_qubo3d.html, tools/qubo3d): linea/famiglia/prodotto.
-PRODUCT_3D = {"agricoltura/copripalo/copripalo-qubo"}
+# Schede prodotto con il modello 3D che si gira e si smonta (_pezzo3d.html, tools/pezzi3d): modello per ogni
+# linea/famiglia/prodotto, e i pezzi di ogni modello nell'ordine dell'elenco (nomi in i18n: <modello>.part.<pezzo>).
+PRODUCT_3D = {
+    "agricoltura/copripalo/copripalo-qubo": "qubo",
+    "agricoltura/placchette/placchetta-roma": "roma",
+}
+PARTS_3D = {
+    "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
+    "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
+}
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 
 # Carosello dell'hero della home, in quest'ordine (la prima slide e' l'identita' della home e l'unica foto caricata
@@ -1203,7 +1211,8 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
                 mats_map = MATERIALS_EN if lang == "en" else MATERIALS
                 mats = ", ".join(mats_map.get(m, m) for m in prod.materials)
                 render("product.html", base / line.slug / fam.slug / prod.slug,
-                       model3d=f"{line.slug}/{fam.slug}/{prod.slug}" in PRODUCT_3D,
+                       model3d=(m3d := PRODUCT_3D.get(f"{line.slug}/{fam.slug}/{prod.slug}")),
+                       parts3d=PARTS_3D.get(m3d, ()),
                        line=line, family=fam, product=prod, title=text(prod.name, lang),
                        seo_title=_unique_title(seen_titles, text(prod.name, lang), text(fam.name, lang), text(line.name, lang),
                                                name_count[text(prod.name, lang)] > 1),

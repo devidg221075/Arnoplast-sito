@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head_extra %}<link rel="stylesheet" href="/static/css/product.css">{% if model3d %}<link rel="stylesheet" href="/static/css/qubo3d.css"><script src="/static/js/pezzo3d.js" defer></script>{% endif %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/product.css">{% if model3d %}<link rel="stylesheet" href="/static/css/pezzo3d.css"><script src="/static/js/pezzo3d.js" defer></script>{% endif %}{% endblock %}
 {% block main %}
 <article class="product">
   <div class="wrap product-top">
@@ -92,6 +92,6 @@
     <p class="no-articles">{{ t('product.no_articles') }}</p>
     {% endif %}
   </section>
-  {% if model3d %}{% include "_qubo3d.html" %}{% endif %}
+  {% if model3d %}{% include "_pezzo3d.html" %}{% endif %}
 </article>
 {% endblock %}

@@ -1,4 +1,4 @@
-/* Modello 3D nella scheda prodotto (_qubo3d.html). Senza JS restano immagine ed elenco. */
+/* Modello 3D nella scheda prodotto (_pezzo3d.html). Senza JS restano immagine ed elenco. */
 .q3 { padding-bottom: 64px; scroll-margin-top: 130px; }
 .q3 h2 { margin-top: 0; }
 .q3-grid { display: grid; gap: 24px; }
