@@ -39,6 +39,7 @@ GROUPS = [
     ("q3", "Pezzi in 3D: pulsanti", "Titolo, pulsanti e messaggi comuni ai modelli 3D nelle schede prodotto e nelle testate di categoria.", ("q3.", "h3.")),
     ("qubo", "Copripalo Qubo in 3D", "Nomi dei pezzi e note del modello 3D nella scheda del Copripalo Qubo.", ("qubo.",)),
     ("roma", "Placchetta Roma in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Placchetta Roma.", ("roma.",)),
+    ("morsa", "Clips Morsa 70 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Clips Morsa 70.", ("morsa.",)),
     ("reserved", "Area riservata", "Pagina di accesso e informazioni dell'area riservata.", ("rs.", "reserved.")),
     ("press", "Rassegna stampa e social", "Blocchi «Dicono di noi» e «Seguici».", ("press.", "so.")),
     ("footer", "Piè di pagina e menu", "Menu principale e piè di pagina.", ("footer.", "menu.", "site.")),

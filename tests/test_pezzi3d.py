@@ -23,7 +23,7 @@ def site(tmp_path_factory):
 def test_only_the_chosen_products_have_a_model(site):
     pages = {p.relative_to(site).as_posix() for p in site.rglob("*.html") if "data-q3=" in p.read_text(encoding="utf-8")}
     assert pages == {f"{lang}/{page}" for lang in ("it", "en") for page in PAGES.values()}
-    assert set(PAGES) == {"qubo", "roma"} == set(B.PARTS_3D)
+    assert set(PAGES) == {"qubo", "roma", "morsa"} == set(B.PARTS_3D)
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
@@ -39,10 +39,13 @@ def test_engine_is_not_loaded_with_the_page(site, lang, model):
 @pytest.mark.parametrize("model", sorted(PAGES))
 def test_list_and_engine_have_the_same_parts(site, model):
     src = (ROOT / "tools" / "pezzi3d" / f"{model}.js").read_text(encoding="utf-8")
-    src = src[src.index("const list = ["):src.index("  return {\n    parts:")]
+    if "const list = [" in src:
+        ids = re.findall(r"\['(\w+)', ", src[src.index("const list = ["):src.index("  return {\n    parts:")])
+    else:
+        ids = re.findall(r"\{ id: '(\w+)'", src)
     listed = re.findall(r'data-part="(\w+)"', (site / "it" / PAGES[model]).read_text(encoding="utf-8"))
     assert tuple(listed) == B.PARTS_3D[model]
-    assert sorted(listed) == sorted(re.findall(r"\['(\w+)', ", src))
+    assert sorted(listed) == sorted(ids)
 
 
 def test_engine_is_local_and_keeps_the_licence():

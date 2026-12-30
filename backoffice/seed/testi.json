@@ -564,6 +564,21 @@
    ]
   },
   {
+   "id": "morsa",
+   "name": "Clips Morsa 70 in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Clips Morsa 70.",
+   "keys": [
+    "morsa.canvas",
+    "morsa.alt",
+    "morsa.part.corda",
+    "morsa.part.clip",
+    "morsa.part.telo",
+    "morsa.part.vite",
+    "morsa.note",
+    "morsa.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1343,6 +1358,38 @@
   "roma.source": {
    "it": "Ricostruzione dai disegni del catalogo, a scopo illustrativo.",
    "en": "Reconstruction from the catalogue drawings, for illustration only."
+  },
+  "morsa.canvas": {
+   "it": "Modello 3D della Clips Morsa 70 con telo e corda. Le frecce lo girano.",
+   "en": "3D model of the Morsa 70 clip with sheet and cord. The arrow keys turn it."
+  },
+  "morsa.alt": {
+   "it": "Clips Morsa 70 aperta, con la vite, il telo da stringere e la corda elastica, ricostruzione 3D",
+   "en": "Morsa 70 clip open, with the screw, the sheet to be clamped and the elastic cord, 3D reconstruction"
+  },
+  "morsa.part.corda": {
+   "it": "Corda elastica",
+   "en": "Elastic cord"
+  },
+  "morsa.part.clip": {
+   "it": "Clip con gancio, pezzo unico",
+   "en": "Clip with hook, one piece"
+  },
+  "morsa.part.telo": {
+   "it": "Telo",
+   "en": "Sheet"
+  },
+  "morsa.part.vite": {
+   "it": "Vite autofilettante",
+   "en": "Self-tapping screw"
+  },
+  "morsa.note": {
+   "it": "Il telo entra tra le due piastre, la clip si richiude e la vite la stringe; poi il gancio si appende alla corda.",
+   "en": "The sheet goes between the two plates, the clip folds shut and the screw tightens it; then the hook hangs on the cord."
+  },
+  "morsa.source": {
+   "it": "Ricostruzione dai disegni e dalle foto del catalogo, a scopo illustrativo. Versione senza linguetta di tenuta.",
+   "en": "Reconstruction from the catalogue drawings and photos, for illustration only. Version without retaining tab."
   },
   "family.kicker": {
    "it": "Famiglia",

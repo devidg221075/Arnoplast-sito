@@ -258,12 +258,15 @@ LINE_TOURS = {"agricoltura": [
 PRODUCT_3D = {
     "agricoltura/copripalo/copripalo-qubo": "qubo",
     "agricoltura/placchette/placchetta-roma": "roma",
+    "agricoltura/ferma-teli-e-reti/clips-morsa-70": "morsa",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
-FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma"}
+FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
+             "agricoltura/ferma-teli-e-reti": "morsa"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
+    "morsa": ("corda", "clip", "telo", "vite"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 
