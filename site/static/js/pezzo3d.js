@@ -16,6 +16,7 @@
   function load() {
     if (busy || root.classList.contains('is-live')) return;
     busy = true; start.disabled = true; start.textContent = root.getAttribute('data-busy');
+    if (window.arno3d && window.arno3dModels && window.arno3dModels[root.getAttribute('data-q3')]) return run();
     var left = 2, list = [src, src.replace('modelli3d.js', 'modelli3d/' + root.getAttribute('data-q3') + '.js')].map(function (u) { // motore e pezzo, in quest'ordine
       var s = document.createElement('script');
       s.src = u; s.async = false;

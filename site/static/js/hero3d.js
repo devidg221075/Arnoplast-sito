@@ -13,6 +13,7 @@
   function load(intro) {
     if (busy) return;
     busy = true;
+    if (window.arno3d && window.arno3dModels && window.arno3dModels[root.getAttribute('data-h3')]) return run(intro);
     var left = 2;
     [src, src.replace('modelli3d.js', 'modelli3d/' + root.getAttribute('data-h3') + '.js')].forEach(function (u) { // motore e pezzo, in quest'ordine
       var s = document.createElement('script');
