@@ -140,6 +140,7 @@ STRINGS = {
         "q3.unmounted": "Smontato",
         "q3.progress": "Avanzamento del montaggio",
         "q3.hint": "Trascina per girarlo. Usa il cursore per montare e smontare i pezzi.",
+        "h3.products": "Vedi i prodotti",
         "qubo.canvas": "Modello 3D del Copripalo Qubo con la viteria. Le frecce lo girano.",
         "qubo.alt": "Copripalo Qubo smontato nei suoi pezzi, ricostruzione 3D",
         "q3.error": "Questo dispositivo non riesce a mostrare il modello 3D.",

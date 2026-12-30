@@ -259,6 +259,8 @@ PRODUCT_3D = {
     "agricoltura/copripalo/copripalo-qubo": "qubo",
     "agricoltura/placchette/placchetta-roma": "roma",
 }
+# Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
+FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -1195,7 +1197,10 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
                                  "parent": text(line.name, lang), "url": fam_url})
             names = ", ".join(text(p.name, lang) for p in fam.products[:3])
             photos = {p.slug: make_photo(p, out) for p in fam.products}
+            h3d = FAMILY_3D.get(f"{line.slug}/{fam.slug}")
+            h3d_prod = next((p for p in fam.products if h3d and PRODUCT_3D.get(f"{line.slug}/{fam.slug}/{p.slug}") == h3d), None)
             render("family.html", base / line.slug / fam.slug, line=line, family=fam, filters=family_filters(fam),
+                   hero3d=h3d, hero3d_product=h3d_prod,
                    title=text(fam.name, lang),
                    description=f"{text(fam.name, lang)} ({text(line.name, lang)}): " +
                                (f"{len(fam.products)} products, including {names}." if lang == "en" else

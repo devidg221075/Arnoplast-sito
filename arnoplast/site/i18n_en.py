@@ -143,6 +143,7 @@ EN = {
     "q3.unmounted": "Apart",
     "q3.progress": "Assembly progress",
     "q3.hint": "Drag to turn it. Use the slider to assemble the parts and take them apart.",
+    "h3.products": "See the products",
     "qubo.canvas": "3D model of the Qubo post cap with its fasteners. The arrow keys turn it.",
     "qubo.alt": "Qubo post cap taken apart, 3D reconstruction",
     "q3.error": "This device cannot show the 3D model.",

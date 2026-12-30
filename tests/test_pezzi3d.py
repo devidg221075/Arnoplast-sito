@@ -50,3 +50,21 @@ def test_engine_is_local_and_keeps_the_licence():
     assert "SPDX-License-Identifier: MIT" in js and "arno3d" in js
     assert set(re.findall(r"https?://[\w./]+", js)) <= {"http://www.w3.org/1999/xhtml"}
     assert len(js) < 650_000 and (STATIC / "js" / "pezzo3d.js").stat().st_size < 3_000
+
+
+def test_family_heroes(site):
+    pages = {p.relative_to(site / "it").as_posix() for p in (site / "it").rglob("*.html") if "data-h3=" in p.read_text(encoding="utf-8")}
+    assert pages == {f"{f}/index.html" for f in B.FAMILY_3D}
+    for fam, model in B.FAMILY_3D.items():
+        assert next(p for p, m in B.PRODUCT_3D.items() if m == model).startswith(fam + "/")
+        for lang in ("it", "en"):
+            h = (site / lang / fam / "index.html").read_text(encoding="utf-8")
+            assert f'src="/static/img/pezzi3d/{model}-hero-1280.webp"' in h and "modelli3d.js" not in h
+            assert 'href="#prodotti"' in h and 'id="prodotti"' in h and "data-part=" not in h
+        assert all((STATIC / "img" / "pezzi3d" / f"{model}-hero-{w}.webp").is_file() for w in (640, 1280))
+
+
+def test_family_hero_stays_still_with_reduced_motion():
+    js = (STATIC / "js" / "hero3d.js").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion: reduce" in js and "saveData" in js
+    assert "if (still.matches) return;" in (ROOT / "tools" / "pezzi3d" / "main.js").read_text(encoding="utf-8")

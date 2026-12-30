@@ -25,7 +25,9 @@ function start(build, root, txt) {
   for (const p of parts) {
     scene.add(p.obj); p.mats = [];
     p.obj.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material = o.material.clone(); p.mats.push(o.material); } });
-    p.btn = root.querySelector(`[data-part="${p.id}"]`); p.lab = document.createElement('span');
+    p.btn = root.querySelector(`[data-part="${p.id}"]`);
+    if (!p.btn) continue; // testata di categoria: solo il pezzo, senza elenco ne' etichette
+    p.lab = document.createElement('span');
     p.lab.className = 'q3-label'; p.lab.innerHTML = `<b>${p.btn.dataset.n}</b><i>${p.btn.querySelector('span').textContent}</i>`; labels.append(p.lab);
   }
 
@@ -53,6 +55,7 @@ function start(build, root, txt) {
     renderer.render(scene, camera);
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     for (const p of parts) {
+      if (!p.lab) continue;
       const at = p.obj.position;
       v.set(0, at.y + p.mid, at.z).addScaledVector(right, p.r).project(camera);
       const open = p.always ? 1 : 1 - smooth(0, 0.55, p.k);
@@ -69,8 +72,9 @@ function start(build, root, txt) {
   let goal = 0;
   const next = () => (anim ? 1 - goal : t > 0.5 ? 0 : 1); // cosa fa il pulsante adesso
   function set(x) {
-    t = clamp(x); slider.value = Math.round(t * 100);
-    slider.setAttribute('aria-valuetext', t > 0.98 ? txt.mounted : t < 0.02 ? txt.unmounted : `${Math.round(t * 100)}%`);
+    t = clamp(x);
+    if (slider) slider.value = Math.round(t * 100);
+    slider?.setAttribute('aria-valuetext', t > 0.98 ? txt.mounted : t < 0.02 ? txt.unmounted : `${Math.round(t * 100)}%`);
     play.textContent = next() ? txt.mount : txt.unmount; ask();
   }
   function go(to, ms = 3800) {
@@ -83,19 +87,32 @@ function start(build, root, txt) {
     };
     anim = requestAnimationFrame(step);
   }
+  function intro() { // testata: si apre, fa un giro e si richiude, in meno di 5 secondi
+    if (still.matches) return;
+    const t0 = performance.now(), y0 = yaw;
+    goal = 1;
+    const step = (now) => {
+      const s = (now - t0) / 1000;
+      anim = s < 4.7 ? requestAnimationFrame(step) : 0;
+      yaw = y0 - 2 * Math.PI * smooth(0.2, 4.7, s);
+      set(1 - smooth(0.2, 2, s) + smooth(2.7, 4.6, s));
+    };
+    cancelAnimationFrame(anim); anim = requestAnimationFrame(step);
+  }
   play.addEventListener('click', () => go(next()));
-  slider.addEventListener('input', () => { cancelAnimationFrame(anim); anim = 0; set(slider.value / 100); });
+  slider?.addEventListener('input', () => { cancelAnimationFrame(anim); anim = 0; set(slider.value / 100); });
 
   function pick(p) {
     picked = picked === p ? null : p;
     for (const q of parts) { q.btn.setAttribute('aria-pressed', q === picked); for (const m of q.mats) { m.emissive = new Color(q === picked ? 0xe30613 : 0); m.emissiveIntensity = 0.55; } }
     if (picked && t > 0.5 && !picked.stay) go(0); else ask();
   }
-  parts.forEach((p) => p.btn.addEventListener('click', () => pick(p)));
+  parts.forEach((p) => p.btn?.addEventListener('click', () => pick(p)));
 
   // rotazione: trascinamento; in verticale il dito scorre la pagina
   let drag = null;
-  canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!slider && anim) go(1); drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) return;
     yaw -= (e.clientX - drag[0]) * 0.009; if (e.pointerType === 'mouse') pitch = clamp(pitch + (e.clientY - drag[1]) * 0.006, 0.02, 1.3);
@@ -111,7 +128,7 @@ function start(build, root, txt) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(width, height, false); ask();
   }).observe(stage);
   set(0);
-  return { set, go, view: (y, p) => { yaw = y; pitch = p; ask(); } };
+  return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
 window.arno3d = (id, root, txt) => start({ qubo, roma }[id], root, txt);

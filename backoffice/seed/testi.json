@@ -508,7 +508,7 @@
   {
    "id": "q3",
    "name": "Pezzi in 3D: pulsanti",
-   "help": "Titolo, pulsanti e messaggi comuni ai modelli 3D nelle schede prodotto.",
+   "help": "Titolo, pulsanti e messaggi comuni ai modelli 3D nelle schede prodotto e nelle testate di categoria.",
    "keys": [
     "q3.title",
     "q3.open",
@@ -520,6 +520,7 @@
     "q3.unmounted",
     "q3.progress",
     "q3.hint",
+    "h3.products",
     "q3.error",
     "q3.parts"
    ]
@@ -1234,6 +1235,10 @@
   "q3.hint": {
    "it": "Trascina per girarlo. Usa il cursore per montare e smontare i pezzi.",
    "en": "Drag to turn it. Use the slider to assemble the parts and take them apart."
+  },
+  "h3.products": {
+   "it": "Vedi i prodotti",
+   "en": "See the products"
   },
   "qubo.canvas": {
    "it": "Modello 3D del Copripalo Qubo con la viteria. Le frecce lo girano.",

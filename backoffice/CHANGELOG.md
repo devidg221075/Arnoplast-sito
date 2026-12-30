@@ -5,7 +5,7 @@ Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compa
 ## 0.17.5 — 30 dicembre 2026
 
 ### Testi del sito
-- Nuovo gruppo **«Placchetta Roma in 3D»** nella pagina Testi (sito 0.11.0). Titolo, pulsanti e messaggi comuni ai modelli 3D stanno ora in **«Pezzi in 3D: pulsanti»**.
+- Nuovo gruppo **«Placchetta Roma in 3D»** nella pagina Testi (sito 0.11.0). Titolo, pulsanti e messaggi comuni ai modelli 3D stanno ora in **«Pezzi in 3D: pulsanti»**, insieme al pulsante delle testate di categoria.
 
 ## 0.17.4 — 30 dicembre 2026
 
