@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clamp, smooth } from './comune.js';
 import qubo from './qubo.js';
 import roma from './roma.js';
+import morsa from './morsa.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -131,4 +132,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma }[id], root, txt);
+window.arno3d = (id, root, txt) => start({ qubo, roma, morsa }[id], root, txt);

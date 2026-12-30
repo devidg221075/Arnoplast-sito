@@ -5,7 +5,7 @@
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/{{ lang }}/">{{ t('breadcrumb.home') }}</a> / <a href="/{{ lang }}/{{ line.slug }}/">{{ text(line.name) }}</a></nav>
     <p class="kicker">{{ t('family.kicker') }} · {{ family.products | length }} {{ t('home.products_count') }}</p>
-    <h1>{{ text(family.name) }}</h1>
+    <h1>{% if hero3d %}{{ text(family.name) | replace(" e ", " e\u00a0") }}{% else %}{{ text(family.name) }}{% endif %}</h1>
     {% if hero3d %}<p class="h3-cta"><a class="btn btn-primary" href="#prodotti">{{ t('h3.products') }}</a></p>{% endif %}
   </div>
   {% if hero3d %}

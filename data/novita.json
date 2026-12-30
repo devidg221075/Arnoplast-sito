@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.12.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Ferma teli e reti in 3D",
+      "voci": [
+        "La categoria Ferma teli e reti si apre con la Clips Morsa 70 in 3D: il telo entra tra le piastre, la clip si richiude, la vite la stringe e il gancio si appende alla corda elastica.",
+        "Lo stesso modello è nella scheda della Clips Morsa 70: si gira, si smonta e mostra i nomi dei pezzi, in italiano e in inglese.",
+        "È una ricostruzione dai disegni e dalle foto del catalogo, indicata come tale."
+      ]
+    },
+    {
       "versione": "0.11.0",
       "data": "30 dicembre 2026",
       "titolo": "Categorie con la testata in 3D",
