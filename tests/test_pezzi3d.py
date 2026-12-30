@@ -23,7 +23,7 @@ def site(tmp_path_factory):
 def test_only_the_chosen_products_have_a_model(site):
     pages = {p.relative_to(site).as_posix() for p in site.rglob("*.html") if "data-q3=" in p.read_text(encoding="utf-8")}
     assert pages == {f"{lang}/{page}" for lang in ("it", "en") for page in PAGES.values()}
-    assert set(PAGES) == {"qubo", "roma", "morsa", "moschettone", "barretta", "legatura", "copri"} == set(B.PARTS_3D)
+    assert set(PAGES) == {"qubo", "roma", "morsa", "moschettone", "barretta", "legatura", "copri", "sirio"} == set(B.PARTS_3D)
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])
@@ -53,6 +53,20 @@ def test_engine_is_local_and_keeps_the_licence():
     assert "SPDX-License-Identifier: MIT" in js and "arno3d" in js
     assert set(re.findall(r"https?://[\w./]+", js)) <= {"http://www.w3.org/1999/xhtml"}
     assert len(js) < 650_000 and (STATIC / "js" / "pezzo3d.js").stat().st_size < 3_000
+
+
+def test_every_model_has_its_own_small_file():
+    engine = (STATIC / "js" / "modelli3d.js").read_text(encoding="utf-8")
+    assert "arno3dModels." not in engine.replace("arno3dModels[", "")
+    assert {f.stem for f in (STATIC / "js" / "modelli3d").iterdir()} == set(PAGES)
+    for model in PAGES:
+        js = (STATIC / "js" / "modelli3d" / f"{model}.js").read_text(encoding="utf-8")
+        assert "arno3dModels" in js and "arno3dThree" in js and not re.search(r"https?://", js)
+        assert len(js) < 20_000  # solo il pezzo: three.js sta nel motore
+    used = set().union(*(re.findall(r"\w+", block) for f in (ROOT / "tools" / "pezzi3d").glob("*.js") if f.name != "main.js"
+                         for block in re.findall(r"import \{([^}]+)\} from 'three'", f.read_text(encoding="utf-8"))))
+    shared = re.findall(r"window\.arno3dThree=\{([^}]*)\}", engine)[0]
+    assert used == set(re.findall(r"(\w+):", shared))
 
 
 def test_family_heroes(site):

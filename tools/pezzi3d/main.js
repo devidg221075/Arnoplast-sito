@@ -1,17 +1,11 @@
 // Pezzi che si girano e si smontano nelle schede prodotto: scena, comandi ed etichette comuni a tutti i modelli.
-// `npm run build` in questa cartella scrive site/static/js/modelli3d.js, che pezzo3d.js carica solo quando il visitatore lo chiede.
+// `npm run build` in questa cartella scrive site/static/js/modelli3d.js (il motore) e modelli3d/<nome>.js (i pezzi), che pezzo3d.js carica
+// solo quando il visitatore lo chiede.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, DirectionalLight, Vector3, PCFSoftShadowMap, NeutralToneMapping, Color,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clamp, smooth } from './comune.js';
-import qubo from './qubo.js';
-import roma from './roma.js';
-import morsa from './morsa.js';
-import moschettone from './moschettone.js';
-import barretta from './barretta.js';
-import legatura from './legatura.js';
-import copri from './copri.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -62,7 +56,8 @@ function start(build, root, txt) {
     for (const p of parts) {
       if (!p.lab) continue;
       const at = p.obj.position;
-      if (p.at) v.set(p.at[0], at.y + p.mid, at.z + p.at[1]); else v.set(0, at.y + p.mid, at.z).addScaledVector(right, p.r); // at: punto preciso del pezzo (x, z)
+      const spot = typeof p.at === 'function' ? p.at(right) : p.at; // una funzione se il punto dipende da come e' girato il modello
+      if (spot) v.set(spot[0], at.y + p.mid, at.z + spot[1]); else v.set(0, at.y + p.mid, at.z).addScaledVector(right, p.r); // at: punto preciso del pezzo (x, z)
       v.project(camera);
       const open = p.always ? 1 : 1 - smooth(0, 0.55, p.k);
       const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height;
@@ -137,4 +132,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta, legatura, copri }[id], root, txt);
+window.arno3d = (id, root, txt) => start(window.arno3dModels[id], root, txt); // i modelli si registrano da soli: modelli3d/<nome>.js

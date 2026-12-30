@@ -1,4 +1,4 @@
-// Scheda prodotto con modello 3D: il motore (modelli3d.js) si scarica solo quando si tocca il pulsante.
+// Scheda prodotto con modello 3D: il motore (modelli3d.js) e il pezzo (modelli3d/<nome>.js) si scaricano solo quando si tocca il pulsante.
 // Senza JS, senza WebGL o senza rete restano l'immagine ferma e l'elenco dei pezzi.
 (function () {
   var root = document.querySelector('[data-q3]'), src = document.currentScript.src.replace('pezzo3d.js', 'modelli3d.js');
@@ -16,10 +16,14 @@
   function load() {
     if (busy || root.classList.contains('is-live')) return;
     busy = true; start.disabled = true; start.textContent = root.getAttribute('data-busy');
-    if (window.arno3d) return run();
-    var s = document.createElement('script');
-    s.src = src; s.onload = run; s.onerror = function () { s.remove(); fail(); };
-    document.head.appendChild(s);
+    var left = 2, list = [src, src.replace('modelli3d.js', 'modelli3d/' + root.getAttribute('data-q3') + '.js')].map(function (u) { // motore e pezzo, in quest'ordine
+      var s = document.createElement('script');
+      s.src = u; s.async = false;
+      s.onload = function () { if (!--left) run(); };
+      s.onerror = function () { list.forEach(function (x) { x.remove(); }); left = -1; fail(); };
+      return s;
+    });
+    list.forEach(function (s) { document.head.appendChild(s); });
   }
   start.addEventListener('click', load);
   var jump = document.querySelector('[data-q3-open]');

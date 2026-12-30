@@ -44,6 +44,7 @@ GROUPS = [
     ("barretta", "Barretta Sostegno 165 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Barretta Sostegno 165.", ("barretta.",)),
     ("legatura", "Gancio B2 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda del Gancio B2.", ("legatura.",)),
     ("copri", "Coprimorsetto in 3D", "Nomi dei pezzi e note del modello 3D nella scheda del Coprimorsetto.", ("copri.",)),
+    ("sirio", "Testina Sirio in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Testina Sirio.", ("sirio.",)),
     ("reserved", "Area riservata", "Pagina di accesso e informazioni dell'area riservata.", ("rs.", "reserved.")),
     ("press", "Rassegna stampa e social", "Blocchi «Dicono di noi» e «Seguici».", ("press.", "so.")),
     ("footer", "Piè di pagina e menu", "Menu principale e piè di pagina.", ("footer.", "menu.", "site.")),

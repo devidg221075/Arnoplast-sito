@@ -13,10 +13,12 @@
   function load(intro) {
     if (busy) return;
     busy = true;
-    if (window.arno3d) return run(intro);
-    var s = document.createElement('script');
-    s.src = src; s.onload = function () { run(intro); };
-    document.head.appendChild(s);
+    var left = 2;
+    [src, src.replace('modelli3d.js', 'modelli3d/' + root.getAttribute('data-h3') + '.js')].forEach(function (u) { // motore e pezzo, in quest'ordine
+      var s = document.createElement('script');
+      s.src = u; s.async = false; s.onload = function () { if (!--left) run(intro); };
+      document.head.appendChild(s);
+    });
   }
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   if (calm) { root.querySelector('img').addEventListener('click', function () { load(false); }); return; }
