@@ -677,6 +677,27 @@
    ]
   },
   {
+   "id": "disco",
+   "name": "Disco Widia in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Disco Widia.",
+   "keys": [
+    "disco.canvas",
+    "disco.alt",
+    "disco.part.dente",
+    "disco.part.riporti",
+    "disco.part.corpo",
+    "disco.note",
+    "disco.source",
+    "disco.title",
+    "disco.mount",
+    "disco.unmount",
+    "disco.mounted",
+    "disco.unmounted",
+    "disco.progress",
+    "disco.hint"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1712,6 +1733,62 @@
   "bobina.hint": {
    "it": "Trascina per girarla. Usa il cursore per srotolare e riavvolgere il filo.",
    "en": "Drag to turn it. Use the slider to unwind and rewind the line."
+  },
+  "disco.canvas": {
+   "it": "Modello 3D del Disco Widia da 255 mm con 36 denti. Le frecce lo girano.",
+   "en": "3D model of the 255 mm Widia disc with 36 teeth. The arrow keys turn it."
+  },
+  "disco.alt": {
+   "it": "Disco Widia con i riporti dei denti staccati e un dente ingrandito, ricostruzione 3D",
+   "en": "Widia disc with the tooth tips set apart and one tooth enlarged, 3D reconstruction"
+  },
+  "disco.part.dente": {
+   "it": "Dente, ingrandito",
+   "en": "Tooth, enlarged"
+  },
+  "disco.part.riporti": {
+   "it": "Riporti in widia",
+   "en": "Widia tips"
+  },
+  "disco.part.corpo": {
+   "it": "Corpo del disco",
+   "en": "Disc body"
+  },
+  "disco.note": {
+   "it": "Disco da 255 × 1,8 mm con 36 denti. I riporti sono fissati al disco: qui si staccano solo per farli vedere.",
+   "en": "255 × 1.8 mm disc with 36 teeth. The tips are fixed to the disc: here they come apart only to show them."
+  },
+  "disco.source": {
+   "it": "Ricostruzione dalle misure e dalle foto del catalogo, a scopo illustrativo. La forma dei denti è semplificata.",
+   "en": "Reconstruction from the sizes and photos in the catalogue, for illustration only. The shape of the teeth is simplified."
+  },
+  "disco.title": {
+   "it": "Com'è fatto",
+   "en": "How it is made"
+  },
+  "disco.mount": {
+   "it": "Ricomponi",
+   "en": "Put back"
+  },
+  "disco.unmount": {
+   "it": "Mostra i denti",
+   "en": "Show the teeth"
+  },
+  "disco.mounted": {
+   "it": "Intero",
+   "en": "Whole"
+  },
+  "disco.unmounted": {
+   "it": "Separato",
+   "en": "Apart"
+  },
+  "disco.progress": {
+   "it": "Avanzamento della ricomposizione",
+   "en": "Reassembly progress"
+  },
+  "disco.hint": {
+   "it": "Trascina per girarlo. Usa il cursore per staccare e rimettere i riporti.",
+   "en": "Drag to turn it. Use the slider to set the tips apart and put them back."
   },
   "family.kicker": {
    "it": "Famiglia",

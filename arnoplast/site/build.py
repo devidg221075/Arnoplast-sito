@@ -265,6 +265,7 @@ PRODUCT_3D = {
     "agricoltura/accessori-pet-e-ricambi/coprimorsetto": "copri",
     "garden/testine/testina-batti-e-vai-sirio-coppa-folle": "sirio",
     "garden/filo-nylon/filo-super-professionale-highlander": "bobina",
+    "garden/lame/disco-widia-tungsteno": "disco",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
 FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
@@ -273,7 +274,8 @@ FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
              "agricoltura/sistemi-di-legatura": "legatura",
              "agricoltura/accessori-pet-e-ricambi": "copri",
              "garden/testine": "sirio",
-             "garden/filo-nylon": "bobina"}
+             "garden/filo-nylon": "bobina",
+             "garden/lame": "disco"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -284,6 +286,7 @@ PARTS_3D = {
     "copri": ("corda", "morsetto", "copri"),
     "sirio": ("inferiore", "boccole", "rocchetto", "filo", "molla", "superiore", "rondella"),
     "bobina": ("tondo", "quadro", "bobina", "filo"),
+    "disco": ("dente", "riporti", "corpo"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 
