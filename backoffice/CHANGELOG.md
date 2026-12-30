@@ -2,6 +2,36 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.19 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Martino Light in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.25.0), in italiano e in inglese.
+
+## 0.17.18 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Parastinco in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.24.0), in italiano e in inglese.
+
+## 0.17.17 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Espositore da banco in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.23.0), in italiano e in inglese.
+
+## 0.17.16 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Scatola Kit Inserti in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.22.0), in italiano e in inglese.
+
+## 0.17.15 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Visiera Fusion in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.21.0), in italiano e in inglese.
+
+## 0.17.14 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Piastrina a 2 Punte in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.20.0), in italiano e in inglese.
+
 ## 0.17.13 — 30 dicembre 2026
 
 ### Testi del sito

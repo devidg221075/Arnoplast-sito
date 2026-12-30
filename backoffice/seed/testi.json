@@ -698,6 +698,117 @@
    ]
   },
   {
+   "id": "piastrina",
+   "name": "Piastrina a 2 Punte in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Piastrina a 2 Punte.",
+   "keys": [
+    "piastrina.canvas",
+    "piastrina.alt",
+    "piastrina.part.sedi",
+    "piastrina.part.punte",
+    "piastrina.part.rete",
+    "piastrina.note",
+    "piastrina.source",
+    "piastrina.title",
+    "piastrina.mount",
+    "piastrina.unmount",
+    "piastrina.mounted",
+    "piastrina.unmounted",
+    "piastrina.progress",
+    "piastrina.hint"
+   ]
+  },
+  {
+   "id": "fusion",
+   "name": "Visiera Fusion in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Visiera Fusion.",
+   "keys": [
+    "fusion.canvas",
+    "fusion.alt",
+    "fusion.part.calotta",
+    "fusion.part.bardatura",
+    "fusion.part.fascia",
+    "fusion.part.schermo",
+    "fusion.part.rete",
+    "fusion.note",
+    "fusion.source"
+   ]
+  },
+  {
+   "id": "kit",
+   "name": "Scatola Kit Inserti in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Scatola Kit Inserti.",
+   "keys": [
+    "kit.canvas",
+    "kit.alt",
+    "kit.part.maschio",
+    "kit.part.femmina",
+    "kit.part.inserti",
+    "kit.part.scatola",
+    "kit.note",
+    "kit.source",
+    "kit.title",
+    "kit.mount",
+    "kit.unmount",
+    "kit.mounted",
+    "kit.unmounted",
+    "kit.progress",
+    "kit.hint"
+   ]
+  },
+  {
+   "id": "espositore",
+   "name": "Espositore da banco in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda dell'espositore da banco.",
+   "keys": [
+    "espositore.canvas",
+    "espositore.alt",
+    "espositore.part.insegna",
+    "espositore.part.matasse",
+    "espositore.part.ganci",
+    "espositore.part.telaio",
+    "espositore.note",
+    "espositore.source"
+   ]
+  },
+  {
+   "id": "parastinco",
+   "name": "Parastinco in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Parastinco.",
+   "keys": [
+    "parastinco.canvas",
+    "parastinco.alt",
+    "parastinco.part.cinghie",
+    "parastinco.part.fibbie",
+    "parastinco.part.guscio",
+    "parastinco.note",
+    "parastinco.source",
+    "parastinco.title",
+    "parastinco.mount",
+    "parastinco.unmount",
+    "parastinco.mounted",
+    "parastinco.unmounted",
+    "parastinco.progress",
+    "parastinco.hint"
+   ]
+  },
+  {
+   "id": "martino",
+   "name": "Martino Light in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Martino Light.",
+   "keys": [
+    "martino.canvas",
+    "martino.alt",
+    "martino.part.pettini",
+    "martino.part.testa",
+    "martino.part.tubo",
+    "martino.part.bloccaggio",
+    "martino.part.asta",
+    "martino.note",
+    "martino.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1789,6 +1900,282 @@
   "disco.hint": {
    "it": "Trascina per girarlo. Usa il cursore per staccare e rimettere i riporti.",
    "en": "Drag to turn it. Use the slider to set the tips apart and put them back."
+  },
+  "piastrina.canvas": {
+   "it": "Modello 3D della Piastrina a 2 Punte che si chiude sulla rete. Le frecce la girano.",
+   "en": "3D model of the 2-point plate closing on the net. The arrow keys turn it."
+  },
+  "piastrina.alt": {
+   "it": "Piastrina a 2 Punte aperta sopra il bordo della rete, ricostruzione 3D",
+   "en": "2-point plate open above the edge of the net, 3D reconstruction"
+  },
+  "piastrina.part.sedi": {
+   "it": "Metà con le sedi",
+   "en": "Half with the seats"
+  },
+  "piastrina.part.punte": {
+   "it": "Metà con le due punte",
+   "en": "Half with the two points"
+  },
+  "piastrina.part.rete": {
+   "it": "Rete o telo",
+   "en": "Net or sheet"
+  },
+  "piastrina.note": {
+   "it": "Un pezzo solo in polipropilene, 53 × 40 mm: si piega in cima e le due punte attraversano la rete ed entrano nelle sedi.",
+   "en": "One single polypropylene piece, 53 × 40 mm: it folds at the top and the two points go through the net into the seats."
+  },
+  "piastrina.source": {
+   "it": "Ricostruzione dalle foto del catalogo, a scopo illustrativo. Spessori e parte interna sono stimati.",
+   "en": "Reconstruction from the photos in the catalogue, for illustration only. Thicknesses and the inside are estimated."
+  },
+  "piastrina.title": {
+   "it": "Come si chiude",
+   "en": "How it closes"
+  },
+  "piastrina.mount": {
+   "it": "Chiudi",
+   "en": "Close"
+  },
+  "piastrina.unmount": {
+   "it": "Apri",
+   "en": "Open"
+  },
+  "piastrina.mounted": {
+   "it": "Chiusa",
+   "en": "Closed"
+  },
+  "piastrina.unmounted": {
+   "it": "Aperta",
+   "en": "Open"
+  },
+  "piastrina.progress": {
+   "it": "Avanzamento della chiusura",
+   "en": "Closing progress"
+  },
+  "piastrina.hint": {
+   "it": "Trascina per girarla. Usa il cursore per aprirla e chiuderla.",
+   "en": "Drag to turn it. Use the slider to open and close it."
+  },
+  "fusion.canvas": {
+   "it": "Modello 3D della Visiera Protettiva Fusion smontata nei suoi pezzi. Le frecce la girano.",
+   "en": "3D model of the Fusion protective visor taken apart. The arrow keys turn it."
+  },
+  "fusion.alt": {
+   "it": "Visiera Protettiva Fusion con i pezzi separati, ricostruzione 3D",
+   "en": "Fusion protective visor with its parts set apart, 3D reconstruction"
+  },
+  "fusion.part.calotta": {
+   "it": "Calotta",
+   "en": "Crown"
+  },
+  "fusion.part.bardatura": {
+   "it": "Bardatura regolabile",
+   "en": "Adjustable harness"
+  },
+  "fusion.part.fascia": {
+   "it": "Fascia frontale",
+   "en": "Front band"
+  },
+  "fusion.part.schermo": {
+   "it": "Schermo in policarbonato",
+   "en": "Polycarbonate shield"
+  },
+  "fusion.part.rete": {
+   "it": "Mascherina in rete metallica",
+   "en": "Metal mesh mask"
+  },
+  "fusion.note": {
+   "it": "Il modello mostra la versione professionale, con la calotta verde.",
+   "en": "The model shows the professional version, with the green crown."
+  },
+  "fusion.source": {
+   "it": "Ricostruzione dalle foto del catalogo, a scopo illustrativo. Misure e agganci sono semplificati.",
+   "en": "Reconstruction from the photos in the catalogue, for illustration only. Sizes and fastenings are simplified."
+  },
+  "kit.canvas": {
+   "it": "Modello 3D della Scatola Kit Inserti con i pezzi che escono dagli scomparti. Le frecce la girano.",
+   "en": "3D model of the insert kit box with the pieces rising from the compartments. The arrow keys turn it."
+  },
+  "kit.alt": {
+   "it": "Scatola Kit Inserti aperta, con un inserto maschio e uno femmina ingranditi, ricostruzione 3D",
+   "en": "Open insert kit box, with one male and one female insert enlarged, 3D reconstruction"
+  },
+  "kit.part.maschio": {
+   "it": "Inserto maschio, ingrandito",
+   "en": "Male insert, enlarged"
+  },
+  "kit.part.femmina": {
+   "it": "Inserto femmina, ingrandito",
+   "en": "Female insert, enlarged"
+  },
+  "kit.part.inserti": {
+   "it": "Inserti da 24 mm",
+   "en": "24 mm inserts"
+  },
+  "kit.part.scatola": {
+   "it": "Scatola a scomparti",
+   "en": "Compartment box"
+  },
+  "kit.note": {
+   "it": "Il modello mostra la scatola da 54 pezzi. Le filettature disponibili sono nella scheda Inserti Maschio & Femmina per Testine.",
+   "en": "The model shows the 54-piece box. The available threads are listed on the page of the male and female inserts for heads."
+  },
+  "kit.source": {
+   "it": "Ricostruzione dalle foto del catalogo, a scopo illustrativo. Forma degli inserti e disposizione negli scomparti sono indicative.",
+   "en": "Reconstruction from the photos in the catalogue, for illustration only. The shape of the inserts and their place in the compartments are indicative."
+  },
+  "kit.title": {
+   "it": "Cosa contiene",
+   "en": "What is inside"
+  },
+  "kit.mount": {
+   "it": "Riponi",
+   "en": "Put back"
+  },
+  "kit.unmount": {
+   "it": "Tira fuori",
+   "en": "Take out"
+  },
+  "kit.mounted": {
+   "it": "Riposti",
+   "en": "Put away"
+  },
+  "kit.unmounted": {
+   "it": "Fuori",
+   "en": "Out"
+  },
+  "kit.progress": {
+   "it": "Avanzamento",
+   "en": "Progress"
+  },
+  "kit.hint": {
+   "it": "Trascina per girarla. Usa il cursore per tirare fuori e riporre gli inserti.",
+   "en": "Drag to turn it. Use the slider to take the inserts out and put them back."
+  },
+  "espositore.canvas": {
+   "it": "Modello 3D dell’espositore da banco a 4 ganci con le matasse di filo. Le frecce lo girano.",
+   "en": "3D model of the 4-hook counter display with the line coils. The arrow keys turn it."
+  },
+  "espositore.alt": {
+   "it": "Espositore da banco a 4 ganci con le matasse di filo sfilate, ricostruzione 3D",
+   "en": "4-hook counter display with the line coils taken off, 3D reconstruction"
+  },
+  "espositore.part.insegna": {
+   "it": "Insegna",
+   "en": "Sign"
+  },
+  "espositore.part.matasse": {
+   "it": "Matasse di filo nylon",
+   "en": "Nylon line coils"
+  },
+  "espositore.part.ganci": {
+   "it": "Quattro ganci",
+   "en": "Four hooks"
+  },
+  "espositore.part.telaio": {
+   "it": "Telaio in filo metallico",
+   "en": "Metal wire frame"
+  },
+  "espositore.note": {
+   "it": "Espositore da banco a 4 ganci, 40 × 20 × 54 cm. Nel modello è allestito con le matasse di filo, come nella foto del catalogo.",
+   "en": "4-hook counter display, 40 × 20 × 54 cm. In the model it holds line coils, as in the catalogue photo."
+  },
+  "espositore.source": {
+   "it": "Ricostruzione dalle misure e dalle foto del catalogo, a scopo illustrativo. Il numero di confezioni per gancio è indicativo.",
+   "en": "Reconstruction from the sizes and photos in the catalogue, for illustration only. The number of packs per hook is indicative."
+  },
+  "parastinco.canvas": {
+   "it": "Modello 3D del Parastinco con le tre cinghie che si aprono. Le frecce lo girano.",
+   "en": "3D model of the shin guard with its three straps opening. The arrow keys turn it."
+  },
+  "parastinco.alt": {
+   "it": "Parastinco visto da dietro con le cinghie aperte, ricostruzione 3D",
+   "en": "Shin guard seen from behind with the straps open, 3D reconstruction"
+  },
+  "parastinco.part.cinghie": {
+   "it": "Tre cinghie",
+   "en": "Three straps"
+  },
+  "parastinco.part.fibbie": {
+   "it": "Fibbie a scatto",
+   "en": "Snap buckles"
+  },
+  "parastinco.part.guscio": {
+   "it": "Guscio in nylon",
+   "en": "Nylon shell"
+  },
+  "parastinco.note": {
+   "it": "Le tre cinghie si chiudono dietro la gamba. Protegge dagli urti di pietre o piccoli oggetti lanciati dal decespugliatore.",
+   "en": "The three straps close behind the leg. It protects against stones or small objects thrown by the brushcutter."
+  },
+  "parastinco.source": {
+   "it": "Ricostruzione dalle foto del catalogo, a scopo illustrativo. Le misure sono stimate.",
+   "en": "Reconstruction from the photos in the catalogue, for illustration only. Sizes are estimated."
+  },
+  "parastinco.title": {
+   "it": "Come si indossa",
+   "en": "How to wear it"
+  },
+  "parastinco.mount": {
+   "it": "Chiudi",
+   "en": "Close"
+  },
+  "parastinco.unmount": {
+   "it": "Apri",
+   "en": "Open"
+  },
+  "parastinco.mounted": {
+   "it": "Chiuso",
+   "en": "Closed"
+  },
+  "parastinco.unmounted": {
+   "it": "Aperto",
+   "en": "Open"
+  },
+  "parastinco.progress": {
+   "it": "Avanzamento della chiusura",
+   "en": "Closing progress"
+  },
+  "parastinco.hint": {
+   "it": "Trascina per girarlo. Usa il cursore per aprire e chiudere le cinghie.",
+   "en": "Drag to turn it. Use the slider to open and close the straps."
+  },
+  "martino.canvas": {
+   "it": "Modello 3D della testa del Martino Light con i due pettini. Le frecce la girano.",
+   "en": "3D model of the Martino Light head with its two combs. The arrow keys turn it."
+  },
+  "martino.alt": {
+   "it": "Testa del Martino Light con i pettini e l’attacco dell’asta separati, ricostruzione 3D",
+   "en": "Martino Light head with the combs and the pole joint set apart, 3D reconstruction"
+  },
+  "martino.part.pettini": {
+   "it": "Pettini in plastica morbida",
+   "en": "Soft plastic combs"
+  },
+  "martino.part.testa": {
+   "it": "Testa",
+   "en": "Head"
+  },
+  "martino.part.tubo": {
+   "it": "Tubo interno in carbonio",
+   "en": "Inner carbon tube"
+  },
+  "martino.part.bloccaggio": {
+   "it": "Bloccaggio rapido",
+   "en": "Quick lock"
+  },
+  "martino.part.asta": {
+   "it": "Asta telescopica",
+   "en": "Telescopic pole"
+  },
+  "martino.note": {
+   "it": "Si vede solo la parte alta: l’asta è accorciata. Intero, il Martino Light va da 2,13 a 3,10 m; motore, interruttore e maniglia sono in basso.",
+   "en": "Only the top part is shown: the pole is shortened. The whole Martino Light goes from 2.13 to 3.10 m; motor, switch and handle are at the bottom."
+  },
+  "martino.source": {
+   "it": "Ricostruzione dalle foto e dal disegno del catalogo, a scopo illustrativo. Le misure della testa sono stimate.",
+   "en": "Reconstruction from the photos and drawing in the catalogue, for illustration only. The sizes of the head are estimated."
   },
   "family.kicker": {
    "it": "Famiglia",

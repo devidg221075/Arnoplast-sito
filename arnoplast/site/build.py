@@ -266,6 +266,12 @@ PRODUCT_3D = {
     "garden/testine/testina-batti-e-vai-sirio-coppa-folle": "sirio",
     "garden/filo-nylon/filo-super-professionale-highlander": "bobina",
     "garden/lame/disco-widia-tungsteno": "disco",
+    "garden/ancoraggi/piastrina-a-2-punte": "piastrina",
+    "garden/visiere/visiera-protettiva-fusion": "fusion",
+    "garden/accessori/scatola-kit-inserti-per-testine-arno-plast": "kit",
+    "garden/espositori/espositori": "espositore",
+    "garden/abbigliamento/parastinco": "parastinco",
+    "olive/agevolatori-e-macchine/martino-light": "martino",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
 FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
@@ -275,7 +281,13 @@ FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
              "agricoltura/accessori-pet-e-ricambi": "copri",
              "garden/testine": "sirio",
              "garden/filo-nylon": "bobina",
-             "garden/lame": "disco"}
+             "garden/lame": "disco",
+             "garden/ancoraggi": "piastrina",
+             "garden/visiere": "fusion",
+             "garden/accessori": "kit",
+             "garden/espositori": "espositore",
+             "garden/abbigliamento": "parastinco",
+             "olive/agevolatori-e-macchine": "martino"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -287,6 +299,12 @@ PARTS_3D = {
     "sirio": ("inferiore", "boccole", "rocchetto", "filo", "molla", "superiore", "rondella"),
     "bobina": ("tondo", "quadro", "bobina", "filo"),
     "disco": ("dente", "riporti", "corpo"),
+    "piastrina": ("sedi", "punte", "rete"),
+    "fusion": ("calotta", "bardatura", "fascia", "schermo", "rete"),
+    "kit": ("maschio", "femmina", "inserti", "scatola"),
+    "espositore": ("insegna", "matasse", "ganci", "telaio"),
+    "parastinco": ("cinghie", "fibbie", "guscio"),
+    "martino": ("pettini", "testa", "tubo", "bloccaggio", "asta"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 
