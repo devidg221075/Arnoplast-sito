@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.17.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Testine in 3D",
+      "voci": [
+        "La categoria Testine di Garden si apre con la Batti e Vai Sirio in 3D: si smonta nei suoi pezzi di ricambio, si richiude con lo scatto a baionetta e alla fine esce il filo.",
+        "Lo stesso modello è nella scheda della testina: si gira, si smonta e mostra i nomi dei ricambi, in italiano e in inglese.",
+        "I modelli 3D ora si scaricano uno alla volta: ogni pagina carica solo il suo, quindi aggiungerne altri non rallenta le pagine."
+      ]
+    },
+    {
       "versione": "0.16.0",
       "data": "30 dicembre 2026",
       "titolo": "Accessori e ricambi in 3D",

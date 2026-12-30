@@ -263,13 +263,15 @@ PRODUCT_3D = {
     "agricoltura/ancoraggi-ganci-e-chiodi/barretta-sostegno-165": "barretta",
     "agricoltura/sistemi-di-legatura/gancio-b1-b2": "legatura",
     "agricoltura/accessori-pet-e-ricambi/coprimorsetto": "copri",
+    "garden/testine/testina-batti-e-vai-sirio-coppa-folle": "sirio",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
 FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
              "agricoltura/ferma-teli-e-reti": "morsa", "agricoltura/moschettoni-e-tiranti": "moschettone",
              "agricoltura/ancoraggi-ganci-e-chiodi": "barretta",
              "agricoltura/sistemi-di-legatura": "legatura",
-             "agricoltura/accessori-pet-e-ricambi": "copri"}
+             "agricoltura/accessori-pet-e-ricambi": "copri",
+             "garden/testine": "sirio"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -278,6 +280,7 @@ PARTS_3D = {
     "barretta": ("fili", "barretta", "dadi", "cavallotto", "palo"),
     "legatura": ("fusto", "filo", "gancio"),
     "copri": ("corda", "morsetto", "copri"),
+    "sirio": ("inferiore", "boccole", "rocchetto", "filo", "molla", "superiore", "rondella"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 

@@ -637,6 +637,24 @@
    ]
   },
   {
+   "id": "sirio",
+   "name": "Testina Sirio in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Testina Sirio.",
+   "keys": [
+    "sirio.canvas",
+    "sirio.alt",
+    "sirio.part.inferiore",
+    "sirio.part.boccole",
+    "sirio.part.rocchetto",
+    "sirio.part.filo",
+    "sirio.part.molla",
+    "sirio.part.superiore",
+    "sirio.part.rondella",
+    "sirio.note",
+    "sirio.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1568,6 +1586,50 @@
   "copri.source": {
    "it": "Ricostruzione dal disegno quotato del catalogo, a scopo illustrativo. Morsetto e corda sono proporzionati sulla foto.",
    "en": "Reconstruction from the dimensioned drawing in the catalogue, for illustration only. Clamp and rope are proportioned from the photo."
+  },
+  "sirio.canvas": {
+   "it": "Modello 3D della testina Batti e Vai Sirio, con il pomello in alto e il filo che esce dai lati. Le frecce la girano.",
+   "en": "3D model of the Batti e Vai Sirio head, knob facing up and line coming out of the sides. The arrow keys turn it."
+  },
+  "sirio.alt": {
+   "it": "Testina Batti e Vai Sirio smontata: semigusci, boccole, rocchetto con il filo, molla e rondella, ricostruzione 3D",
+   "en": "Batti e Vai Sirio head taken apart: half-shells, bushes, coil with line, spring and washer, 3D reconstruction"
+  },
+  "sirio.part.inferiore": {
+   "it": "Semiguscio inferiore",
+   "en": "Lower half-shell"
+  },
+  "sirio.part.boccole": {
+   "it": "Boccole",
+   "en": "Bushes"
+  },
+  "sirio.part.rocchetto": {
+   "it": "Rocchetto con coppa folle",
+   "en": "Coil with idle cup"
+  },
+  "sirio.part.filo": {
+   "it": "Filo",
+   "en": "Line"
+  },
+  "sirio.part.molla": {
+   "it": "Molla",
+   "en": "Spring"
+  },
+  "sirio.part.superiore": {
+   "it": "Semiguscio superiore",
+   "en": "Upper half-shell"
+  },
+  "sirio.part.rondella": {
+   "it": "Rondella di riduzione",
+   "en": "Reducing washer"
+  },
+  "sirio.note": {
+   "it": "Il rocchetto si appoggia sulla molla e il semiguscio inferiore si chiude con l’innesto a baionetta. Il pomello è montato sulla coppa folle. Qui la testina è capovolta, con il pomello in alto.",
+   "en": "The coil rests on the spring and the lower half-shell closes with the bayonet coupling. The knob is mounted on the idle cup. The head is shown upside down here, with the knob facing up."
+  },
+  "sirio.source": {
+   "it": "Ricostruzione dall’esploso e dalle foto del catalogo, a scopo illustrativo. Le parti interne sono semplificate.",
+   "en": "Reconstruction from the exploded drawing and photos in the catalogue, for illustration only. Internal parts are simplified."
   },
   "family.kicker": {
    "it": "Famiglia",
