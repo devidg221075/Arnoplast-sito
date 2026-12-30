@@ -655,6 +655,28 @@
    ]
   },
   {
+   "id": "bobina",
+   "name": "Bobina Highlander in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Bobina Highlander.",
+   "keys": [
+    "bobina.canvas",
+    "bobina.alt",
+    "bobina.part.tondo",
+    "bobina.part.quadro",
+    "bobina.part.bobina",
+    "bobina.part.filo",
+    "bobina.note",
+    "bobina.source",
+    "bobina.title",
+    "bobina.mount",
+    "bobina.unmount",
+    "bobina.mounted",
+    "bobina.unmounted",
+    "bobina.progress",
+    "bobina.hint"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1630,6 +1652,66 @@
   "sirio.source": {
    "it": "Ricostruzione dall’esploso e dalle foto del catalogo, a scopo illustrativo. Le parti interne sono semplificate.",
    "en": "Reconstruction from the exploded drawing and photos in the catalogue, for illustration only. Internal parts are simplified."
+  },
+  "bobina.canvas": {
+   "it": "Modello 3D della bobina industriale di filo Highlander. Le frecce la girano.",
+   "en": "3D model of the industrial reel of Highlander line. The arrow keys turn it."
+  },
+  "bobina.alt": {
+   "it": "Bobina di filo Highlander srotolata in parte, con le sezioni tonda e quadra ingrandite, ricostruzione 3D",
+   "en": "Reel of Highlander line partly unwound, with the round and square sections enlarged, 3D reconstruction"
+  },
+  "bobina.part.tondo": {
+   "it": "Sezione tonda, ingrandita",
+   "en": "Round section, enlarged"
+  },
+  "bobina.part.quadro": {
+   "it": "Sezione quadra, ingrandita",
+   "en": "Square section, enlarged"
+  },
+  "bobina.part.bobina": {
+   "it": "Bobina",
+   "en": "Reel"
+  },
+  "bobina.part.filo": {
+   "it": "Filo Highlander",
+   "en": "Highlander line"
+  },
+  "bobina.note": {
+   "it": "Il filo Highlander è disponibile in sezione tonda e quadra. La bobina industriale è fornibile con qualsiasi sezione.",
+   "en": "Highlander line is available in round and square section. The industrial reel is supplied in all sections."
+  },
+  "bobina.source": {
+   "it": "Ricostruzione dalle foto del catalogo, a scopo illustrativo. Le proporzioni sono indicative e le sezioni sono molto ingrandite.",
+   "en": "Reconstruction from the photos in the catalogue, for illustration only. Proportions are indicative and the sections are greatly enlarged."
+  },
+  "bobina.title": {
+   "it": "Com'è fatto",
+   "en": "How it is made"
+  },
+  "bobina.mount": {
+   "it": "Riavvolgi",
+   "en": "Rewind"
+  },
+  "bobina.unmount": {
+   "it": "Srotola",
+   "en": "Unwind"
+  },
+  "bobina.mounted": {
+   "it": "Avvolto",
+   "en": "Wound"
+  },
+  "bobina.unmounted": {
+   "it": "Srotolato",
+   "en": "Unwound"
+  },
+  "bobina.progress": {
+   "it": "Avanzamento dell'avvolgimento",
+   "en": "Winding progress"
+  },
+  "bobina.hint": {
+   "it": "Trascina per girarla. Usa il cursore per srotolare e riavvolgere il filo.",
+   "en": "Drag to turn it. Use the slider to unwind and rewind the line."
   },
   "family.kicker": {
    "it": "Famiglia",

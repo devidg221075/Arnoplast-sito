@@ -1,7 +1,7 @@
 {# Modello 3D nella scheda prodotto (PRODUCT_3D in build.py). Fermo: immagine dei pezzi smontati ed elenco; col pulsante
    pezzo3d.js carica modelli3d.js e l'immagine lascia il posto al modello. L'altezza della scena e' fissa: nessuno spostamento. #}
-<section class="wrap q3" id="tre-d" aria-labelledby="q3-title" data-q3="{{ model3d }}" data-error="{{ t('q3.error') }}" data-busy="{{ t('q3.busy') }}" data-mount="{{ t('q3.mount') }}" data-unmount="{{ t('q3.unmount') }}" data-mounted="{{ t('q3.mounted') }}" data-unmounted="{{ t('q3.unmounted') }}">
-  <h2 id="q3-title">{{ t('q3.title') }}</h2>
+<section class="wrap q3" id="tre-d" aria-labelledby="q3-title" data-q3="{{ model3d }}" data-error="{{ t('q3.error') }}" data-busy="{{ t('q3.busy') }}" data-mount="{{ t3(model3d, 'mount') }}" data-unmount="{{ t3(model3d, 'unmount') }}" data-mounted="{{ t3(model3d, 'mounted') }}" data-unmounted="{{ t3(model3d, 'unmounted') }}">
+  <h2 id="q3-title">{{ t3(model3d, 'title') }}</h2>
   <div class="q3-grid">
     <div class="q3-view">
       <div class="q3-stage">
@@ -13,10 +13,10 @@
       <div class="q3-bar">
         <button type="button" class="btn btn-primary q3-start">{{ t('q3.start') }}</button>
         <p class="q3-msg" role="status"></p>
-        <button type="button" class="btn btn-primary q3-play">{{ t('q3.unmount') }}</button>
-        <label class="q3-range"><span>{{ t('q3.unmounted') }}</span><input type="range" min="0" max="100" value="0" aria-label="{{ t('q3.progress') }}"><span>{{ t('q3.mounted') }}</span></label>
+        <button type="button" class="btn btn-primary q3-play">{{ t3(model3d, 'unmount') }}</button>
+        <label class="q3-range"><span>{{ t3(model3d, 'unmounted') }}</span><input type="range" min="0" max="100" value="0" aria-label="{{ t3(model3d, 'progress') }}"><span>{{ t3(model3d, 'mounted') }}</span></label>
       </div>
-      <p class="q3-hint">{{ t('q3.hint') }}</p>
+      <p class="q3-hint">{{ t3(model3d, 'hint') }}</p>
     </div>
     <div class="q3-side">
       <h3>{{ t('q3.parts') }}</h3>

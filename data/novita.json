@@ -3,6 +3,15 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.18.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Filo nylon in 3D",
+      "voci": [
+        "La categoria Filo nylon di Garden si apre con la bobina Highlander in 3D: si srotola, mostra ingrandite le sezioni tonda e quadra, poi si riavvolge.",
+        "Lo stesso modello è nella scheda del Filo Super Professionale Highlander, in italiano e in inglese, con i pulsanti Srotola e Riavvolgi."
+      ]
+    },
+    {
       "versione": "0.17.0",
       "data": "30 dicembre 2026",
       "titolo": "Testine in 3D",
