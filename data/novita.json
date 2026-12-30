@@ -3,6 +3,15 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.19.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Lame in 3D",
+      "voci": [
+        "La categoria Lame di Garden si apre con il Disco Widia in 3D: i 36 riporti si staccano, un dente si vede ingrandito, poi il disco si ricompone girando.",
+        "Lo stesso modello è nella scheda Disco Widia & Tungsteno, in italiano e in inglese, con i pulsanti Mostra i denti e Ricomponi."
+      ]
+    },
+    {
       "versione": "0.18.0",
       "data": "30 dicembre 2026",
       "titolo": "Filo nylon in 3D",

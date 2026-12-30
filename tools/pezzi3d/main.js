@@ -95,7 +95,7 @@ function start(build, root, txt) {
     const step = (now) => {
       const s = (now - t0) / 1000;
       anim = s < 4.7 ? requestAnimationFrame(step) : 0;
-      yaw = y0 - 2 * Math.PI * smooth(0.2, 4.7, s);
+      const w = smooth(0.2, 4.7, s); yaw = y0 - (model.swing ? model.swing * Math.sin(Math.PI * w) : 2 * Math.PI * w); // swing: va e torna, per i pezzi piatti che di taglio sparirebbero
       set(1 - smooth(0.2, 2, s) + smooth(2.7, 4.6, s));
     };
     cancelAnimationFrame(anim); anim = requestAnimationFrame(step);
