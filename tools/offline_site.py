@@ -35,7 +35,7 @@ def local(target: str, out: Path, here: Path) -> str:
     return rel + (sep + frag if sep else "")
 
 
-def bundle(lang: str) -> str:
+def bundle() -> str:
     """quote.js + search.js + main.js in un solo script classico (niente moduli sotto file://)."""
     parts = []
     for name in ("quote.js", "search.js", "main.js"):
@@ -60,13 +60,13 @@ def main(out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     build(out=out)
-    lang = "it"
-    index = json.loads((out / lang / "search-index.json").read_text(encoding="utf-8"))
-    for e in index:
-        e["url"] = local(e["url"], out, out)
-    (out / lang / "search-index.js").write_text(
-        "window.ARNO_SEARCH_INDEX = " + json.dumps(index, ensure_ascii=False) + ";\n", encoding="utf-8")
-    (out / "static" / "js" / "bundle.js").write_text(bundle(lang), encoding="utf-8")
+    for lang in ("it", "en"):
+        index = json.loads((out / lang / "search-index.json").read_text(encoding="utf-8"))
+        for e in index:
+            e["url"] = local(e["url"], out, out)
+        (out / lang / "search-index.js").write_text(
+            "window.ARNO_SEARCH_INDEX = " + json.dumps(index, ensure_ascii=False) + ";\n", encoding="utf-8")
+    (out / "static" / "js" / "bundle.js").write_text(bundle(), encoding="utf-8")
     for css in (out / "static" / "css").glob("*.css"):
         t = css.read_text(encoding="utf-8")
         css.write_text(CSS_URL.sub(lambda m: f"url({local(m.group(2), out, css.parent)})", t), encoding="utf-8")
@@ -75,7 +75,9 @@ def main(out: Path) -> None:
         here = page.parent
         h = page.read_text(encoding="utf-8")
         root = os.path.relpath(out, here).replace(os.sep, "/") + "/"
-        assert module in h, page
+        lang = page.relative_to(out).parts[0]
+        # le pagine di solo rimando (radice, indirizzi vecchi) non hanno script
+        assert module in h or 'http-equiv="refresh"' in h, page
         h = h.replace(module, f'<script>window.ARNO_ROOT = "{root}";</script>'
                               f'<script src="{root}{lang}/search-index.js" defer></script>'
                               f'<script src="{root}static/js/bundle.js" defer></script>')
@@ -88,8 +90,8 @@ def main(out: Path) -> None:
         page.write_text(h, encoding="utf-8")
     (out / "index.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>ARNOplast</title>'
-        f'<meta http-equiv="refresh" content="0; url={lang}/index.html">'
-        f'<a href="{lang}/index.html">Apri il sito</a>\n', encoding="utf-8")
+        '<meta http-equiv="refresh" content="0; url=it/index.html">'
+        '<a href="it/index.html">Apri il sito</a>\n', encoding="utf-8")
     for f in ("_redirects", "_headers", "robots.txt", "sitemap.xml"):
         (out / f).unlink(missing_ok=True)
     shutil.make_archive(str(out), "zip", out.parent, out.name)

@@ -249,7 +249,7 @@ LINE_TOURS = {"agricoltura": [
     ("impianto", "impianto", {}),
     ("filare", "filare", {"sistemi-di-legatura": (.7145, .5998, .6066, .4072),
                           "ancoraggi-ganci-e-chiodi": (.788, .7818, .7824, .5297)}),
-    ("rete", "rete", {"placchette": (.629, .3829, .5215, .2812), "moschettoni-e-tiranti": (.633, .6624, .5311, .4693)}),
+    ("rete", "rete", {"placchette": (.629, .3829, .5215, .2812), "moschettoni-e-tiranti": (.6315, .479, .5265, .347)}),
     ("palo", "palo", {"copripalo": (.6454, .5872, .44, .4), "ferma-teli-e-reti": (.4384, .3864, .0926, .2785),
                       "accessori-pet-e-ricambi": (.787, .5951, .7638, .3915)}),
 ]}
