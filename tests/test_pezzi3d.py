@@ -23,7 +23,7 @@ def site(tmp_path_factory):
 def test_only_the_chosen_products_have_a_model(site):
     pages = {p.relative_to(site).as_posix() for p in site.rglob("*.html") if "data-q3=" in p.read_text(encoding="utf-8")}
     assert pages == {f"{lang}/{page}" for lang in ("it", "en") for page in PAGES.values()}
-    assert set(PAGES) == {"qubo", "roma", "morsa", "moschettone"} == set(B.PARTS_3D)
+    assert set(PAGES) == {"qubo", "roma", "morsa", "moschettone", "barretta"} == set(B.PARTS_3D)
 
 
 @pytest.mark.parametrize("lang", ["it", "en"])

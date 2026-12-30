@@ -9,6 +9,7 @@ import qubo from './qubo.js';
 import roma from './roma.js';
 import morsa from './morsa.js';
 import moschettone from './moschettone.js';
+import barretta from './barretta.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -59,13 +60,14 @@ function start(build, root, txt) {
     for (const p of parts) {
       if (!p.lab) continue;
       const at = p.obj.position;
-      v.set(0, at.y + p.mid, at.z).addScaledVector(right, p.r).project(camera);
+      if (p.at) v.set(p.at[0], at.y + p.mid, at.z + p.at[1]); else v.set(0, at.y + p.mid, at.z).addScaledVector(right, p.r); // at: punto preciso del pezzo (x, z)
+      v.project(camera);
       const open = p.always ? 1 : 1 - smooth(0, 0.55, p.k);
-      const px = (v.x + 1) / 2 * width;
+      const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height;
       let lx = px; // su schermi larghi: nomi in colonna, con una linea fino al pezzo
       if (width > 560) { v.set(0, at.y + p.mid, at.z).addScaledVector(right, model.column).project(camera); lx = Math.max(px, (v.x + 1) / 2 * width); }
       p.lab.style.setProperty('--len', `${Math.max(0, lx - px - 4).toFixed(1)}px`);
-      p.lab.style.transform = `translate(${lx.toFixed(1)}px,${((1 - v.y) / 2 * height).toFixed(1)}px) translateY(-50%)`;
+      p.lab.style.transform = `translate(${lx.toFixed(1)}px,${py.toFixed(1)}px) translateY(-50%)`;
       p.lab.style.opacity = picked === p ? 1 : open * (t > 0.97 ? 0 : 1);
       p.lab.classList.toggle('on', picked === p);
     }
@@ -133,4 +135,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone }[id], root, txt);
+window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta }[id], root, txt);

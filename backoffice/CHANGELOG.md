@@ -2,6 +2,11 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.8 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Barretta Sostegno 165 in 3D»** nella pagina Testi: nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.14.0), in italiano e in inglese.
+
 ## 0.17.7 — 30 dicembre 2026
 
 ### Testi del sito

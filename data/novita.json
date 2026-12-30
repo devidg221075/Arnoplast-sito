@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.14.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Ancoraggi, ganci e chiodi in 3D",
+      "voci": [
+        "La categoria Ancoraggi, ganci e chiodi si apre con la Barretta Sostegno 165 in 3D: la barretta si appoggia al palo, il cavallotto la fissa con due dadi e i due fili entrano nei ganci.",
+        "Lo stesso modello è nella scheda della Barretta Sostegno 165: si gira, si smonta e mostra i nomi dei pezzi, in italiano e in inglese.",
+        "È una ricostruzione dal disegno e dalle foto del catalogo, indicata come tale."
+      ]
+    },
+    {
       "versione": "0.13.0",
       "data": "30 dicembre 2026",
       "titolo": "Moschettoni e tiranti in 3D",
