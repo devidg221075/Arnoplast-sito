@@ -138,6 +138,7 @@ final class Dashboard
             'listino.scaricato' => 'Listino scaricato: ' . (string) $a['detail'],
             'listino.caricato' => 'Listino caricato: ' . (string) $a['detail'],
             'video.aggiunto' => 'Video aggiunto: ' . (string) $a['detail'],
+            'menu.salvato' => 'Menu del sito modificato (bozza)',
             'utente.ruolo' => 'Ruolo cambiato per ' . $t . ' (' . (string) $a['detail'] . ')',
             default => trim(str_replace('.', ' ', (string) $a['action']) . ' ' . $t),
         };

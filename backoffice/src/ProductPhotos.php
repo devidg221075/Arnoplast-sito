@@ -64,14 +64,11 @@ final class ProductPhotos
     }
 
     /**
-     * Salva una foto caricata dal modulo. Restituisce l'errore, o null se è andata bene.
+     * Immagine caricata da un modulo, controllata, raddrizzata e ridotta. Restituisce il messaggio d'errore se non va bene.
      * @param array<string,mixed> $f voce di $_FILES
      */
-    public static function save(string $line, string $slug, array $f, ?int $userId): ?string
+    public static function readUpload(array $f, int $minSide, int $maxSide): \GdImage|string
     {
-        if (!self::valid($line, $slug)) {
-            return 'Prodotto non valido.';
-        }
         $uploaded = defined('BACKOFFICE_TESTING') || is_uploaded_file((string) ($f['tmp_name'] ?? ''));
         if (($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return 'Scegli una foto da caricare.';
@@ -92,8 +89,8 @@ final class ProductPhotos
             return 'Deve essere un file JPG, PNG o WebP.';
         }
         [$w, $h] = [(int) $info[0], (int) $info[1]];
-        if (max($w, $h) < self::MIN_SIDE) {
-            return 'La foto è troppo piccola (almeno ' . self::MIN_SIDE . ' pixel sul lato lungo).';
+        if (max($w, $h) < $minSide) {
+            return 'La foto è troppo piccola (almeno ' . $minSide . ' pixel sul lato lungo).';
         }
         if ($w * $h > self::MAX_PIXELS) {
             return 'La foto ha troppi pixel: riducila prima di caricarla.';
@@ -114,12 +111,28 @@ final class ProductPhotos
                 [$w, $h] = [imagesx($im), imagesy($im)];
             }
         }
-        $scale = min(1.0, self::MAX_SIDE / max($w, $h));
+        $scale = min(1.0, $maxSide / max($w, $h));
         if ($scale < 1.0) {
             $im = imagescale($im, max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale)), IMG_BICUBIC) ?: $im;
         }
         imagealphablending($im, false);
         imagesavealpha($im, true);
+        return $im;
+    }
+
+    /**
+     * Salva una foto caricata dal modulo. Restituisce l'errore, o null se è andata bene.
+     * @param array<string,mixed> $f voce di $_FILES
+     */
+    public static function save(string $line, string $slug, array $f, ?int $userId): ?string
+    {
+        if (!self::valid($line, $slug)) {
+            return 'Prodotto non valido.';
+        }
+        $im = self::readUpload($f, self::MIN_SIDE, self::MAX_SIDE);
+        if (is_string($im)) {
+            return $im;
+        }
         $dir = self::dir() . '/' . $line;
         if (!is_dir($dir) && !@mkdir($dir, 0750, true)) {
             return 'Non riesco a salvare la foto sul server (cartella var non scrivibile).';

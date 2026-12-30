@@ -55,3 +55,15 @@ body > svg[hidden] { display: block; position: absolute; width: 0; height: 0; ov
 .phead h2 { margin: 0; }
 td.pth { width: 72px; padding: 6px 8px; }
 .pthumb.huge { width: 160px; height: 160px; }
+.table-scroll { overflow-x: auto; }
+.menu-table input { margin: 0; }
+.menu-table input.pos { width: 64px; }
+.menu-table input[type="file"] { width: 210px; max-width: 210px; margin-top: 6px; padding: 4px; border: 0; font-size: 12px; }
+.menu-table input[type="checkbox"] { width: 18px; height: 18px; }
+.menu-table td:nth-child(4), .menu-table td:nth-child(5) { min-width: 170px; }
+.menu-table td:nth-child(3) { min-width: 130px; }
+.mthumb.photo { object-fit: cover; }
+.menu-table label.inline { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; margin: 4px 0 0; }
+.menu-table tr.off td:nth-child(3), .menu-table tr.off .mthumb { opacity: .45; }
+.mthumb { display: block; width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: radial-gradient(circle at 50% 38%, #6c6c76, #2e2e34 80%); }
+.mthumb.none { display: flex; align-items: center; justify-content: center; color: #fff; }

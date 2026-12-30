@@ -2,6 +2,15 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.18.0 — 30 dicembre 2026
+
+### Menu del sito (nuova sezione)
+- Nuova voce **«Menu»**: le categorie che si aprono sotto «Prodotti» (sito 0.26.0). Per ognuna si cambiano l'ordine, la visibilità, il nome breve in italiano e in inglese e la **miniatura** (JPG, PNG o WebP; si può tornare a quella di serie).
+- Le modifiche restano in bozza e vanno sul sito con «Pubblica», come le altre. Una categoria nascosta sparisce solo dal menu. Può usarla anche il ruolo Redattore.
+
+### Testi del sito
+- La voce «Cataloghi e download» del menu si chiama ora **«Download»** (in inglese «Downloads»): si cambia in Testi, «Piè di pagina e menu».
+
 ## 0.17.19 — 30 dicembre 2026
 
 ### Testi del sito

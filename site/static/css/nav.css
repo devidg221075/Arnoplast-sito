@@ -21,13 +21,24 @@
 .sub a { padding: 10px 0; font-size: .88rem; letter-spacing: .04em; text-transform: none; font-weight: 600; }
 .js .sub { display: none; }
 .js .has-sub.open > .sub { display: block; }
+/* Prodotti: linee con le categorie e la loro miniatura (due colonne sul telefono, pannello largo su desktop). */
+.mega { border: 0; padding: 0 0 8px; }
+.mg + .mg { margin-top: 14px; }
+.sub .mg-t { padding: 10px 0; border-bottom: 2px solid var(--accent); font-size: .92rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--white); }
+.mg ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+.mg li a { padding: 5px 0; gap: 10px; min-height: 58px; font-size: .84rem; line-height: 1.25; letter-spacing: 0; white-space: normal; overflow-wrap: break-word; }
+.mg-i { flex: none; width: 48px; height: 48px; padding: 3px; border-radius: 8px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #6c6c76, #2e2e34 80%); }
+.mg-i img { width: 100%; height: 100%; object-fit: contain; border-radius: 5px; transition: transform .25s var(--e); }
+.mg li a:hover img { transform: scale(1.08); }
+.sub .mg li a[aria-current]::before { content: none; }
+.mg li a[aria-current] .mg-i { box-shadow: 0 0 0 2px var(--red); }
 /* Voce attiva: la pagina (aria-current="page") o la sezione (aria-current="true", e il genitore del sottomenu). */
 .menu a[aria-current], .has-sub.is-active > .menu-btn { color: var(--white); }
 .menu > li > a[aria-current], .has-sub.is-active > .menu-btn { box-shadow: inset 3px 0 var(--red); padding-left: 12px; }
 .sub a[aria-current]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .menu .quote-count { display: inline-block; min-width: 1.6em; padding: 0 .4em; margin-left: 4px; border-radius: 999px; background: var(--red); color: var(--white); text-align: center; }
 .nav-aside { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0 20px; border-top: 1px solid #222227; }
-.lang { display: flex; align-items: center; font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
+.lang { display: flex; white-space: nowrap; align-items: center; font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
 .lang li + li::before { content: "|"; color: #5c5c63; margin: 0 4px; }
 .lang a, .reserved-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; color: #a9a9b1; text-decoration: none; }
 .lang a:hover, .reserved-link:hover { color: var(--white); }
@@ -82,8 +93,30 @@
   .sub a { padding: 10px 16px; color: #e4e4e7; }
   .sub a:hover, .sub a:focus-visible { background: #222227; color: var(--white); }
   .sub a:focus-visible { outline-offset: -3px; }
+  .menu > .wide { position: static; }
+  .wide > .sub.mega { left: 0; right: 0; padding: 26px 0 30px; max-height: calc(100vh - var(--hdr) - var(--nav)); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid #2a2a30; }
+  .mg-in { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 36px; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
+  .mg + .mg { margin: 0; }
+  .sub .mg-t { padding: 0 0 10px; }
+  .sub .mg-t:hover, .sub .mg-t:focus-visible { background: none; }
+  .mg ul { margin: 12px -6px 0; gap: 4px 10px; }
+  .mg li a { padding: 6px; gap: 12px; border-radius: 10px; font-size: .88rem; }
+  .mg-i { width: 60px; height: 60px; }
+  .solo ul { grid-template-columns: minmax(0, 1fr); }
+  .solo li a { flex-direction: column; align-items: stretch; }
+  .solo .mg-i { width: 100%; height: auto; aspect-ratio: 1; padding: 10px; }
   .has-sub.open > .sub, html:not(.js) .has-sub:focus-within > .sub { display: block; animation: pop .16s var(--e); }
   .nav-aside { padding: 0; border: 0; gap: 20px; }
+}
+/* Portatili piccoli: otto voci piu' lingua e area riservata su una riga sola, miniature piu' compatte. */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .menu, .js .menu { gap: clamp(14px, calc(14px + (100vw - 1024px) * .065), 28px); }
+  .menu > li > a, .menu-btn { font-size: .72rem; letter-spacing: .03em; }
+  .nav-aside { gap: 10px; }
+  .reserved-link { white-space: nowrap; letter-spacing: 0; }
+  .mg-in { gap: 26px; }
+  .mg li a { font-size: .82rem; gap: 9px; }
+  .mg-i { width: 48px; height: 48px; }
 }
 @media (min-width: 1024px) and (hover: hover) {
   .has-sub:not(.shut):hover > .sub { display: block; }

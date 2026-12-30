@@ -23,7 +23,7 @@ final class PublishView
                 . ($run['url'] !== '' ? ' · <a href="' . $e($run['url']) . '" target="_blank" rel="noopener">dettagli su GitHub</a>' : '') . '</p>';
         }
         if (!$pending) {
-            return $h . '<section class="card"><h2>Tutto il sito è aggiornato</h2><p class="meta">Non ci sono modifiche in bozza. Quando correggi testi, fiere, galleria o video, compaiono qui.</p></section>';
+            return $h . '<section class="card"><h2>Tutto il sito è aggiornato</h2><p class="meta">Non ci sono modifiche in bozza. Quando correggi testi, fiere, galleria, video o menu, compaiono qui.</p></section>';
         }
         $h .= '<section class="card"><h2>Modifiche in attesa</h2><table class="list"><tr><th>Sezione</th><th class="num">Voci cambiate</th></tr>';
         foreach ($pending as $section => $n) {

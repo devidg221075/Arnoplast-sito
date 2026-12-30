@@ -12,7 +12,7 @@ STRINGS = {
         "menu.agricoltura": "Agricoltura",
         "menu.garden": "Garden",
         "menu.olive": "Raccolta olive",
-        "menu.catalogs": "Cataloghi e download",
+        "menu.catalogs": "Download",
         "menu.gallery": "Galleria",
         "menu.videos": "Video e Tutorial",
         "menu.contacts": "Contatti",

@@ -59,16 +59,34 @@
     </div>
     <nav id="site-menu" class="site-nav" aria-label="{{ t('menu.label') }}">
       <div class="nav-in wrap">
+      {% macro cur(x) %}{% if x.current %} aria-current="page"{% elif x.active and not x.parent %} aria-current="true"{% endif %}{% endmacro %}
       <ul class="menu">
       {% for it in nav %}
         {% if it.children %}
-        <li class="has-sub{{ ' is-active' if it.active }}">
+        <li class="has-sub{{ ' wide' if it.mega }}{{ ' is-active' if it.active }}">
           <button type="button" class="menu-btn" aria-expanded="false" aria-controls="sub-{{ loop.index }}">{{ t(it.key) }}<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          {% if it.mega %}
+          <div class="sub mega" id="sub-{{ loop.index }}"><div class="mg-in">
+          {% for l in it.children %}
+            <div class="mg{{ ' solo' if l.children|length == 1 }}"{% if l.accent %} data-accent="{{ l.accent }}"{% endif %}>
+              <a class="mg-t{{ ' on' if l.parent }}" href="{{ l.href }}"{{ cur(l) }}>{{ t(l.key) }}</a>
+              {% if l.children %}
+              <ul>
+              {% for f in l.children %}
+                <li><a href="{{ f.href }}"{{ cur(f) }}><span class="mg-i">{% if f.thumb %}{% set solo = l.children|length == 1 %}<img src="{{ f.thumb_l if solo else f.thumb }}" width="{{ 400 if solo else 144 }}" height="{{ 400 if solo else 144 }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span>{{ f.label }}</span></a></li>
+              {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
+          {% endfor %}
+          </div></div>
+          {% else %}
           <ul class="sub" id="sub-{{ loop.index }}">
           {% for c in it.children %}
-            <li><a href="{{ c.href }}"{% if c.current %} aria-current="page"{% elif c.active %} aria-current="true"{% endif %}>{{ t(c.key) }}</a></li>
+            <li><a href="{{ c.href }}"{{ cur(c) }}>{{ t(c.key) }}</a></li>
           {% endfor %}
           </ul>
+          {% endif %}
         </li>
         {% else %}
         <li{% if it.active %} class="is-active"{% endif %}><a href="{{ it.href }}"{% if it.current %} aria-current="page"{% elif it.active %} aria-current="true"{% endif %}>{{ t(it.key) }}</a></li>

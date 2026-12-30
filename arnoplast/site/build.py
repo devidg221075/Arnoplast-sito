@@ -18,6 +18,7 @@ from markupsafe import Markup
 from arnoplast.catalog import Catalog, load_catalog, text
 from arnoplast.site import fair_images as FI
 from arnoplast.site import gallery_tools as GT
+from arnoplast.site import menu as MN
 from arnoplast.site import pagetexts as PT
 from arnoplast.site import texts as TX
 from arnoplast.site.i18n import STRINGS, t
@@ -318,9 +319,21 @@ HERO_SLIDES = ["agricoltura", "garden", "olive", "azienda"]
 FAIR_HERO_SIZES = "120vw"
 FAIR_HERO_SHORT = 140  # descrizione nella slide: frasi intere entro questa lunghezza (2-3 righe nel pannello)
 
+_MENU_CAT: Catalog | None = None  # catalogo in costruzione (lo mette build_site); altrimenti si legge data/catalog.json
+
+
+def _menu_line(slug: str, lang: str) -> dict:
+    """Linea nel menu Prodotti, con le sue categorie (ordine, nomi e miniature: data/menu.json)."""
+    cat = _MENU_CAT or load_catalog(DATA_DIR / "catalog.json")
+    line = next((x for x in cat.lines if x.slug == slug), None)
+    return {"key": f"menu.{slug}", "href": f"/{lang}/{slug}/", "accent": line.accent if line else "",
+            "children": MN.families(line, lang) if line else []}
+
+
 def menu_items(lang: str) -> list[dict]:
     """Menu principale (ordine deciso dal cliente). Voce con `children`: sottomenu a tendina (desktop) o a fisarmonica
-    (telefono); il suo `href` serve al menu "light" del piè di pagina (solo primo livello)."""
+    (telefono); il suo `href` serve al menu "light" del piè di pagina (solo primo livello). `mega`: pannello largo con le
+    linee e, sotto ognuna, le categorie."""
     L = f"/{lang}"
     return [
         {"key": "menu.home", "href": f"{L}/"},
@@ -328,11 +341,9 @@ def menu_items(lang: str) -> list[dict]:
             {"key": "menu.about", "href": f"{L}/azienda/"},
             {"key": "menu.packaging", "href": f"{L}/azienda/imballaggi/"}]},
         {"key": "menu.fairs", "href": f"{L}/fiere/"},
-        {"key": "menu.products", "href": f"{L}/#linee", "children": [
-            {"key": "menu.agricoltura", "href": f"{L}/agricoltura/"},
-            {"key": "menu.garden", "href": f"{L}/garden/"},
-            {"key": "menu.olive", "href": f"{L}/olive/"},
-            {"key": "menu.catalogs", "href": f"{L}/cataloghi/"}]},
+        {"key": "menu.products", "href": f"{L}/#linee", "mega": True,
+         "children": [_menu_line(s, lang) for s in ("agricoltura", "garden", "olive")]},
+        {"key": "menu.catalogs", "href": f"{L}/cataloghi/"},
         {"key": "menu.gallery", "href": f"{L}/galleria/"},
         {"key": "menu.videos", "href": f"{L}/video/"},
         {"key": "menu.contacts", "href": f"{L}/contatti/"},
@@ -341,22 +352,27 @@ def menu_items(lang: str) -> list[dict]:
 
 def nav_state(path: str, lang: str) -> list[dict]:
     """Menu con lo stato della pagina `path` (es. "/it/azienda/imballaggi/"): `current` sulla voce della pagina,
-    `active` sulla voce della sezione (anche per le sottopagine: famiglie e prodotti ricadono sulla loro linea) e sul
-    genitore del sottomenu. Vince il collegamento piu' lungo che e' prefisso del percorso; la home solo se esatta."""
-    items = [dict(it, children=[dict(c) for c in it.get("children", [])]) for it in menu_items(lang)]
-    links = [(it, None) for it in items if not it["children"]] + [(c, it) for it in items for c in it["children"]]
+    `active` sulla voce della sezione (anche per le sottopagine: un prodotto ricade sulla sua categoria) e su tutti i
+    genitori, segnati anche `parent`. Vince il collegamento piu' lungo che e' prefisso del percorso; la home solo se esatta."""
+    def walk(nodes: list[dict], parents: tuple = ()):
+        for n in nodes:
+            if parents or not n.get("children"):  # una voce di primo livello col sottomenu e' un pulsante, non un collegamento
+                yield n, parents
+            yield from walk(n.get("children", []), (*parents, n))
+
+    items = copy.deepcopy(menu_items(lang))
     best = None
-    for link, parent in links:
+    for link, parents in walk(items):
         h = link["href"]
         if h == path or (h != f"/{lang}/" and path.startswith(h)):
             if best is None or len(h) > len(best[0]["href"]):
-                best = (link, parent)
+                best = (link, parents)
     if best:
-        link, parent = best
+        link, parents = best
         link["active"] = True
         link["current"] = link["href"] == path
-        if parent:
-            parent["active"] = True
+        for p in parents:
+            p["active"] = p["parent"] = True
     return items
 
 
@@ -1177,6 +1193,8 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
     None = nessun video oltre ai `video_url` del catalogo."""
     out = Path(out)
     sources = SOURCE_DIR if sources is None else Path(sources)
+    global _MENU_CAT
+    _MENU_CAT = c
     env = _env(lang)
     env.globals["materials_names"] = MATERIALS_EN if lang == "en" else MATERIALS
     vids = product_videos(c, videos)
@@ -1395,6 +1413,7 @@ def _write_globals(out: Path, urls: list[str], sources: Path | None, lang: str) 
     static = SITE_DIR / "static"
     if static.is_dir():
         shutil.copytree(static, out / "static", dirs_exist_ok=True)
+        MN.write_uploads(out)
         # Favicon: i browser chiedono /favicon.ico alla radice anche senza <link>; il manifest da' le icone ad Android.
         shutil.copyfile(static / "icons" / "favicon.ico", out / "favicon.ico")
         (out / "site.webmanifest").write_text(json.dumps({
