@@ -424,6 +424,7 @@ def test_line_pages_show_a_catalog_photo_for_each_category(site):
     for lang in ("it", "en"):
         for line in cat["lines"]:
             h = html(site, f"{lang}/{line['slug']}")
+            h = h[h.index('id="famiglie"'):]  # schede, non i link della testata a tappe
             for fam in line["families"]:
                 f = ROOT / "site" / "static" / "img" / "famiglie" / f"{line['slug']}-{fam['slug']}.webp"
                 card = re.search(rf'<a href="/{lang}/{line["slug"]}/{fam["slug"]}/">(.*?)</a>', h, re.S).group(1)

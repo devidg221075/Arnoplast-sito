@@ -88,6 +88,11 @@ Le foto della home e degli hero sono gia' in `site/static/img/home/` (WebP versi
 - foto estratte dai cataloghi PDF (Garden, Olive, filiera, schede linea): `python tools/home_images.py
   <cartella-temporanea>` (poppler, ImageMagick, Pillow con WebP).
 
+Testata di Agricoltura "dall'impianto al pezzo" (`LINE_TOURS` in `arnoplast/site/build.py`, `_tour.html`, `tour.css`,
+`tour.js`): quattro immagini calcolate da una ricostruzione 3D al posto della foto; scorrendo ci si avvicina ai pezzi e i
+punti portano alle famiglie. Nomi e numeri vengono dal catalogo, i testi (`tour.*`) si correggono dal backoffice. Sorgenti
+e istruzioni in `tools/impianto3d/README.md`. Togliendo la riga da `LINE_TOURS` torna la foto del cliente, giorno e notte.
+
 Giorno e notte: dove esiste la variante serale (`NIGHT_HEROES` in `arnoplast/site/build.py`) dalle 19 alle 7, ora
 locale del visitatore, si vede la foto notturna; `?luce=notte` o `?luce=giorno` nell'indirizzo forza la scelta.
 Lo script in linea di `site/templates/_hero.html` sceglie prima che la foto si carichi; senza JS resta il giorno.

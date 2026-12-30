@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from arnoplast.catalog import load_catalog
+from arnoplast.site import build as B
 from arnoplast.site.build import build_site
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,8 +35,8 @@ def html(out, rel):
 def test_hero_pages_have_full_screen_hero_with_one_priority_image(site, rel):
     out, _ = site
     h = html(out, rel)
-    assert re.search(r'<section class="(a-hero[^"]*|hx [^"]*)"', h), rel
-    assert 'class="hx-media" data-parallax' in h
+    assert re.search(r'<section class="(a-hero[^"]*|hx [^"]*|tour)"', h), rel
+    assert 'class="hx-media" data-parallax' in h or '<section class="tour" data-tour>' in h
     prio = re.findall(r'<img\b[^>]*fetchpriority="high"[^>]*>', h)
     assert len(prio) == 1, rel
     img = prio[0]
@@ -154,7 +155,7 @@ def test_hero_photos_from_catalog_folder_only(site):
     for rel in HERO_PAGES:
         for src in re.findall(r'(?:src|srcset)="(/static/img/[^"]+)"', html(out, rel)):
             for part in src.split(","):
-                assert part.split()[0].startswith(("/static/img/home/", "/static/img/famiglie/", "/static/img/arnoplast-logo", "/static/img/footer/")), part
+                assert part.split()[0].startswith(("/static/img/home/", "/static/img/impianto/", "/static/img/famiglie/", "/static/img/arnoplast-logo", "/static/img/footer/")), part
 
 
 def test_company_hero_has_night_variant_chosen_in_page(site):
@@ -172,8 +173,11 @@ def test_company_hero_has_night_variant_chosen_in_page(site):
         assert "data-night-srcset" not in html(out, rel), rel
 
 
-def test_agricoltura_hero_has_night_variant_from_client_photos(site):
-    out, _ = site
+def test_agricoltura_without_tour_goes_back_to_client_photos_day_and_night(site, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "LINE_TOURS", {})
+    out = tmp_path
+    build_site(site[1], out)
+    assert "data-tour" not in html(out, "it/agricoltura") and "tour.css" not in html(out, "it/agricoltura")
     h = html(out, "it/agricoltura")
     img = re.search(r"<img\b[^>]*fetchpriority[^>]*>", h).group(0)
     assert 'src="/static/img/home/agricoltura-giorno-3200.webp"' in img and 'sizes="120vw"' in img

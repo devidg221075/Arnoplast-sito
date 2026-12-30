@@ -1,5 +1,7 @@
 /* Contatti: hero corto, recapiti + modulo, mappa al clic. */
 .hx-short { min-height: min(56svh, 520px); }
+.hx-short::before { background: linear-gradient(180deg, rgba(11, 11, 12, .5), rgba(11, 11, 12, .82) 45%, rgba(11, 11, 12, .92)); }
+@media (min-width: 1024px) { .hx-short::before { background: linear-gradient(90deg, rgba(11, 11, 12, .9) 0, rgba(11, 11, 12, .78) 42%, rgba(11, 11, 12, .1) 72%); } }
 .ct-grid { display: grid; gap: 40px; }
 @media (min-width: 960px) { .ct-grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; } }
 .ct-dl { margin: 0; display: grid; }

@@ -2,6 +2,12 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.3 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Agricoltura: testata in 3D»** nella pagina Testi: titoli, frasi e descrizioni delle quattro tappe della nuova testata della pagina Agricoltura (impianto, filare, rete, palo), in italiano e in inglese.
+- Elenco dei testi allineato al sito 0.9.0, compresa la pagina Cookie e privacy corretta con la versione 0.8.1.
+
 ## 0.17.2 — 19 dicembre 2026
 
 ### Controllo dei requisiti all'avvio

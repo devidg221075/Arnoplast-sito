@@ -1,0 +1,45 @@
+{# Hero in tappe "dall'impianto al pezzo" (LINE_TOURS in build.py). Senza JS, con movimento ridotto o su schermi molto bassi le tappe sono
+   blocchi uno sotto l'altro; con tour.js restano ferme dietro lo scorrimento e si danno il cambio in dissolvenza.
+   I punti sulla foto ripetono i link degli elenchi: solo per il puntatore, nascosti a tastiera e lettori di schermo. #}
+<section class="tour" data-tour>
+  <div class="tour-stage">
+  {% for s in tour %}
+    <div class="tour-step{{ ' is-on' if loop.first }}">
+      <div class="tour-ph">{{ hx.picture(s.img, s.alt, s.portrait, cls='tour-img', sizes='max(100vw, 178vh)', portrait_sizes='max(100vw, 50vh)', media='(max-aspect-ratio: 4/5)', lazy=not loop.first) }}</div>
+      {% if loop.first %}
+      <div class="wrap hx-in tour-txt tour-first">
+        <nav class="breadcrumb hx-crumb" aria-label="Breadcrumb"><a href="/{{ lang }}/">{{ t('breadcrumb.home') }}</a></nav>
+        <p class="hx-kicker"><span class="hx-idx" aria-hidden="true">0{{ line_index }}</span>{{ t('line.kicker') }}</p>
+        <h1 class="hx-title">{{ hx.split(text(line.name), letters=True) }}</h1>
+        <ul class="hx-stats">
+          <li><b data-countup>{{ nf }}</b> {{ t('hv.family') if nf == 1 else t('hv.families') }}</li>
+          <li><b data-countup>{{ line_stats.products }}</b> {{ t('hv.products') }}</li>
+          <li><b data-countup>{{ line_stats.codes }}</b> {{ t('hv.codes') }}</li>
+        </ul>
+        <div class="hx-ctas">
+          <a class="btn btn-primary" href="#famiglie">{{ t('hv.discover') }} <span class="btn-arrow" aria-hidden="true">↓</span></a>
+          {% if pdf %}<a class="btn hx-btn-glass" href="{{ pdf.url }}">{{ t('line.download') }} (PDF, {{ pdf.mb }} MB)</a>{% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="wrap tour-txt">
+        <h2 class="tour-title">{{ t('tour.' ~ s.key ~ '.title') }}</h2>
+        <p class="tour-lead">{{ t('tour.' ~ s.key ~ '.text') }}</p>
+        <ul class="tour-fams">
+        {% for f in s.families %}
+          <li><a href="/{{ lang }}/{{ line.slug }}/{{ f.slug }}/">{{ f.name }} <span>{{ f.n }} {{ t('tour.product') if f.n == 1 else t('hv.products') }}</span></a></li>
+        {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <p class="tour-tag">{{ t('tour.label') }}</p>
+      {% for f in s.families %}
+      <a class="tour-spot" href="/{{ lang }}/{{ line.slug }}/{{ f.slug }}/" data-at="{{ f.at | join(',') }}" tabindex="-1" aria-hidden="true"><span>{{ f.name.split(',')[0] }}</span></a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+    <div class="tour-dots" role="group" aria-label="{{ t('tour.stages') }}">
+    {% for s in tour %}<button type="button" aria-label="{{ t('tour.' ~ s.key ~ '.title') }}"{% if loop.first %} aria-current="true"{% endif %}></button>{% endfor %}
+    </div>
+  </div>
+</section>
