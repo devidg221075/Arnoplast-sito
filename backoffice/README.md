@@ -72,6 +72,8 @@ si legge e restituisce l'elenco dei valori; `var/` e le sue sottocartelle scrivi
 
 ## Galleria (tappa 4a)
 
+Menu **Menu**: categorie sotto «Prodotti» del sito (ordine, visibilità, nome breve, miniatura). Dati in `data/menu.json` (`seed/menu.json`, deve restare identico: lo controlla un test); miniature caricate in `content/photos/menu/`, quelle di serie in `public/assets/menu/` (`python tools/menu_images.py`).
+
 Menu **Galleria**: «Importa le foto del sito» porta le 145 foto di `data/galleria.json` (`seed/galleria.json`, deve restare identico). Per ogni foto: categoria,
 testo alternativo in italiano e in inglese, posizione; si possono aggiungere foto nuove (JPG/PNG/WebP, 10 MB, fino a 20 per volta) ed eliminarne. Tutto in bozza.
 Le foto nuove si conservano come originali in `var/content/galleria/`; le converte la build del sito con `python tools/galleria_apply.py` (due WebP per foto, come le altre).

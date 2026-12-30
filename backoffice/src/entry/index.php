@@ -37,6 +37,8 @@ use Backoffice\Videos;
 use Backoffice\VideosView;
 use Backoffice\Products;
 use Backoffice\ManualExport;
+use Backoffice\Menu;
+use Backoffice\MenuView;
 use Backoffice\ProductPhotos;
 use Backoffice\ProductsView;
 
@@ -83,7 +85,7 @@ $render = static function (string $title, string $body, ?array $user = null) use
         exit;
     }
     $all = ['dashboard' => ['Dashboard', 'dashboard'], 'products' => ['Prodotti', 'products'], 'requests' => ['Preventivi e richieste', 'requests'], 'orders' => ['Ordini', 'orders'],
-        'clients' => ['Clienti', 'clients'], 'fairs' => ['Fiere', 'content'], 'gallery' => ['Galleria', 'eye'], 'videos' => ['Video', 'arrow-right'], 'texts' => ['Testi', 'content'], 'catalog' => ['Catalogo', 'products'],
+        'clients' => ['Clienti', 'clients'], 'fairs' => ['Fiere', 'content'], 'gallery' => ['Galleria', 'eye'], 'videos' => ['Video', 'arrow-right'], 'menu' => ['Menu', 'products'], 'texts' => ['Testi', 'content'], 'catalog' => ['Catalogo', 'products'],
         'listini' => ['Listini riservati', 'listini'], 'stats' => ['Statistiche', 'stats'], 'mail' => ['Posta', 'mail'], 'conditions' => ['Condizioni PDF', 'requests'], 'publish' => ['Pubblica', 'external-link'],
         'users' => ['Utenti e ruoli', 'users'], 'notifications' => ['Notifiche', 'mail'], 'activity' => ['Registro attività', 'activity']];
     $links = array_filter($all, static fn (string $p): bool => Auth::canOpen($user, $p), ARRAY_FILTER_USE_KEY);
@@ -391,6 +393,43 @@ if ($page === 'catalog' && Auth::can($user, 'publish')) {
     }
     unset($_SESSION['catalog_report']);
     $render('Catalogo', CatalogView::drafts(Auth::csrf()) . CatalogView::form(Auth::csrf(), $line), $user);
+}
+
+// --- Menu del sito: categorie sotto «Prodotti» (ordine, visibilità, nome, miniatura). Le modifiche restano in bozza.
+if (($page === 'menu' || $page === 'menu_img') && Auth::can($user, 'content')) {
+    if ($page === 'menu_img') { // miniatura caricata (anche in bozza), solo per chi ha fatto l'accesso
+        $f = Menu::path((string) ($_GET['f'] ?? ''));
+        if ($f === null) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: image/png');
+        header('Content-Length: ' . filesize($f));
+        header('Cache-Control: private, max-age=300');
+        readfile($f);
+        exit;
+    }
+    Menu::importSeed();
+    if ($isPost) {
+        if (($_POST['action'] ?? '') === 'revert') {
+            Content::revert(Menu::KIND, Menu::ITEM, $uid);
+            App::log($uid, 'menu.annullato', 'categorie');
+            $say('Modifiche annullate: il menu è di nuovo quello del sito.');
+            $go($url('menu'));
+        }
+        $errors = Menu::save((array) ($_POST['c'] ?? []), $_FILES['img'] ?? [], $uid);
+        if ($errors) {
+            $_SESSION['menu_form'] = (array) ($_POST['c'] ?? []);
+            $say(implode(' ', array_slice($errors, 0, 4)), false);
+            $go($url('menu'));
+        }
+        App::log($uid, 'menu.salvato', 'categorie');
+        $say(Menu::pending() > 0 ? 'Bozza salvata. Per metterla sul sito premi «Pubblica».' : 'Nessuna differenza rispetto al sito.');
+        $go($url('menu'));
+    }
+    $raw = $_SESSION['menu_form'] ?? null;
+    unset($_SESSION['menu_form']);
+    $render('Menu del sito', MenuView::page(Auth::csrf(), is_array($raw) ? $raw : null), $user);
 }
 
 // --- Video e tutorial (solo amministratore): elenco con gruppi, aggiunta, scheda di un video. Le modifiche restano in bozza.

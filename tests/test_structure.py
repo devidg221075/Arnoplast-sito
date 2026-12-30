@@ -12,8 +12,8 @@ from arnoplast.site import build as B
 from arnoplast.site.redirects import load_redirects
 
 ROOT = Path(__file__).resolve().parent.parent
-TOP = ["Home", "Azienda", "Fiere", "Prodotti", "Galleria", "Video e Tutorial", "Contatti"]
-SUBS = {"Azienda": ["Chi siamo", "Imballaggi"], "Prodotti": ["Agricoltura", "Garden", "Raccolta olive", "Cataloghi e download"]}
+TOP = ["Home", "Azienda", "Fiere", "Prodotti", "Download", "Galleria", "Video e Tutorial", "Contatti"]
+SUBS = {"Azienda": ["Chi siamo", "Imballaggi"]}
 
 
 @pytest.fixture(scope="module")
@@ -37,8 +37,28 @@ def nav_html(h):
 def top_labels(h):
     n = nav_html(h)
     menu = re.search(r'<ul class="menu">(.*)</ul>\s*<div class="nav-aside">', n, re.S).group(1)
-    menu = re.sub(r'<ul class="sub".*?</ul>', "", menu, flags=re.S)
+    menu = re.sub(r'<ul class="sub".*?</ul>|<div class="sub mega".*?</div></div>', "", menu, flags=re.S)
     return [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r'<li[^>]*>\s*(?:<a [^>]*>|<button [^>]*>)(.*?)(?:</a>|<svg)', menu, re.S)]
+
+
+def mega_links(n):
+    """(indirizzo, testo) di linee e categorie nel pannello Prodotti."""
+    sub = re.search(r'<div class="sub mega".*?</div></div>', n, re.S).group(0)
+    return [(u, re.sub(r"<[^>]+>", "", x).strip()) for u, x in re.findall(r'<a [^>]*?href="([^"]+)"[^>]*>(.*?)</a>', sub, re.S)]
+
+
+def expected_mega(lang):
+    """Dal catalogo e da data/menu.json (che cambia dal backoffice: niente nomi scritti qui)."""
+    cfg = {x["id"]: (i, x) for i, x in enumerate(json.loads((ROOT / "data/menu.json").read_text(encoding="utf-8"))["categorie"])}
+    out = []
+    for line in load_catalog(ROOT / "data" / "catalog.json").lines:
+        out.append((f"/{lang}/{line.slug}/", B.t(f"menu.{line.slug}", lang)))
+        fams = [(*cfg.get(f"{line.slug}/{f.slug}", (999, {})), f) for f in line.families]
+        for _, x, f in sorted(fams, key=lambda v: v[0]):
+            if not x.get("nascosta"):
+                name = x.get("nome_en" if lang == "en" else "nome") or f.name[lang]
+                out.append((f"/{lang}/{line.slug}/{f.slug}/", name.replace("&", "&amp;")))
+    return out
 
 
 def all_pages(out):
@@ -50,15 +70,18 @@ def all_pages(out):
 def test_menu_order_and_submenus_on_every_page(site):
     pages = [p for p in all_pages(site) if p.relative_to(site).parts[0] != "en"]  # home inglese: menu in inglese, testato a parte
     assert len(pages) > 150
+    want = expected_mega("it")
+    assert len(want) >= 3
     for p in pages:
         h = p.read_text(encoding="utf-8")
-        assert top_labels(h)[:7] == TOP, p
+        assert top_labels(h)[:8] == TOP, p
         n = nav_html(h)
         for parent, kids in SUBS.items():
             btn = re.search(rf'<button type="button" class="menu-btn" aria-expanded="false" aria-controls="(sub-\d+)">{parent}<', n)
             assert btn, (p, parent)
             sub = re.search(rf'<ul class="sub" id="{btn.group(1)}">(.*?)</ul>', n, re.S).group(1)
             assert [re.sub(r"<[^>]+>", "", x).strip() for x in re.findall(r"<a [^>]*>(.*?)</a>", sub)] == kids
+        assert mega_links(n) == want, p
         assert "Applicazioni" not in n
         assert 'class="reserved-link" href="/it/area-riservata/"' in n
         assert '<ul class="lang"' in n and 'hreflang="en"' in n and 'hreflang="it"' in n
@@ -71,7 +94,7 @@ def test_menu_order_and_submenus_on_every_page(site):
     ("it/azienda/imballaggi", "Imballaggi", "Azienda"),
     ("it/fiere", "Fiere", None),
     ("it/agricoltura", "Agricoltura", "Prodotti"),
-    ("it/cataloghi", "Cataloghi e download", "Prodotti"),
+    ("it/cataloghi", "Download", None),
     ("it/galleria", "Galleria", None),
     ("it/video", "Video e Tutorial", None),
     ("it/contatti", "Contatti", None),
@@ -80,15 +103,16 @@ def test_active_menu_item(site, rel, current, parent):
     n = nav_html(html(site, rel))
     cur = re.findall(r'<a [^>]*aria-current="page"[^>]*>([^<]+)<', n)
     assert cur == [current]
-    actives = re.findall(r'<li class="has-sub is-active">\s*<button[^>]*>([^<]+)<', n)
+    actives = re.findall(r'<li class="has-sub(?: wide)? is-active">\s*<button[^>]*>([^<]+)<', n)
     assert actives == ([parent] if parent else [])
 
 
 def test_subpages_highlight_their_section(site):
     n = nav_html(html(site, "it/agricoltura/copripalo/copripalo-prisma"))
-    assert re.findall(r'<a href="([^"]+)" aria-current="true">', n) == ["/it/agricoltura/"]
+    assert re.findall(r'<a href="([^"]+)" aria-current="true">', n) == ["/it/agricoltura/copripalo/"]
     assert 'aria-current="page"' not in n.split('<div class="nav-aside">')[0]
-    assert re.search(r'<li class="has-sub is-active">\s*<button[^>]*>Prodotti<', n)
+    assert re.search(r'<li class="has-sub wide is-active">\s*<button[^>]*>Prodotti<', n)
+    assert '<a class="mg-t on" href="/it/agricoltura/">' in n  # la linea resta segnata, ma il collegamento attivo e' uno solo
     for rel in ("it/richiesta-preventivo", "it/cookie"):
         assert "is-active" not in nav_html(html(site, rel))
     assert 'class="reserved-link" href="/it/area-riservata/" aria-current="page"' in html(site, "it/area-riservata")

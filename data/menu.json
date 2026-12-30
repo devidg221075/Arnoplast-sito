@@ -1,0 +1,53 @@
+{
+  "_nota": "Categorie nel menu Prodotti (modificabili dal backoffice, voce «Menu»): ordine, nascosta, nome, nome_en, immagine. Vedi arnoplast/site/menu.py.",
+  "categorie": [
+    {
+      "id": "agricoltura/copripalo"
+    },
+    {
+      "id": "agricoltura/placchette"
+    },
+    {
+      "id": "agricoltura/ferma-teli-e-reti"
+    },
+    {
+      "id": "agricoltura/moschettoni-e-tiranti"
+    },
+    {
+      "id": "agricoltura/ancoraggi-ganci-e-chiodi"
+    },
+    {
+      "id": "agricoltura/sistemi-di-legatura"
+    },
+    {
+      "id": "agricoltura/accessori-pet-e-ricambi"
+    },
+    {
+      "id": "garden/testine"
+    },
+    {
+      "id": "garden/filo-nylon"
+    },
+    {
+      "id": "garden/lame"
+    },
+    {
+      "id": "garden/visiere"
+    },
+    {
+      "id": "garden/abbigliamento"
+    },
+    {
+      "id": "garden/accessori"
+    },
+    {
+      "id": "garden/ancoraggi"
+    },
+    {
+      "id": "garden/espositori"
+    },
+    {
+      "id": "olive/agevolatori-e-macchine"
+    }
+  ]
+}

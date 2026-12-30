@@ -15,7 +15,7 @@ EN = {
     "menu.agricoltura": "Agriculture",
     "menu.garden": "Garden",
     "menu.olive": "Olive harvest",
-    "menu.catalogs": "Catalogues and downloads",
+    "menu.catalogs": "Downloads",
     "menu.gallery": "Gallery",
     "menu.videos": "Videos and tutorials",
     "menu.contacts": "Contacts",

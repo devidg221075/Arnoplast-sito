@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.26.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Menu Prodotti con le categorie",
+      "voci": [
+        "Il menu Prodotti si apre in un pannello con tutte le categorie di Agricoltura, Garden e Raccolta olive, ognuna con la sua miniatura: ci si arriva con un clic da ogni pagina. Sul telefono le stesse categorie sono nel menu a fisarmonica.",
+        "Cataloghi e download esce da Prodotti e diventa una voce a sé, «Download».",
+        "Ordine, nomi, visibilità e miniature delle categorie si gestiscono dal backoffice, nella nuova sezione «Menu»."
+      ]
+    },
+    {
       "versione": "0.25.0",
       "data": "30 dicembre 2026",
       "titolo": "Agevolatori in 3D",

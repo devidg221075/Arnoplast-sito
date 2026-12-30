@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Backoffice;
 
 /**
- * «Pubblica»: porta le bozze di Testi, Fiere, Galleria e Video nel repository del sito (un solo commit). GitHub Actions
+ * «Pubblica»: porta le bozze di Testi, Fiere, Galleria, Video e Menu nel repository del sito (un solo commit). GitHub Actions
  * ricostruisce il sito e lo consegna via FTP. Dopo il commit le bozze diventano la versione pubblicata.
  */
 final class Publisher
@@ -23,6 +23,7 @@ final class Publisher
             'Fiere e Open Day' => Content::pending(Fairs::KIND),
             'Galleria' => Gallery::pending(),
             'Video e tutorial' => Content::pending(Videos::KIND),
+            'Menu' => Menu::pending(),
             'Catalogo' => CatalogPatch::pendingCount(),
             'Foto prodotti' => ProductPhotos::pending(),
         ];
@@ -85,6 +86,12 @@ final class Publisher
             $put('data/tutorial.json', self::json(self::keepNote($read('data/tutorial.json'), ['video' => $videos])));
             $put(self::SEED . 'video.json', self::json($videos));
         }
+        if (isset($pending['Menu'])) {
+            $json = self::json(self::keepNote($read('data/menu.json'), ['categorie' => Menu::export()]));
+            $put('data/menu.json', $json);
+            $put(self::SEED . 'menu.json', $json);
+            $files += Menu::newFiles();
+        }
         if (isset($pending['Catalogo'])) {
             // La patch si applica ai file attuali del repository (non al pacchetto): così non si perde nulla di quanto è già pubblicato.
             $cat = json_decode((string) $read('data/catalog.json'), true);
@@ -127,7 +134,7 @@ final class Publisher
         }
         foreach (array_keys($pending) as $section) {
             foreach (match ($section) {
-                'Testi' => [Texts::KIND], 'Fiere e Open Day' => [Fairs::KIND], 'Galleria' => [Gallery::KIND, Gallery::ORDER], 'Catalogo' => [CatalogPatch::KIND], 'Foto prodotti' => [ProductPhotos::KIND], default => [Videos::KIND],
+                'Testi' => [Texts::KIND], 'Fiere e Open Day' => [Fairs::KIND], 'Galleria' => [Gallery::KIND, Gallery::ORDER], 'Catalogo' => [CatalogPatch::KIND], 'Foto prodotti' => [ProductPhotos::KIND], 'Menu' => [Menu::KIND], default => [Videos::KIND],
             } as $kind) {
                 Content::publishAll($kind);
             }

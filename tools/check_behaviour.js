@@ -513,7 +513,8 @@ const prodSub = prodLi.locator('.sub');
 ok(await prodSub.isHidden(), 'sottomenu Prodotti chiuso all\'apertura');
 await prodLi.locator('.menu-btn').hover();
 await n1.waitForTimeout(250);
-ok(await prodSub.isVisible() && (await prodSub.locator('a').allTextContents()).join('|') === 'Agricoltura|Garden|Raccolta olive|Cataloghi e download', 'mouse sopra Prodotti: tendina con le 4 voci');
+ok(await prodSub.isVisible() && (await prodSub.locator('.mg-t').allTextContents()).join('|') === 'Agricoltura|Garden|Raccolta olive' && (await prodSub.locator('.mg li a').count()) > 3
+  && (await n1.locator('.menu > li > a[href="/it/cataloghi/"]').isVisible()), 'mouse sopra Prodotti: pannello con le tre linee e le loro categorie; Download e\' una voce a se\'');
 await n1.mouse.move(700, 600);
 await n1.waitForTimeout(250);
 ok(await prodSub.isHidden(), 'mouse fuori: tendina chiusa');
@@ -539,7 +540,8 @@ ok(/inset/.test(azShown), 'voce attiva evidenziata (sottolineatura rossa)');
 await azBtn.focus();
 await n1.keyboard.press('Shift+Tab'); await n1.keyboard.press('Tab');
 ok(await n1.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none'), 'fuoco visibile sulle voci di menu');
-// Selettore di lingua: EN porta alla home inglese (noindex), IT torna all'italiano.
+// Selettore di lingua (porta alla stessa pagina): dalla home, EN apre la home inglese (noindex), IT torna all'italiano.
+await n1.goto(BASE + '/it/', { waitUntil: 'load' });
 await n1.locator('.lang a[hreflang="en"]').click();
 await n1.waitForURL(/\/en\/$/);
 ok(/Plastic accessories/i.test(await n1.locator('h1').textContent()) && (await n1.locator('meta[name="robots"]').getAttribute('content')) === 'noindex'
@@ -560,7 +562,7 @@ await m1.goto(BASE + '/it/agricoltura/copripalo/', { waitUntil: 'load' });
 await m1.locator('.menu-toggle').click();
 const mProd = m1.locator('.menu-btn', { hasText: 'Prodotti' });
 const mAz = m1.locator('.menu-btn', { hasText: 'Azienda' });
-ok((await mProd.getAttribute('aria-expanded')) === 'true' && await m1.locator('.sub a[aria-current="true"]').isVisible(), '390 px: la sezione corrente (Prodotti > Agricoltura) parte aperta');
+ok((await mProd.getAttribute('aria-expanded')) === 'true' && await m1.locator('.sub a[aria-current="true"]').isVisible(), '390 px: la sezione corrente (Prodotti > Agricoltura > Copripalo) parte aperta');
 ok((await mAz.getAttribute('aria-expanded')) === 'false' && await m1.locator('#' + await mAz.getAttribute('aria-controls')).isHidden(), '390 px: Azienda chiusa');
 await mAz.click();
 ok((await mAz.getAttribute('aria-expanded')) === 'true' && await m1.locator('#' + await mAz.getAttribute('aria-controls') + ' a').first().isVisible(), '390 px: tocco su Azienda apre le sottovoci (fisarmonica)');
