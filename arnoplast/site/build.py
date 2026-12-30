@@ -262,12 +262,14 @@ PRODUCT_3D = {
     "agricoltura/moschettoni-e-tiranti/moschettone-autobloccante": "moschettone",
     "agricoltura/ancoraggi-ganci-e-chiodi/barretta-sostegno-165": "barretta",
     "agricoltura/sistemi-di-legatura/gancio-b1-b2": "legatura",
+    "agricoltura/accessori-pet-e-ricambi/coprimorsetto": "copri",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
 FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
              "agricoltura/ferma-teli-e-reti": "morsa", "agricoltura/moschettoni-e-tiranti": "moschettone",
              "agricoltura/ancoraggi-ganci-e-chiodi": "barretta",
-             "agricoltura/sistemi-di-legatura": "legatura"}
+             "agricoltura/sistemi-di-legatura": "legatura",
+             "agricoltura/accessori-pet-e-ricambi": "copri"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -275,6 +277,7 @@ PARTS_3D = {
     "moschettone": ("telo", "moschettone", "corda"),
     "barretta": ("fili", "barretta", "dadi", "cavallotto", "palo"),
     "legatura": ("fusto", "filo", "gancio"),
+    "copri": ("corda", "morsetto", "copri"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 

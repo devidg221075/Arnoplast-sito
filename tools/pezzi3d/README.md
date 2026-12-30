@@ -1,7 +1,7 @@
 # Pezzi in 3D nelle schede prodotto
 
 - `main.js`: scena, comandi ed etichette comuni, con [three.js](https://threejs.org) (licenza MIT, avviso conservato nel file generato).
-- `qubo.js`, `roma.js`, `morsa.js`, `moschettone.js`, `barretta.js`, `legatura.js`: forme e montaggio di ogni modello. Uno nuovo si aggiunge anche in `main.js`, in `PRODUCT_3D` e `PARTS_3D`
+- `qubo.js`, `roma.js`, `morsa.js`, `moschettone.js`, `barretta.js`, `legatura.js`, `copri.js`: forme e montaggio di ogni modello. Uno nuovo si aggiunge anche in `main.js`, in `PRODUCT_3D` e `PARTS_3D`
   (`arnoplast/site/build.py`) e nei testi `<modello>.*` (`i18n.py`, `i18n_en.py`, `tools/export_testi.py`).
 - Le testate animate delle categorie (`FAMILY_3D`, `hero3d.js`, `hero3d.css`) usano gli stessi modelli: si aprono, girano e si richiudono una volta.
 - `npm ci && npm run build`: scrive `site/static/js/modelli3d.js`, che va salvato nel repository.

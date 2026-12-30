@@ -623,6 +623,20 @@
    ]
   },
   {
+   "id": "copri",
+   "name": "Coprimorsetto in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda del Coprimorsetto.",
+   "keys": [
+    "copri.canvas",
+    "copri.alt",
+    "copri.part.corda",
+    "copri.part.morsetto",
+    "copri.part.copri",
+    "copri.note",
+    "copri.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1526,6 +1540,34 @@
   "legatura.source": {
    "it": "Ricostruzione dalle foto e dalle misure del catalogo, a scopo illustrativo. È mostrato il B2, lungo 188 mm.",
    "en": "Reconstruction from the catalogue photos and measurements, for illustration only. The B2 is shown, 188 mm long."
+  },
+  "copri.canvas": {
+   "it": "Modello 3D del Coprimorsetto chiuso su un morsetto, lungo una corda metallica. Le frecce lo girano.",
+   "en": "3D model of the clamp cover closed over a clamp, along a wire rope. The arrow keys turn it."
+  },
+  "copri.alt": {
+   "it": "Coprimorsetto aperto sotto due morsetti montati su una corda metallica, ricostruzione 3D",
+   "en": "Open clamp cover below two clamps fitted on a wire rope, 3D reconstruction"
+  },
+  "copri.part.corda": {
+   "it": "Corda metallica",
+   "en": "Wire rope"
+  },
+  "copri.part.morsetto": {
+   "it": "Morsetto",
+   "en": "Clamp"
+  },
+  "copri.part.copri": {
+   "it": "Coprimorsetto",
+   "en": "Clamp cover"
+  },
+  "copri.note": {
+   "it": "La vaschetta sale da sotto attorno al morsetto, il coperchio si chiude sopra la corda e la linguetta scatta nell’asola. È un pezzo unico, protegge i morsetti #8/10.",
+   "en": "The tray comes up around the clamp, the lid closes over the rope and the tongue snaps into its slot. It is a single piece and protects #8/10 clamps."
+  },
+  "copri.source": {
+   "it": "Ricostruzione dal disegno quotato del catalogo, a scopo illustrativo. Morsetto e corda sono proporzionati sulla foto.",
+   "en": "Reconstruction from the dimensioned drawing in the catalogue, for illustration only. Clamp and rope are proportioned from the photo."
   },
   "family.kicker": {
    "it": "Famiglia",
