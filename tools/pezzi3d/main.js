@@ -10,6 +10,7 @@ import roma from './roma.js';
 import morsa from './morsa.js';
 import moschettone from './moschettone.js';
 import barretta from './barretta.js';
+import legatura from './legatura.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -135,4 +136,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta }[id], root, txt);
+window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta, legatura }[id], root, txt);

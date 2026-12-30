@@ -42,6 +42,7 @@ GROUPS = [
     ("morsa", "Clips Morsa 70 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Clips Morsa 70.", ("morsa.",)),
     ("moschettone", "Moschettone Autobloccante in 3D", "Nomi dei pezzi e note del modello 3D nella scheda del Moschettone Autobloccante.", ("moschettone.",)),
     ("barretta", "Barretta Sostegno 165 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda della Barretta Sostegno 165.", ("barretta.",)),
+    ("legatura", "Gancio B2 in 3D", "Nomi dei pezzi e note del modello 3D nella scheda del Gancio B2.", ("legatura.",)),
     ("reserved", "Area riservata", "Pagina di accesso e informazioni dell'area riservata.", ("rs.", "reserved.")),
     ("press", "Rassegna stampa e social", "Blocchi «Dicono di noi» e «Seguici».", ("press.", "so.")),
     ("footer", "Piè di pagina e menu", "Menu principale e piè di pagina.", ("footer.", "menu.", "site.")),
