@@ -2,6 +2,11 @@
 
 Formato: versione, data, cosa cambia. La versione sta nel file `VERSION` e compare in basso nella barra laterale: cliccandola si apre questa pagina («Novità»).
 
+## 0.17.4 — 30 dicembre 2026
+
+### Testi del sito
+- Nuovo gruppo **«Copripalo Qubo in 3D»** nella pagina Testi: pulsanti, nomi dei pezzi e note del modello 3D nella scheda prodotto (sito 0.10.0), in italiano e in inglese.
+
 ## 0.17.3 — 30 dicembre 2026
 
 ### Testi del sito

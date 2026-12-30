@@ -36,6 +36,7 @@ GROUPS = [
     ("catalogs", "Cataloghi e sfoglia catalogo", "Pagina Cataloghi e download, visualizzatore sfogliabile.", ("cat.", "flip.")),
     ("products", "Prodotti, famiglie e linee", "Etichette delle schede prodotto, famiglie e linee.", ("product.", "family.", "filter.", "line.", "col.", "pk.")),
     ("tour", "Agricoltura: testata in 3D", "Titoli, testi e descrizioni delle quattro tappe della testata della pagina Agricoltura (impianto, filare, rete, palo).", ("tour.",)),
+    ("q3", "Copripalo Qubo in 3D", "Pulsanti, nomi dei pezzi e note del modello 3D nella scheda del Copripalo Qubo.", ("q3.",)),
     ("reserved", "Area riservata", "Pagina di accesso e informazioni dell'area riservata.", ("rs.", "reserved.")),
     ("press", "Rassegna stampa e social", "Blocchi «Dicono di noi» e «Seguici».", ("press.", "so.")),
     ("footer", "Piè di pagina e menu", "Menu principale e piè di pagina.", ("footer.", "menu.", "site.")),

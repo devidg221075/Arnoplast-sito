@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block head_extra %}<link rel="stylesheet" href="/static/css/product.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/product.css">{% if model3d %}<link rel="stylesheet" href="/static/css/qubo3d.css"><script src="/static/js/pezzo3d.js" defer></script>{% endif %}{% endblock %}
 {% block main %}
 <article class="product">
   <div class="wrap product-top">
@@ -17,7 +17,7 @@
       {% if photo %}
       <div class="photo-box"><img class="product-photo" src="{{ photo.src }}" srcset="{{ photo.srcset }}" sizes="{{ photo_sizes }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ text(product.name) }}" decoding="async" fetchpriority="high"></div>
       {% if image_url %}
-      <figcaption><a class="catalog-page" href="{{ image_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm2 2v16h10V8h-4V4H8Zm2 7h6v2h-6v-2Zm0 4h6v2h-6v-2Z"/></svg><span><b>{{ t('product.catalog_page') }}</b> {{ t('product.catalog_page_hint') }}</span></a></figcaption>
+      <figcaption><a class="catalog-page" href="{{ image_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm2 2v16h10V8h-4V4H8Zm2 7h6v2h-6v-2Zm0 4h6v2h-6v-2Z"/></svg><span><b>{{ t('product.catalog_page') }}</b> {{ t('product.catalog_page_hint') }}</span></a>{% if model3d %}<a class="catalog-page q3-open" href="#tre-d" data-q3-open>{{ t('q3.open') }}</a>{% endif %}</figcaption>
       {% endif %}
       {% else %}
       <img class="product-image" src="{{ image_url }}" alt="{{ text(product.name) }}"{% if image_size %} width="{{ image_size[0] }}" height="{{ image_size[1] }}"{% endif %} decoding="async" fetchpriority="high">
@@ -92,5 +92,6 @@
     <p class="no-articles">{{ t('product.no_articles') }}</p>
     {% endif %}
   </section>
+  {% if model3d %}{% include "_qubo3d.html" %}{% endif %}
 </article>
 {% endblock %}
