@@ -1,5 +1,5 @@
 /* Galleria: griglia a colonne (mosaico), ingrandimento in <dialog>. */
-.gl-lead { color: var(--muted); max-width: 60ch; }
+.gl-lead { margin-top: 14px; color: #e0e0e5; max-width: 60ch; }
 .gl-count { font-weight: 800; color: var(--white); white-space: nowrap; }
 .gl-grid { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 10px; }
 .gl-item { break-inside: avoid; margin: 0 0 10px; aspect-ratio: var(--r); background: #e9e9e6; border-radius: var(--r-s, 4px); overflow: hidden; }

@@ -1,0 +1,57 @@
+/* Hero in tappe "dall'impianto al pezzo" (pagina Agricoltura). Di base (senza JS, con movimento ridotto o schermo basso) le tappe
+   sono blocchi a tutto schermo uno sotto l'altro. Con JS la scena resta ferma sotto la testata (sticky) mentre si
+   scorre e tour.js passa da una tappa all'altra. Le misure sono tutte qui: nessuno spostamento all'avvio (CLS 0). */
+.tour { position: relative; color: var(--white); background: #141613; }
+.tour-stage { position: relative; }
+.tour-step { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(100svh - var(--hdr)); overflow: hidden; }
+.tour-ph { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.tour-ph picture { display: block; height: 100%; }
+.tour-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tour-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 10, 14, .92), rgba(6, 10, 14, .74) 34%, transparent 62%); }
+.tour-step:first-child .tour-ph::after { background: linear-gradient(0deg, rgba(6, 10, 14, .92), rgba(6, 10, 14, .72) 45%, transparent 78%); }
+.tour-txt { width: 100%; padding-bottom: 44px; }
+.tour-title { margin: 0; font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 900; line-height: .95; letter-spacing: -.03em; text-transform: uppercase; }
+.tour-lead { max-width: 40ch; margin: 12px 0 14px; font-size: 1.05rem; line-height: 1.45; color: #ececf0; }
+.tour-fams { list-style: none; max-width: 440px; margin: 0; padding: 0; border-top: 1px solid rgba(255, 255, 255, .35); }
+.tour-fams a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; border-bottom: 1px solid rgba(255, 255, 255, .35); color: inherit; font-weight: 700; text-decoration: none; }
+.tour-fams a:hover { background: rgba(255, 255, 255, .12); }
+.tour-fams span { flex: none; font-size: .875rem; font-weight: 400; }
+.tour-tag { position: absolute; z-index: 4; top: 12px; right: 12px; margin: 0; padding: 3px 9px; font-size: .75rem; background: var(--black); }
+.tour-spot, .tour-dots { display: none; }
+.tour :focus-visible { outline-color: var(--white); }
+
+@media (min-aspect-ratio: 4/5) {
+  .tour-ph::after, .tour-step:first-child .tour-ph::after { background: radial-gradient(ellipse 70% 105% at 2% 92%, rgba(6, 10, 14, .88), rgba(6, 10, 14, .7) 48%, transparent); }
+}
+@media (min-width: 1024px) {
+  .tour-step { min-height: calc(100svh - var(--hdr) - var(--nav)); }
+  .tour-txt { padding-bottom: 64px; }
+}
+
+/* Stessa condizione in tour.js. Sotto i 500 px di altezza (telefoni in orizzontale) i testi non starebbero nella scena. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .js .tour { --top: var(--hdr); height: 460vh; }
+  /* 100lvh: sui telefoni la scena copre anche lo spazio della barra degli indirizzi quando si ritira. */
+  .js .tour-stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100lvh - var(--top)); overflow: hidden; }
+  .js .tour-step { position: static; display: block; min-height: 0; isolation: auto; }
+  .js .tour-step:not(:first-child) .tour-tag { display: none; }
+  .js .tour-ph { z-index: 1; }
+  .js .tour-step:not(.is-ready):not(:first-child) .tour-ph { display: none; } /* foto lazy: partono dopo il caricamento */
+  .js .tour-step:not(:first-child) .tour-ph { opacity: 0; }
+  .js .tour-ph, .js .tour-ph picture { will-change: transform; }
+  .js .tour-txt { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100vh - 100svh); bottom: calc(100lvh - 100svh); opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .35s, transform .35s, visibility .35s; }
+  .js .is-on .tour-txt { opacity: 1; visibility: visible; transform: none; }
+  .js .tour-spot { display: block; position: absolute; z-index: 3; left: 0; top: 0; visibility: hidden; opacity: 0; color: var(--white); font-size: .8125rem; font-weight: 700; white-space: nowrap; text-decoration: none; }
+  .js .tour-spot.is-on { visibility: visible; }
+  .tour-spot::before { content: ""; position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border: 3px solid var(--white); border-radius: 50%; background: var(--red); }
+  .tour-spot span { position: absolute; left: 20px; top: 0; width: max-content; padding: 6px 10px; background: var(--black); transform: translateY(-50%); }
+  .tour-spot.is-left span { left: auto; right: 20px; }
+  .tour-spot:hover span { background: var(--red); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) and (min-width: 1024px) {
+  .js .tour { --top: calc(var(--hdr) + var(--nav)); }
+  .js .tour-dots { position: absolute; z-index: 4; right: 20px; top: 50%; display: grid; transform: translateY(-50%); }
+  .tour-dots button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .tour-dots button::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--white); border-radius: 50%; background: rgba(0, 0, 0, .35); }
+  .tour-dots button[aria-current]::before { background: var(--red); transform: scale(1.35); }
+}

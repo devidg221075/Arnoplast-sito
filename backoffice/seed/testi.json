@@ -485,6 +485,27 @@
    ]
   },
   {
+   "id": "tour",
+   "name": "Agricoltura: testata in 3D",
+   "help": "Titoli, testi e descrizioni delle quattro tappe della testata della pagina Agricoltura (impianto, filare, rete, palo).",
+   "keys": [
+    "tour.label",
+    "tour.stages",
+    "tour.impianto.title",
+    "tour.impianto.alt",
+    "tour.filare.title",
+    "tour.filare.text",
+    "tour.filare.alt",
+    "tour.rete.title",
+    "tour.rete.text",
+    "tour.rete.alt",
+    "tour.palo.title",
+    "tour.palo.text",
+    "tour.palo.alt",
+    "tour.product"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1060,6 +1081,62 @@
   "line.download": {
    "it": "Scarica il catalogo",
    "en": "Download the catalogue"
+  },
+  "tour.label": {
+   "it": "Ricostruzione 3D",
+   "en": "3D reconstruction"
+  },
+  "tour.stages": {
+   "it": "Tappe",
+   "en": "Stages"
+  },
+  "tour.impianto.title": {
+   "it": "L'impianto",
+   "en": "The system"
+  },
+  "tour.impianto.alt": {
+   "it": "Impianto antigrandine sopra un frutteto, ricostruzione 3D",
+   "en": "Anti-hail system over an orchard, 3D reconstruction"
+  },
+  "tour.filare.title": {
+   "it": "Lungo il filare",
+   "en": "Along the row"
+  },
+  "tour.filare.text": {
+   "it": "Quello che tiene in ordine piante e tubo di irrigazione.",
+   "en": "What keeps plants and irrigation pipe in place."
+  },
+  "tour.filare.alt": {
+   "it": "Filare di meli con tubo di irrigazione e tirante, ricostruzione 3D",
+   "en": "Row of apple trees with irrigation pipe and tie-rod, 3D reconstruction"
+  },
+  "tour.rete.title": {
+   "it": "Sotto la rete",
+   "en": "Under the net"
+  },
+  "tour.rete.text": {
+   "it": "Quello che unisce i teli e li tiene tesi.",
+   "en": "What joins the nets and keeps them taut."
+  },
+  "tour.rete.alt": {
+   "it": "Teli di rete antigrandine uniti dalle placchette, ricostruzione 3D",
+   "en": "Anti-hail nets joined by clips, 3D reconstruction"
+  },
+  "tour.palo.title": {
+   "it": "In cima al palo",
+   "en": "At the top of the post"
+  },
+  "tour.palo.text": {
+   "it": "Qui si incontrano fili, rete e palo. In primo piano il Copripalo Qubo.",
+   "en": "Where cables, net and post meet. In the foreground, the Qubo post cap."
+  },
+  "tour.palo.alt": {
+   "it": "Copripalo Qubo in cima al palo, con funi e rete, ricostruzione 3D",
+   "en": "Qubo post cap on top of the post, with cables and net, 3D reconstruction"
+  },
+  "tour.product": {
+   "it": "prodotto",
+   "en": "product"
   },
   "family.kicker": {
    "it": "Famiglia",

@@ -190,6 +190,8 @@ html:not(.js) .hs-caps, html:not(.js) .hs-ctrl { display: none; }
 .js .hs.is-fairslide .hx-title { opacity: 0; pointer-events: none; }
 .js .hs.is-fairslide::before { background: linear-gradient(0deg, rgba(11, 11, 12, .85) 0, rgba(11, 11, 12, .4) 24%, transparent 50%), linear-gradient(180deg, rgba(11, 11, 12, .3) 0, transparent 22%); }
 .js .hs.is-fairslide .hs-fp::after { background: transparent; }
+/* Sotto i 1024 px la didascalia non ha il pannello: velatura piu' piena dietro il testo, la foto resta luminosa sopra. */
+@media (max-width: 1023.98px) { .js .hs.is-fairslide::before { background: linear-gradient(0deg, rgba(11, 11, 12, .94) 0, rgba(11, 11, 12, .86) 30%, transparent 48%), linear-gradient(180deg, rgba(11, 11, 12, .3) 0, transparent 22%); } }
 @media (prefers-reduced-motion: no-preference) {
   .hs .a-kicker, .hs .a-lead, .hs .a-ctas, .hs .a-search, .hs .a-facts, .hs .hx-title { transition: opacity .5s var(--e), visibility 0s; }
   .js .hs.is-fairslide .a-kicker, .js .hs.is-fairslide .a-lead, .js .hs.is-fairslide .a-ctas, .js .hs.is-fairslide .a-search, .js .hs.is-fairslide .a-facts { transition: opacity .5s var(--e), visibility 0s .5s; }

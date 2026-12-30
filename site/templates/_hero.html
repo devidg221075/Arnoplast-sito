@@ -3,11 +3,12 @@
 {# Una sola <img> per hero (fetchpriority alta, mai lazy); <source> verticale solo per i telefoni in verticale. #}
 {# Con night/night_portrait la foto serale (19-7, ora del visitatore) sostituisce quella diurna prima del
    caricamento; ?luce=notte o ?luce=giorno nell'indirizzo forza la scelta. Senza JS resta la foto diurna.
-   portrait_sizes: sizes del ritaglio verticale (se diverso da quello della foto larga). #}
-{% macro picture(im, alt, portrait=None, cls='hx-img', sizes='100vw', night=None, night_portrait=None, portrait_sizes=None) %}
+   portrait_sizes: sizes del ritaglio verticale (se diverso da quello della foto larga). media: quando si usa il
+   ritaglio verticale. lazy: per le tappe dopo la prima (_tour.html), senza priorita'. #}
+{% macro picture(im, alt, portrait=None, cls='hx-img', sizes='100vw', night=None, night_portrait=None, portrait_sizes=None, media='(max-width: 600px) and (max-aspect-ratio: 4/5)', lazy=False) %}
 <picture>
-  {% if portrait %}<source media="(max-width: 600px) and (max-aspect-ratio: 4/5)" srcset="{{ portrait.srcset }}"{% if night_portrait %} data-night-srcset="{{ night_portrait.srcset }}"{% endif %} sizes="{{ portrait_sizes or sizes }}" width="{{ portrait.width }}" height="{{ portrait.height }}">{% endif %}
-  <img class="{{ cls }}" src="{{ im.src }}" srcset="{{ im.srcset }}"{% if night %} data-night-srcset="{{ night.srcset }}"{% endif %} sizes="{{ sizes }}" width="{{ im.width }}" height="{{ im.height }}" alt="{{ alt }}" fetchpriority="high" decoding="async">
+  {% if portrait %}<source media="{{ media }}" srcset="{{ portrait.srcset }}"{% if night_portrait %} data-night-srcset="{{ night_portrait.srcset }}"{% endif %} sizes="{{ portrait_sizes or sizes }}" width="{{ portrait.width }}" height="{{ portrait.height }}">{% endif %}
+  <img class="{{ cls }}" src="{{ im.src }}" srcset="{{ im.srcset }}"{% if night %} data-night-srcset="{{ night.srcset }}"{% endif %} sizes="{{ sizes }}" width="{{ im.width }}" height="{{ im.height }}" alt="{{ alt }}" {% if lazy %}loading="lazy"{% else %}fetchpriority="high"{% endif %} decoding="async">
 </picture>
 {% if night %}<script>(function(){var q=/[?&]luce=(notte|giorno)/.exec(location.search),h=new Date().getHours();if(!(q?q[1]=='notte':h>=19||h<7))return;var p=document.currentScript.previousElementSibling;[].forEach.call(p.querySelectorAll('[data-night-srcset]'),function(e){e.srcset=e.dataset.nightSrcset})})()</script>{% endif %}
 {% endmacro %}

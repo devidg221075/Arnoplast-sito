@@ -3,6 +3,14 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.9.0", "data": "30 dicembre 2026", "titolo": "Agricoltura: dall'impianto al pezzo",
+      "voci": [
+        "La testata della pagina Agricoltura è una ricostruzione 3D di un impianto antigrandine in quattro tappe: scorrendo ci si avvicina al filare, alla rete e alla cima del palo, e ogni punto porta alla sua famiglia di prodotti. In italiano e in inglese.",
+        "Le immagini sono ricostruzioni, indicate come tali nella pagina. La foto del frutteto, di giorno e di sera, resta nella home.",
+        "Testi più leggibili: introduzione della Galleria, testata di Contatti e slide delle fiere sul telefono."
+      ]
+    },
+    {
       "versione": "0.8.1", "data": "29 dicembre 2026", "titolo": "Pagina Cookie e privacy corretta",
       "voci": [
         "La pagina Cookie e privacy descrive le statistiche delle visite: cosa si registra, senza cookie, e per quanto tempo. Prima diceva che il sito non usa statistiche.",

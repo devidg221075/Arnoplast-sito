@@ -240,6 +240,21 @@ NIGHT_HEROES = {
 # (e' l'LCP su rete mobile). Le altre pagine usano 100vw.
 HERO_SIZES = {"agricoltura": ("120vw", "100vw"), "azienda": ("120vw", "120vw"), "imballaggi": ("120vw", "100vw")}
 
+# Hero "dall'impianto al pezzo" (_tour.html, tour.css, tour.js): al posto della foto di testata, una ricostruzione 3D
+# dell'impianto in tappe; scorrendo ci si avvicina ai pezzi e ogni punto porta alla sua famiglia. Immagini calcolate
+# con tools/impianto3d (sorgenti in content/impianto3d, WebP da tools/impianto3d/immagini.py). Togliendo la riga (o se
+# mancano le immagini, o una tappa resta senza famiglie) la pagina torna alla foto di HEROES.
+# Tappa: (chiave dei testi tour.<chiave>.*, foto, {famiglia: (x, y nella foto larga, x, y nella verticale, 0-1)}).
+LINE_TOURS = {"agricoltura": [
+    ("impianto", "impianto", {}),
+    ("filare", "filare", {"sistemi-di-legatura": (.7145, .5998, .6066, .4072),
+                          "ancoraggi-ganci-e-chiodi": (.788, .7818, .7824, .5297)}),
+    ("rete", "rete", {"placchette": (.629, .3829, .5215, .2812), "moschettoni-e-tiranti": (.6315, .479, .5265, .347)}),
+    ("palo", "palo", {"copripalo": (.6454, .5872, .44, .4), "ferma-teli-e-reti": (.4384, .3864, .0926, .2785),
+                      "accessori-pet-e-ricambi": (.787, .5951, .7638, .3915)}),
+]}
+TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
+
 # Carosello dell'hero della home, in quest'ordine (la prima slide e' l'identita' della home e l'unica foto caricata
 # subito): pagine di HEROES/NIGHT_HEROES. Per cambiare una foto o aggiungere la variante serale si toccano solo
 # quelle due tabelle (e tools/hero_images.py): pagina della linea e slide restano allineate.
@@ -851,6 +866,21 @@ def _hero(key: str, imgs: dict) -> dict | None:
     return hero
 
 
+def line_tour(line, lang: str) -> list[dict] | None:
+    """Tappe della hero 3D di una linea (LINE_TOURS) con foto, testi e famiglie prese dal catalogo; None = foto di HEROES."""
+    imgs = home_images(TOUR_IMG_DIR, "/static/img/impianto/")
+    fams = {f.slug: f for f in line.families}
+    stages = []
+    for key, name, spots in LINE_TOURS.get(line.slug, []):
+        found = [{"slug": s, "name": text(fams[s].name, lang), "n": len(fams[s].products), "at": at}
+                 for s, at in spots.items() if s in fams]
+        if name not in imgs or f"{name}-alto" not in imgs or (spots and not found):
+            return None
+        stages.append({"key": key, "img": imgs[name], "portrait": imgs[f"{name}-alto"], "alt": t(f"tour.{key}.alt", lang),
+                       "families": found})
+    return stages or None
+
+
 def fair_slides(lang: str, today: date | None = None, fairs: list[dict] | None = None) -> list[dict]:
     """Slide delle fiere future alla data di build (tutte, dalla piu' vicina): etichetta, link alla scheda nella
     pagina Fiere, date, luogo, descrizione breve (mai inventata: fair_short), fine ISO e foto (None = fondo grafico).
@@ -1143,7 +1173,7 @@ def build_site(c: Catalog, out: Path, lang: str = "it", sources: Path | None = N
         fam_photos = {f.slug: f"/static/img/famiglie/{line.slug}-{f.slug}.webp" for f in line.families
                       if (ROOT / "site" / "static" / "img" / "famiglie" / f"{line.slug}-{f.slug}.webp").is_file()}
         render("line.html", base / line.slug, line=line, title=text(line.name, lang), pdf=pdf, fam_photos=fam_photos,
-               hero=_hero(line.slug, imgs), line_index=c.lines.index(line) + 1,
+               hero=_hero(line.slug, imgs), tour=line_tour(line, lang), line_index=c.lines.index(line) + 1,
                line_stats={"families": len(line.families), "products": n_prod, "codes": n_codes},
                description=(f"{text(line.name, lang)}: {len(line.families)} families and {n_prod} products from the "
                             "ARNOplast catalogue." if lang == "en" else

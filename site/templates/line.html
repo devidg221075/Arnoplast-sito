@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% import "_hero.html" as hx with context %}
-{% block head_extra %}<link rel="stylesheet" href="/static/css/famiglie.css">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/famiglie.css">
+  {% if tour %}<link rel="stylesheet" href="/static/css/tour.css">
+  <script src="/static/js/tour.js" defer></script>{% endif %}{% endblock %}
 
 {% block main %}
 {% set nf = line_stats.families %}
-{% if hero %}
+{% if tour %}
+{% include "_tour.html" %}
+{% elif hero %}
 <section class="hx hx-line hx-{{ line.slug }}">
   <div class="hx-media" data-parallax>{{ hx.picture(hero.img, hero.alt, hero.portrait, sizes=hero.sizes, night=hero.night, night_portrait=hero.night_portrait, portrait_sizes=hero.portrait_sizes) }}</div>
   <div class="wrap hx-in">

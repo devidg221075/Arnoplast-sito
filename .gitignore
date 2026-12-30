@@ -6,3 +6,6 @@ node_modules/
 .superpowers/
 arnoplast-sito-pubblicazione.zip
 backoffice-da-caricare.zip
+tools/impianto3d/tex/
+tools/impianto3d/venv/
+tools/impianto3d/*.png
