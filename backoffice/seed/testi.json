@@ -506,6 +506,39 @@
    ]
   },
   {
+   "id": "q3",
+   "name": "Copripalo Qubo in 3D",
+   "help": "Pulsanti, nomi dei pezzi e note del modello 3D nella scheda del Copripalo Qubo.",
+   "keys": [
+    "q3.title",
+    "q3.open",
+    "q3.start",
+    "q3.busy",
+    "q3.mount",
+    "q3.unmount",
+    "q3.mounted",
+    "q3.unmounted",
+    "q3.progress",
+    "q3.hint",
+    "q3.canvas",
+    "q3.alt",
+    "q3.error",
+    "q3.parts",
+    "q3.part.vite",
+    "q3.part.piastrina",
+    "q3.part.trasversale",
+    "q3.part.rondella2",
+    "q3.part.rete",
+    "q3.part.rondella1",
+    "q3.part.colmo",
+    "q3.part.copripalo",
+    "q3.part.inserto",
+    "q3.part.palo",
+    "q3.insert_note",
+    "q3.source_note"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1137,6 +1170,110 @@
   "tour.product": {
    "it": "prodotto",
    "en": "product"
+  },
+  "q3.title": {
+   "it": "Com'è montato",
+   "en": "How it fits together"
+  },
+  "q3.open": {
+   "it": "Giralo in 3D",
+   "en": "Turn it in 3D"
+  },
+  "q3.start": {
+   "it": "Apri il modello 3D",
+   "en": "Open the 3D model"
+  },
+  "q3.busy": {
+   "it": "Carico il modello…",
+   "en": "Loading the model…"
+  },
+  "q3.mount": {
+   "it": "Monta",
+   "en": "Assemble"
+  },
+  "q3.unmount": {
+   "it": "Smonta",
+   "en": "Take apart"
+  },
+  "q3.mounted": {
+   "it": "Montato",
+   "en": "Assembled"
+  },
+  "q3.unmounted": {
+   "it": "Smontato",
+   "en": "Apart"
+  },
+  "q3.progress": {
+   "it": "Avanzamento del montaggio",
+   "en": "Assembly progress"
+  },
+  "q3.hint": {
+   "it": "Trascina per girarlo. Usa il cursore per montare e smontare i pezzi.",
+   "en": "Drag to turn it. Use the slider to assemble the parts and take them apart."
+  },
+  "q3.canvas": {
+   "it": "Modello 3D del Copripalo Qubo con la viteria. Le frecce lo girano.",
+   "en": "3D model of the Qubo post cap with its fasteners. The arrow keys turn it."
+  },
+  "q3.alt": {
+   "it": "Copripalo Qubo smontato nei suoi pezzi, ricostruzione 3D",
+   "en": "Qubo post cap taken apart, 3D reconstruction"
+  },
+  "q3.error": {
+   "it": "Questo dispositivo non riesce a mostrare il modello 3D.",
+   "en": "This device cannot show the 3D model."
+  },
+  "q3.parts": {
+   "it": "I pezzi",
+   "en": "The parts"
+  },
+  "q3.part.vite": {
+   "it": "Vite",
+   "en": "Bolt"
+  },
+  "q3.part.piastrina": {
+   "it": "Piastrina",
+   "en": "Plate"
+  },
+  "q3.part.trasversale": {
+   "it": "Filo trasversale",
+   "en": "Cross wire"
+  },
+  "q3.part.rondella2": {
+   "it": "Rondella superiore",
+   "en": "Upper washer"
+  },
+  "q3.part.rete": {
+   "it": "Rete",
+   "en": "Net"
+  },
+  "q3.part.rondella1": {
+   "it": "Rondella inferiore",
+   "en": "Lower washer"
+  },
+  "q3.part.colmo": {
+   "it": "Filo di colmo",
+   "en": "Ridge wire"
+  },
+  "q3.part.copripalo": {
+   "it": "Copripalo Qubo",
+   "en": "Qubo post cap"
+  },
+  "q3.part.inserto": {
+   "it": "Inserto co-stampato",
+   "en": "Moulded-in insert"
+  },
+  "q3.part.palo": {
+   "it": "Palo in cemento",
+   "en": "Concrete post"
+  },
+  "q3.insert_note": {
+   "it": "L'inserto è già dentro il copripalo: qui è separato solo per mostrarlo.",
+   "en": "The insert is already inside the cap: it is shown separately here only to make it visible."
+  },
+  "q3.source_note": {
+   "it": "Montaggio con viteria per rete piana. Ricostruzione dal disegno del catalogo, a scopo illustrativo.",
+   "en": "Assembly with fasteners for flat nets. Reconstruction from the catalogue drawing, for illustration only."
   },
   "family.kicker": {
    "it": "Famiglia",
