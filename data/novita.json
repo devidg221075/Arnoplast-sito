@@ -3,6 +3,60 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.25.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Agevolatori in 3D",
+      "voci": [
+        "La categoria Agevolatori e macchine di Raccolta olive si apre con la testa del Martino Light in 3D: pettini, testa e attacco dell’asta si separano e si rimontano.",
+        "Lo stesso modello è nella scheda del Martino Light, in italiano e in inglese. Con questa ogni categoria del catalogo ha la sua testata 3D."
+      ]
+    },
+    {
+      "versione": "0.24.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Abbigliamento in 3D",
+      "voci": [
+        "La categoria Abbigliamento si apre con il Parastinco in 3D: le tre cinghie si aprono e si richiudono dietro la gamba.",
+        "Lo stesso modello è nella scheda del parastinco, in italiano e in inglese."
+      ]
+    },
+    {
+      "versione": "0.23.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Espositori in 3D",
+      "voci": [
+        "La categoria Espositori si apre con l’espositore da banco a 4 ganci in 3D: le matasse si sfilano dai ganci e l’insegna si solleva.",
+        "Lo stesso modello è nella scheda Espositori, in italiano e in inglese."
+      ]
+    },
+    {
+      "versione": "0.22.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Accessori in 3D",
+      "voci": [
+        "La categoria Accessori di Garden si apre con la Scatola Kit Inserti in 3D: i pezzi escono dagli scomparti e si vedono da vicino un inserto maschio e uno femmina.",
+        "Lo stesso modello è nella scheda della scatola, in italiano e in inglese."
+      ]
+    },
+    {
+      "versione": "0.21.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Visiere in 3D",
+      "voci": [
+        "La categoria Visiere si apre con la Visiera Protettiva Fusion in 3D: calotta, bardatura, fascia, schermo e rete metallica si separano e si rimontano.",
+        "Lo stesso modello è nella scheda della visiera, in italiano e in inglese."
+      ]
+    },
+    {
+      "versione": "0.20.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Ancoraggi in 3D",
+      "voci": [
+        "La categoria Ancoraggi di Garden si apre con la Piastrina a 2 Punte in 3D: si apre a farfalla e si richiude sulla rete.",
+        "Lo stesso modello è nella scheda della Piastrina a 2 Punte, in italiano e in inglese."
+      ]
+    },
+    {
       "versione": "0.19.0",
       "data": "30 dicembre 2026",
       "titolo": "Lame in 3D",
