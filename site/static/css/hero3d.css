@@ -22,7 +22,7 @@
   .page-head.h3 { display: flex; align-items: center; min-height: 440px; padding: 0; }
   .h3 > .wrap { flex: none; pointer-events: none; }
   .h3 > .wrap > * { pointer-events: auto; }
-  .h3 h1 { max-width: 9.5ch; text-wrap: wrap; font-size: clamp(2.4rem, 5vw, 4.6rem); }
+  .h3 h1 { max-width: 9ch; text-wrap: wrap; font-size: clamp(2.4rem, 5vw, 4.6rem); }
   .h3-cta { margin-bottom: 0; }
   .h3-panel { position: absolute; z-index: -1; inset: 0 0 0 46%; border: 0; clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
   .h3 > .wrap::after { content: ""; position: absolute; z-index: -2; inset: 0 0 0 calc(46% - 14px); background: var(--accent); clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%); }
