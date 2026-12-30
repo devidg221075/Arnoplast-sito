@@ -593,6 +593,22 @@
    ]
   },
   {
+   "id": "barretta",
+   "name": "Barretta Sostegno 165 in 3D",
+   "help": "Nomi dei pezzi e note del modello 3D nella scheda della Barretta Sostegno 165.",
+   "keys": [
+    "barretta.canvas",
+    "barretta.alt",
+    "barretta.part.fili",
+    "barretta.part.barretta",
+    "barretta.part.dadi",
+    "barretta.part.cavallotto",
+    "barretta.part.palo",
+    "barretta.note",
+    "barretta.source"
+   ]
+  },
+  {
    "id": "reserved",
    "name": "Area riservata",
    "help": "Pagina di accesso e informazioni dell'area riservata.",
@@ -1430,6 +1446,42 @@
    "en": "The cord goes in through one of the holes at the bottom, through the choke slot and out of the other hole: pulling both ends locks it, with no knot. Then the hook takes the eyelet."
   },
   "moschettone.source": {
+   "it": "Ricostruzione dal disegno e dalle foto del catalogo, a scopo illustrativo.",
+   "en": "Reconstruction from the catalogue drawing and photos, for illustration only."
+  },
+  "barretta.canvas": {
+   "it": "Modello 3D della Barretta Sostegno 165 su un palo, con cavallotto e due fili. Le frecce lo girano.",
+   "en": "3D model of the Support Bar 165 on a post, with U-bolt and two wires. The arrow keys turn it."
+  },
+  "barretta.alt": {
+   "it": "Barretta Sostegno 165 staccata dal palo di cemento, con il cavallotto, i dadi e i due fili, ricostruzione 3D",
+   "en": "Support Bar 165 apart from the concrete post, with the U-bolt, the nuts and the two wires, 3D reconstruction"
+  },
+  "barretta.part.fili": {
+   "it": "Fili",
+   "en": "Wires"
+  },
+  "barretta.part.barretta": {
+   "it": "Barretta con due ganci",
+   "en": "Bar with two hooks"
+  },
+  "barretta.part.dadi": {
+   "it": "Dadi del cavallotto",
+   "en": "U-bolt nuts"
+  },
+  "barretta.part.cavallotto": {
+   "it": "Cavallotto",
+   "en": "U-bolt"
+  },
+  "barretta.part.palo": {
+   "it": "Palo in cemento",
+   "en": "Concrete post"
+  },
+  "barretta.note": {
+   "it": "Il cavallotto abbraccia il palo e passa nelle due asole; i dadi stringono la barretta e i due fili entrano nei ganci alle estremità. In alternativa si fissa con una vite o con filo metallico. Il cavallotto non è incluso.",
+   "en": "The U-bolt goes round the post and through the two slots; the nuts tighten the bar and the two wires go into the hooks at the ends. It can also be fixed with a screw or metal wire. The U-bolt is not included."
+  },
+  "barretta.source": {
    "it": "Ricostruzione dal disegno e dalle foto del catalogo, a scopo illustrativo.",
    "en": "Reconstruction from the catalogue drawing and photos, for illustration only."
   },
