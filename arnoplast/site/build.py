@@ -20,7 +20,7 @@ from arnoplast.site import fair_images as FI
 from arnoplast.site import gallery_tools as GT
 from arnoplast.site import pagetexts as PT
 from arnoplast.site import texts as TX
-from arnoplast.site.i18n import t
+from arnoplast.site.i18n import STRINGS, t
 from arnoplast.site.redirects import without_self_redirects, load_redirects, netlify_rules
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -264,6 +264,7 @@ PRODUCT_3D = {
     "agricoltura/sistemi-di-legatura/gancio-b1-b2": "legatura",
     "agricoltura/accessori-pet-e-ricambi/coprimorsetto": "copri",
     "garden/testine/testina-batti-e-vai-sirio-coppa-folle": "sirio",
+    "garden/filo-nylon/filo-super-professionale-highlander": "bobina",
 }
 # Testata animata delle categorie: linea/famiglia -> modello (il prodotto mostrato e' quello di PRODUCT_3D).
 FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
@@ -271,7 +272,8 @@ FAMILY_3D = {"agricoltura/copripalo": "qubo", "agricoltura/placchette": "roma",
              "agricoltura/ancoraggi-ganci-e-chiodi": "barretta",
              "agricoltura/sistemi-di-legatura": "legatura",
              "agricoltura/accessori-pet-e-ricambi": "copri",
-             "garden/testine": "sirio"}
+             "garden/testine": "sirio",
+             "garden/filo-nylon": "bobina"}
 PARTS_3D = {
     "qubo": ("vite", "piastrina", "trasversale", "rondella2", "rete", "rondella1", "colmo", "copripalo", "inserto", "palo"),
     "roma": ("coperchio1", "rete1", "base1", "base2", "rete2", "coperchio2"),
@@ -281,6 +283,7 @@ PARTS_3D = {
     "legatura": ("fusto", "filo", "gancio"),
     "copri": ("corda", "morsetto", "copri"),
     "sirio": ("inferiore", "boccole", "rocchetto", "filo", "molla", "superiore", "rondella"),
+    "bobina": ("tondo", "quadro", "bobina", "filo"),
 }
 TOUR_IMG_DIR = SITE_DIR / "static" / "img" / "impianto"
 
@@ -583,7 +586,7 @@ def _env(lang: str) -> Environment:
                       trim_blocks=True, lstrip_blocks=True)
     env.filters["rich"] = rich
     refresh_contacts()  # dati societari con le correzioni di data/testi.json
-    env.globals.update(lang=lang, contacts=CONTACTS, forms_endpoint=forms_endpoint(), listini_url=listini_url(), stats_url=stats_url(), t=lambda k: t(k, lang), text=lambda d: text(d, lang),
+    env.globals.update(lang=lang, contacts=CONTACTS, forms_endpoint=forms_endpoint(), listini_url=listini_url(), stats_url=stats_url(), t=lambda k: t(k, lang), t3=lambda m, k: t(f"{m}.{k}" if f"{m}.{k}" in STRINGS["it"] else f"q3.{k}", lang), text=lambda d: text(d, lang),
                        menu=menu_items(lang), nav_state=lambda path: nav_state(path, lang), social=PT.apply_links(SOCIAL), apps=PT.apply_links(APPS),
                        privacy_url=privacy_url_for(lang), year=build_date().year, maps_url=MAPS_URL, novita=load_novita(),
                        og_image=SITE_URL + "/static/img/home/sede-giorno-1280.webp")

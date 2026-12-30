@@ -9,12 +9,12 @@
     {% if hero3d %}<p class="h3-cta"><a class="btn btn-primary" href="#prodotti">{{ t('h3.products') }}</a></p>{% endif %}
   </div>
   {% if hero3d %}
-  <div class="h3-panel" data-h3="{{ hero3d }}" data-mount="{{ t('q3.mount') }}" data-unmount="{{ t('q3.unmount') }}">
+  <div class="h3-panel" data-h3="{{ hero3d }}" data-mount="{{ t3(hero3d, 'mount') }}" data-unmount="{{ t3(hero3d, 'unmount') }}">
     <div class="q3-stage">
       <img src="/static/img/pezzi3d/{{ hero3d }}-hero-1280.webp" srcset="/static/img/pezzi3d/{{ hero3d }}-hero-640.webp 640w, /static/img/pezzi3d/{{ hero3d }}-hero-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" width="1280" height="880" alt="{{ text(hero3d_product.name) }}, {{ t('tour.label') }}" fetchpriority="high">
       <canvas tabindex="0" role="application" aria-label="{{ t(hero3d ~ '.canvas') }}"></canvas>
     </div>
-    <p class="h3-bar"><a href="/{{ lang }}/{{ line.slug }}/{{ family.slug }}/{{ hero3d_product.slug }}/">{{ text(hero3d_product.name) }}</a> <span>{{ t('tour.label') }}</span> <button type="button" class="q3-play">{{ t('q3.unmount') }}</button></p>
+    <p class="h3-bar"><a href="/{{ lang }}/{{ line.slug }}/{{ family.slug }}/{{ hero3d_product.slug }}/">{{ text(hero3d_product.name) }}</a> <span>{{ t('tour.label') }}</span> <button type="button" class="q3-play">{{ t3(hero3d, 'unmount') }}</button></p>
   </div>
   {% endif %}
 </section>

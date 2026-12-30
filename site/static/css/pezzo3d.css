@@ -28,7 +28,7 @@
 .q3-parts li + li { border-top: 1px solid var(--line); }
 .q3-parts button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 7px 12px; border: 0; background: var(--white); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .q3:not(.is-live) .q3-parts button { pointer-events: none; }
-.q3-parts button:hover { background: var(--paper); }
+.q3-parts button:not([aria-pressed=true]):hover { background: var(--paper); }
 .q3-parts [aria-pressed=true] { background: var(--ink); color: #fff; }
 .q3-note { margin: 12px 0 0; font-size: .875rem; color: var(--muted); }
 .q3-open { font-weight: 800; color: var(--ink); }
