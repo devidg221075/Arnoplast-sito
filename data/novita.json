@@ -3,6 +3,16 @@
   "nota": "Versione del sito pubblicata e sua storia. La prima voce è quella corrente. Con mostra_dettagli = false la pagina mostra solo versione e data, senza l'elenco delle modifiche.",
   "versioni": [
     {
+      "versione": "0.16.0",
+      "data": "30 dicembre 2026",
+      "titolo": "Accessori e ricambi in 3D",
+      "voci": [
+        "La categoria Accessori, PET e ricambi si apre con il Coprimorsetto in 3D: sale attorno al morsetto, si chiude sulla corda e la linguetta scatta. Accanto resta un morsetto scoperto, per confronto.",
+        "Lo stesso modello è nella scheda del Coprimorsetto: si gira, si smonta e mostra i nomi dei pezzi, in italiano e in inglese.",
+        "Con questa, tutte le sette categorie di Agricoltura hanno la testata 3D."
+      ]
+    },
+    {
       "versione": "0.15.0",
       "data": "30 dicembre 2026",
       "titolo": "Sistemi di legatura in 3D",

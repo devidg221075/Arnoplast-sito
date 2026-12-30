@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), { readFileSync } = require('fs'), path = require('path');
 const S = path.join(__dirname, '../../site/static');
 const [id, file, t = 0, yaw, pitch] = process.argv.slice(2);
-const ids = { qubo: ['vite', 'piastrina', 'trasversale', 'rondella2', 'rete', 'rondella1', 'colmo', 'copripalo', 'inserto', 'palo'], roma: ['coperchio1', 'rete1', 'base1', 'base2', 'rete2', 'coperchio2'], morsa: ['corda', 'clip', 'telo', 'vite'], moschettone: ['telo', 'moschettone', 'corda'], barretta: ['fili', 'barretta', 'dadi', 'cavallotto', 'palo'], legatura: ['fusto', 'filo', 'gancio'] }[id];
+const ids = { qubo: ['vite', 'piastrina', 'trasversale', 'rondella2', 'rete', 'rondella1', 'colmo', 'copripalo', 'inserto', 'palo'], roma: ['coperchio1', 'rete1', 'base1', 'base2', 'rete2', 'coperchio2'], morsa: ['corda', 'clip', 'telo', 'vite'], moschettone: ['telo', 'moschettone', 'corda'], barretta: ['fili', 'barretta', 'dadi', 'cavallotto', 'palo'], legatura: ['fusto', 'filo', 'gancio'], copri: ['corda', 'morsetto', 'copri'] }[id];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: process.env.HERO ? { width: 640, height: 440 } : { width: 450, height: 620 }, deviceScaleFactor: 2 });
   await p.setContent(`<style>body{margin:0;font-family:Arial,sans-serif}:root{--ink:#0b0b0c;--red:#e30613}${readFileSync(S + '/css/pezzo3d.css', 'utf8')}

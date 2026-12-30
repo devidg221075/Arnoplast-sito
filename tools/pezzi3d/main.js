@@ -11,6 +11,7 @@ import morsa from './morsa.js';
 import moschettone from './moschettone.js';
 import barretta from './barretta.js';
 import legatura from './legatura.js';
+import copri from './copri.js';
 
 // ---------- scena
 function start(build, root, txt) {
@@ -48,7 +49,7 @@ function start(build, root, txt) {
       p.obj.userData.bend?.(o.k);
       lo = Math.min(lo, p.obj.position.y); hi = Math.max(hi, p.obj.position.y);
     }
-    lo -= model.below; hi += model.above;
+    lo -= model.below; hi += typeof model.above === 'function' ? model.above(t) : model.above; // una funzione se in mezzo al movimento serve piu' spazio in alto
     const pitch2 = clamp(pitch + model.tilt * smooth(0.5, 1, t), 0.02, 1.3);
     // inquadratura: segue l'altezza del gruppo, senza tagliare i fili in larghezza
     const tan = Math.tan(camera.fov * Math.PI / 360), mid = (lo + hi) / 2, half = (hi - lo) / 2 * Math.cos(pitch2) + model.depth * Math.sin(pitch2) + 22;
@@ -136,4 +137,4 @@ function start(build, root, txt) {
   return { set, go, intro, view: (y, p) => { yaw = y; pitch = p; ask(); } };
 }
 
-window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta, legatura }[id], root, txt);
+window.arno3d = (id, root, txt) => start({ qubo, roma, morsa, moschettone, barretta, legatura, copri }[id], root, txt);
